@@ -1,0 +1,1599 @@
+{
+  "meta": {
+    "slug": "multithreading",
+    "brand": "C/",
+    "handle": "@yourhandle",
+    "category": "OS BASICS",
+    "title": "Multitasking vs Multithreading",
+    "hashtags": [
+      "#leetcode",
+      "#operatingsystem",
+      "#multithreading",
+      "#systemdesign",
+      "#dsa"
+    ],
+    "voice": "af_heart",
+    "speed": 1.1,
+    "music": "audio/multithreading/music.wav"
+  },
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "totalSeconds": 50.8,
+  "totalFrames": 1524,
+  "scenes": [
+    {
+      "id": "title",
+      "type": "title",
+      "start": 0.35,
+      "duration": 4.25,
+      "fromFrame": 11,
+      "durationInFrames": 127,
+      "narration": "Multitasking versus multithreading — what's the difference?",
+      "file": "audio/multithreading/title.wav",
+      "words": [
+        {
+          "w": "Multitasking",
+          "start": 0.35,
+          "end": 1.147
+        },
+        {
+          "w": "versus",
+          "start": 1.147,
+          "end": 1.59
+        },
+        {
+          "w": "multithreading",
+          "start": 1.59,
+          "end": 2.506
+        },
+        {
+          "w": "—",
+          "start": 2.506,
+          "end": 2.594
+        },
+        {
+          "w": "what's",
+          "start": 2.594,
+          "end": 2.978
+        },
+        {
+          "w": "the",
+          "start": 2.978,
+          "end": 3.244
+        },
+        {
+          "w": "difference?",
+          "start": 3.244,
+          "end": 4.1
+        }
+      ],
+      "eyebrow": "TECH EXPLAINED",
+      "headline": "What's the difference?",
+      "sub": "multitasking vs multithreading",
+      "hint": "SAVE THIS FOR YOUR NEXT INTERVIEW",
+      "chips": [
+        {
+          "icon": "spotify",
+          "label": "Spotify"
+        },
+        {
+          "icon": "vscode",
+          "label": "VS Code"
+        },
+        {
+          "icon": "chrome",
+          "label": "Chrome"
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "type": "comparison",
+      "start": 4.6,
+      "duration": 8.9,
+      "fromFrame": 138,
+      "durationInFrames": 267,
+      "narration": "Spotify, V S Code and Chrome running together? Each app is a process — and running many processes at once is multitasking.",
+      "file": "audio/multithreading/comparison.wav",
+      "words": [
+        {
+          "w": "Spotify,",
+          "start": 4.6,
+          "end": 5.246
+        },
+        {
+          "w": "VS",
+          "start": 5.246,
+          "end": 5.462
+        },
+        {
+          "w": "Code",
+          "start": 5.462,
+          "end": 5.8
+        },
+        {
+          "w": "and",
+          "start": 5.8,
+          "end": 6.077
+        },
+        {
+          "w": "Chrome",
+          "start": 6.077,
+          "end": 6.538
+        },
+        {
+          "w": "running",
+          "start": 6.538,
+          "end": 7.062
+        },
+        {
+          "w": "together?",
+          "start": 7.062,
+          "end": 7.831
+        },
+        {
+          "w": "Each",
+          "start": 7.831,
+          "end": 8.169
+        },
+        {
+          "w": "app",
+          "start": 8.169,
+          "end": 8.446
+        },
+        {
+          "w": "is",
+          "start": 8.446,
+          "end": 8.662
+        },
+        {
+          "w": "a",
+          "start": 8.662,
+          "end": 8.815
+        },
+        {
+          "w": "process",
+          "start": 8.815,
+          "end": 9.338
+        },
+        {
+          "w": "—",
+          "start": 9.338,
+          "end": 9.431
+        },
+        {
+          "w": "and",
+          "start": 9.431,
+          "end": 9.708
+        },
+        {
+          "w": "running",
+          "start": 9.708,
+          "end": 10.231
+        },
+        {
+          "w": "many",
+          "start": 10.231,
+          "end": 10.569
+        },
+        {
+          "w": "processes",
+          "start": 10.569,
+          "end": 11.215
+        },
+        {
+          "w": "at",
+          "start": 11.215,
+          "end": 11.431
+        },
+        {
+          "w": "once",
+          "start": 11.431,
+          "end": 11.769
+        },
+        {
+          "w": "is",
+          "start": 11.769,
+          "end": 11.985
+        },
+        {
+          "w": "multitasking.",
+          "start": 11.985,
+          "end": 13
+        }
+      ],
+      "vs": "VS",
+      "left": {
+        "title": "Multitasking",
+        "sub": "many apps at once",
+        "accent": "blue",
+        "rows": [
+          {
+            "icon": "spotify",
+            "label": "Spotify"
+          },
+          {
+            "icon": "vscode",
+            "label": "VS Code"
+          },
+          {
+            "icon": "chrome",
+            "label": "Chrome"
+          }
+        ],
+        "note": "3 processes"
+      },
+      "right": {
+        "title": "Multithreading",
+        "sub": "many jobs in one app",
+        "accent": "amber",
+        "rows": [
+          {
+            "icon": "note",
+            "label": "play"
+          },
+          {
+            "icon": "download",
+            "label": "download"
+          },
+          {
+            "icon": "scroll",
+            "label": "scroll"
+          }
+        ],
+        "note": "1 process · 3 threads"
+      }
+    },
+    {
+      "id": "process",
+      "type": "process",
+      "start": 13.5,
+      "duration": 4.325,
+      "fromFrame": 405,
+      "durationInFrames": 130,
+      "narration": "Your operating system gives each process its own memory.",
+      "file": "audio/multithreading/process.wav",
+      "words": [
+        {
+          "w": "Your",
+          "start": 13.5,
+          "end": 13.831
+        },
+        {
+          "w": "operating",
+          "start": 13.831,
+          "end": 14.464
+        },
+        {
+          "w": "system",
+          "start": 14.464,
+          "end": 14.916
+        },
+        {
+          "w": "gives",
+          "start": 14.916,
+          "end": 15.307
+        },
+        {
+          "w": "each",
+          "start": 15.307,
+          "end": 15.638
+        },
+        {
+          "w": "process",
+          "start": 15.638,
+          "end": 16.15
+        },
+        {
+          "w": "its",
+          "start": 16.15,
+          "end": 16.421
+        },
+        {
+          "w": "own",
+          "start": 16.421,
+          "end": 16.693
+        },
+        {
+          "w": "memory.",
+          "start": 16.693,
+          "end": 17.325
+        }
+      ],
+      "osLabel": "Operating System",
+      "apps": [
+        {
+          "icon": "spotify",
+          "label": "Spotify",
+          "accent": "green"
+        },
+        {
+          "icon": "vscode",
+          "label": "VS Code",
+          "accent": "blue"
+        },
+        {
+          "icon": "chrome",
+          "label": "Chrome",
+          "accent": "amber"
+        }
+      ]
+    },
+    {
+      "id": "threads",
+      "type": "threads",
+      "start": 17.825,
+      "duration": 10.65,
+      "fromFrame": 535,
+      "durationInFrames": 319,
+      "narration": "Inside Spotify, one thread plays the song, one downloads the next track, and one keeps scrolling smooth. Threads share the app's memory, so they are fast and light.",
+      "file": "audio/multithreading/threads.wav",
+      "words": [
+        {
+          "w": "Inside",
+          "start": 17.825,
+          "end": 18.234
+        },
+        {
+          "w": "Spotify,",
+          "start": 18.234,
+          "end": 18.807
+        },
+        {
+          "w": "one",
+          "start": 18.807,
+          "end": 19.053
+        },
+        {
+          "w": "thread",
+          "start": 19.053,
+          "end": 19.462
+        },
+        {
+          "w": "plays",
+          "start": 19.462,
+          "end": 19.817
+        },
+        {
+          "w": "the",
+          "start": 19.817,
+          "end": 20.062
+        },
+        {
+          "w": "song,",
+          "start": 20.062,
+          "end": 20.472
+        },
+        {
+          "w": "one",
+          "start": 20.472,
+          "end": 20.717
+        },
+        {
+          "w": "downloads",
+          "start": 20.717,
+          "end": 21.29
+        },
+        {
+          "w": "the",
+          "start": 21.29,
+          "end": 21.536
+        },
+        {
+          "w": "next",
+          "start": 21.536,
+          "end": 21.836
+        },
+        {
+          "w": "track,",
+          "start": 21.836,
+          "end": 22.3
+        },
+        {
+          "w": "and",
+          "start": 22.3,
+          "end": 22.545
+        },
+        {
+          "w": "one",
+          "start": 22.545,
+          "end": 22.791
+        },
+        {
+          "w": "keeps",
+          "start": 22.791,
+          "end": 23.146
+        },
+        {
+          "w": "scrolling",
+          "start": 23.146,
+          "end": 23.719
+        },
+        {
+          "w": "smooth.",
+          "start": 23.719,
+          "end": 24.292
+        },
+        {
+          "w": "Threads",
+          "start": 24.292,
+          "end": 24.755
+        },
+        {
+          "w": "share",
+          "start": 24.755,
+          "end": 25.11
+        },
+        {
+          "w": "the",
+          "start": 25.11,
+          "end": 25.356
+        },
+        {
+          "w": "app's",
+          "start": 25.356,
+          "end": 25.656
+        },
+        {
+          "w": "memory,",
+          "start": 25.656,
+          "end": 26.174
+        },
+        {
+          "w": "so",
+          "start": 26.174,
+          "end": 26.365
+        },
+        {
+          "w": "they",
+          "start": 26.365,
+          "end": 26.665
+        },
+        {
+          "w": "are",
+          "start": 26.665,
+          "end": 26.911
+        },
+        {
+          "w": "fast",
+          "start": 26.911,
+          "end": 27.211
+        },
+        {
+          "w": "and",
+          "start": 27.211,
+          "end": 27.457
+        },
+        {
+          "w": "light.",
+          "start": 27.457,
+          "end": 27.975
+        }
+      ],
+      "accent": "green",
+      "process": {
+        "icon": "spotify",
+        "label": "Spotify"
+      },
+      "threads": [
+        {
+          "icon": "note",
+          "label": "play"
+        },
+        {
+          "icon": "download",
+          "label": "download"
+        },
+        {
+          "icon": "scroll",
+          "label": "scroll"
+        }
+      ],
+      "shared": "shared memory",
+      "chips": [
+        {
+          "label": "fast",
+          "icon": "bolt"
+        },
+        {
+          "label": "light"
+        }
+      ]
+    },
+    {
+      "id": "race",
+      "type": "race",
+      "start": 28.475,
+      "duration": 5.825,
+      "fromFrame": 854,
+      "durationInFrames": 175,
+      "narration": "But if two threads change the same data at the same time, you get a race condition bug.",
+      "file": "audio/multithreading/race.wav",
+      "words": [
+        {
+          "w": "But",
+          "start": 28.475,
+          "end": 28.715
+        },
+        {
+          "w": "if",
+          "start": 28.715,
+          "end": 28.901
+        },
+        {
+          "w": "two",
+          "start": 28.901,
+          "end": 29.141
+        },
+        {
+          "w": "threads",
+          "start": 29.141,
+          "end": 29.593
+        },
+        {
+          "w": "change",
+          "start": 29.593,
+          "end": 29.993
+        },
+        {
+          "w": "the",
+          "start": 29.993,
+          "end": 30.232
+        },
+        {
+          "w": "same",
+          "start": 30.232,
+          "end": 30.525
+        },
+        {
+          "w": "data",
+          "start": 30.525,
+          "end": 30.818
+        },
+        {
+          "w": "at",
+          "start": 30.818,
+          "end": 31.004
+        },
+        {
+          "w": "the",
+          "start": 31.004,
+          "end": 31.244
+        },
+        {
+          "w": "same",
+          "start": 31.244,
+          "end": 31.537
+        },
+        {
+          "w": "time,",
+          "start": 31.537,
+          "end": 31.936
+        },
+        {
+          "w": "you",
+          "start": 31.936,
+          "end": 32.176
+        },
+        {
+          "w": "get",
+          "start": 32.176,
+          "end": 32.415
+        },
+        {
+          "w": "a",
+          "start": 32.415,
+          "end": 32.549
+        },
+        {
+          "w": "race",
+          "start": 32.549,
+          "end": 32.842
+        },
+        {
+          "w": "condition",
+          "start": 32.842,
+          "end": 33.401
+        },
+        {
+          "w": "bug.",
+          "start": 33.401,
+          "end": 33.8
+        }
+      ],
+      "data": "count = 5",
+      "left": "Thread A",
+      "right": "Thread B"
+    },
+    {
+      "id": "isolation",
+      "type": "isolation",
+      "start": 34.3,
+      "duration": 7.725,
+      "fromFrame": 1029,
+      "durationInFrames": 232,
+      "narration": "And because processes are isolated, a V S Code crash takes down V S Code, while Spotify keeps playing.",
+      "file": "audio/multithreading/isolation.wav",
+      "words": [
+        {
+          "w": "And",
+          "start": 34.3,
+          "end": 34.586
+        },
+        {
+          "w": "because",
+          "start": 34.586,
+          "end": 35.128
+        },
+        {
+          "w": "processes",
+          "start": 35.128,
+          "end": 35.796
+        },
+        {
+          "w": "are",
+          "start": 35.796,
+          "end": 36.082
+        },
+        {
+          "w": "isolated,",
+          "start": 36.082,
+          "end": 36.814
+        },
+        {
+          "w": "a",
+          "start": 36.814,
+          "end": 36.974
+        },
+        {
+          "w": "VS",
+          "start": 36.974,
+          "end": 37.196
+        },
+        {
+          "w": "Code",
+          "start": 37.196,
+          "end": 37.546
+        },
+        {
+          "w": "crash",
+          "start": 37.546,
+          "end": 37.96
+        },
+        {
+          "w": "takes",
+          "start": 37.96,
+          "end": 38.374
+        },
+        {
+          "w": "down",
+          "start": 38.374,
+          "end": 38.724
+        },
+        {
+          "w": "VS",
+          "start": 38.724,
+          "end": 38.947
+        },
+        {
+          "w": "Code,",
+          "start": 38.947,
+          "end": 39.424
+        },
+        {
+          "w": "while",
+          "start": 39.424,
+          "end": 39.838
+        },
+        {
+          "w": "Spotify",
+          "start": 39.838,
+          "end": 40.379
+        },
+        {
+          "w": "keeps",
+          "start": 40.379,
+          "end": 40.793
+        },
+        {
+          "w": "playing.",
+          "start": 40.793,
+          "end": 41.525
+        }
+      ],
+      "crash": {
+        "icon": "vscode",
+        "label": "VS Code"
+      },
+      "keep": {
+        "icon": "spotify",
+        "label": "Spotify"
+      }
+    },
+    {
+      "id": "keypoint",
+      "type": "keypoint",
+      "start": 42.025,
+      "duration": 4.85,
+      "fromFrame": 1261,
+      "durationInFrames": 145,
+      "narration": "So remember: processes are isolated, threads share memory.",
+      "file": "audio/multithreading/keypoint.wav",
+      "words": [
+        {
+          "w": "So",
+          "start": 42.025,
+          "end": 42.252
+        },
+        {
+          "w": "remember:",
+          "start": 42.252,
+          "end": 42.999
+        },
+        {
+          "w": "processes",
+          "start": 42.999,
+          "end": 43.681
+        },
+        {
+          "w": "are",
+          "start": 43.681,
+          "end": 43.973
+        },
+        {
+          "w": "isolated,",
+          "start": 43.973,
+          "end": 44.719
+        },
+        {
+          "w": "threads",
+          "start": 44.719,
+          "end": 45.271
+        },
+        {
+          "w": "share",
+          "start": 45.271,
+          "end": 45.693
+        },
+        {
+          "w": "memory.",
+          "start": 45.693,
+          "end": 46.375
+        }
+      ],
+      "eyebrow": "KEY TAKEAWAY",
+      "term": "Processes vs Threads",
+      "definition": "isolated memory vs shared memory",
+      "accent": "blue"
+    },
+    {
+      "id": "cta",
+      "type": "cta",
+      "start": 46.875,
+      "duration": 3.125,
+      "fromFrame": 1406,
+      "durationInFrames": 94,
+      "narration": "Follow for more simple tech recipes.",
+      "file": "audio/multithreading/cta.wav",
+      "words": [
+        {
+          "w": "Follow",
+          "start": 46.875,
+          "end": 47.344
+        },
+        {
+          "w": "for",
+          "start": 47.344,
+          "end": 47.625
+        },
+        {
+          "w": "more",
+          "start": 47.625,
+          "end": 47.969
+        },
+        {
+          "w": "simple",
+          "start": 47.969,
+          "end": 48.438
+        },
+        {
+          "w": "tech",
+          "start": 48.438,
+          "end": 48.781
+        },
+        {
+          "w": "recipes.",
+          "start": 48.781,
+          "end": 49.5
+        }
+      ],
+      "kicker": "ONE MORE THING",
+      "line1": "Simple tech",
+      "line2": "recipes.",
+      "follow": "Follow"
+    }
+  ],
+  "chunks": [
+    {
+      "text": "Multitasking versus multithreading — what's",
+      "start": 0.29,
+      "end": 2.918,
+      "words": [
+        {
+          "w": "Multitasking",
+          "start": 0.35,
+          "end": 1.147
+        },
+        {
+          "w": "versus",
+          "start": 1.147,
+          "end": 1.59
+        },
+        {
+          "w": "multithreading",
+          "start": 1.59,
+          "end": 2.506
+        },
+        {
+          "w": "—",
+          "start": 2.506,
+          "end": 2.594
+        },
+        {
+          "w": "what's",
+          "start": 2.594,
+          "end": 2.978
+        }
+      ]
+    },
+    {
+      "text": "the difference?",
+      "start": 2.918,
+      "end": 4.54,
+      "words": [
+        {
+          "w": "the",
+          "start": 2.978,
+          "end": 3.244
+        },
+        {
+          "w": "difference?",
+          "start": 3.244,
+          "end": 4.1
+        }
+      ]
+    },
+    {
+      "text": "Spotify, VS Code and Chrome",
+      "start": 4.54,
+      "end": 6.478,
+      "words": [
+        {
+          "w": "Spotify,",
+          "start": 4.6,
+          "end": 5.246
+        },
+        {
+          "w": "VS",
+          "start": 5.246,
+          "end": 5.462
+        },
+        {
+          "w": "Code",
+          "start": 5.462,
+          "end": 5.8
+        },
+        {
+          "w": "and",
+          "start": 5.8,
+          "end": 6.077
+        },
+        {
+          "w": "Chrome",
+          "start": 6.077,
+          "end": 6.538
+        }
+      ]
+    },
+    {
+      "text": "running together?",
+      "start": 6.478,
+      "end": 7.771,
+      "words": [
+        {
+          "w": "running",
+          "start": 6.538,
+          "end": 7.062
+        },
+        {
+          "w": "together?",
+          "start": 7.062,
+          "end": 7.831
+        }
+      ]
+    },
+    {
+      "text": "Each app is a process",
+      "start": 7.771,
+      "end": 9.278,
+      "words": [
+        {
+          "w": "Each",
+          "start": 7.831,
+          "end": 8.169
+        },
+        {
+          "w": "app",
+          "start": 8.169,
+          "end": 8.446
+        },
+        {
+          "w": "is",
+          "start": 8.446,
+          "end": 8.662
+        },
+        {
+          "w": "a",
+          "start": 8.662,
+          "end": 8.815
+        },
+        {
+          "w": "process",
+          "start": 8.815,
+          "end": 9.338
+        }
+      ]
+    },
+    {
+      "text": "— and running many processes",
+      "start": 9.278,
+      "end": 11.155,
+      "words": [
+        {
+          "w": "—",
+          "start": 9.338,
+          "end": 9.431
+        },
+        {
+          "w": "and",
+          "start": 9.431,
+          "end": 9.708
+        },
+        {
+          "w": "running",
+          "start": 9.708,
+          "end": 10.231
+        },
+        {
+          "w": "many",
+          "start": 10.231,
+          "end": 10.569
+        },
+        {
+          "w": "processes",
+          "start": 10.569,
+          "end": 11.215
+        }
+      ]
+    },
+    {
+      "text": "at once is multitasking.",
+      "start": 11.155,
+      "end": 13.44,
+      "words": [
+        {
+          "w": "at",
+          "start": 11.215,
+          "end": 11.431
+        },
+        {
+          "w": "once",
+          "start": 11.431,
+          "end": 11.769
+        },
+        {
+          "w": "is",
+          "start": 11.769,
+          "end": 11.985
+        },
+        {
+          "w": "multitasking.",
+          "start": 11.985,
+          "end": 13
+        }
+      ]
+    },
+    {
+      "text": "Your operating system gives each",
+      "start": 13.44,
+      "end": 15.578,
+      "words": [
+        {
+          "w": "Your",
+          "start": 13.5,
+          "end": 13.831
+        },
+        {
+          "w": "operating",
+          "start": 13.831,
+          "end": 14.464
+        },
+        {
+          "w": "system",
+          "start": 14.464,
+          "end": 14.916
+        },
+        {
+          "w": "gives",
+          "start": 14.916,
+          "end": 15.307
+        },
+        {
+          "w": "each",
+          "start": 15.307,
+          "end": 15.638
+        }
+      ]
+    },
+    {
+      "text": "process its own memory.",
+      "start": 15.578,
+      "end": 17.765,
+      "words": [
+        {
+          "w": "process",
+          "start": 15.638,
+          "end": 16.15
+        },
+        {
+          "w": "its",
+          "start": 16.15,
+          "end": 16.421
+        },
+        {
+          "w": "own",
+          "start": 16.421,
+          "end": 16.693
+        },
+        {
+          "w": "memory.",
+          "start": 16.693,
+          "end": 17.325
+        }
+      ]
+    },
+    {
+      "text": "Inside Spotify,",
+      "start": 17.765,
+      "end": 18.747,
+      "words": [
+        {
+          "w": "Inside",
+          "start": 17.825,
+          "end": 18.234
+        },
+        {
+          "w": "Spotify,",
+          "start": 18.234,
+          "end": 18.807
+        }
+      ]
+    },
+    {
+      "text": "one thread plays the song,",
+      "start": 18.747,
+      "end": 20.412,
+      "words": [
+        {
+          "w": "one",
+          "start": 18.807,
+          "end": 19.053
+        },
+        {
+          "w": "thread",
+          "start": 19.053,
+          "end": 19.462
+        },
+        {
+          "w": "plays",
+          "start": 19.462,
+          "end": 19.817
+        },
+        {
+          "w": "the",
+          "start": 19.817,
+          "end": 20.062
+        },
+        {
+          "w": "song,",
+          "start": 20.062,
+          "end": 20.472
+        }
+      ]
+    },
+    {
+      "text": "one downloads the next track,",
+      "start": 20.412,
+      "end": 22.24,
+      "words": [
+        {
+          "w": "one",
+          "start": 20.472,
+          "end": 20.717
+        },
+        {
+          "w": "downloads",
+          "start": 20.717,
+          "end": 21.29
+        },
+        {
+          "w": "the",
+          "start": 21.29,
+          "end": 21.536
+        },
+        {
+          "w": "next",
+          "start": 21.536,
+          "end": 21.836
+        },
+        {
+          "w": "track,",
+          "start": 21.836,
+          "end": 22.3
+        }
+      ]
+    },
+    {
+      "text": "and one keeps scrolling smooth.",
+      "start": 22.24,
+      "end": 24.232,
+      "words": [
+        {
+          "w": "and",
+          "start": 22.3,
+          "end": 22.545
+        },
+        {
+          "w": "one",
+          "start": 22.545,
+          "end": 22.791
+        },
+        {
+          "w": "keeps",
+          "start": 22.791,
+          "end": 23.146
+        },
+        {
+          "w": "scrolling",
+          "start": 23.146,
+          "end": 23.719
+        },
+        {
+          "w": "smooth.",
+          "start": 23.719,
+          "end": 24.292
+        }
+      ]
+    },
+    {
+      "text": "Threads share the app's memory,",
+      "start": 24.232,
+      "end": 26.114,
+      "words": [
+        {
+          "w": "Threads",
+          "start": 24.292,
+          "end": 24.755
+        },
+        {
+          "w": "share",
+          "start": 24.755,
+          "end": 25.11
+        },
+        {
+          "w": "the",
+          "start": 25.11,
+          "end": 25.356
+        },
+        {
+          "w": "app's",
+          "start": 25.356,
+          "end": 25.656
+        },
+        {
+          "w": "memory,",
+          "start": 25.656,
+          "end": 26.174
+        }
+      ]
+    },
+    {
+      "text": "so they are fast and",
+      "start": 26.114,
+      "end": 27.397,
+      "words": [
+        {
+          "w": "so",
+          "start": 26.174,
+          "end": 26.365
+        },
+        {
+          "w": "they",
+          "start": 26.365,
+          "end": 26.665
+        },
+        {
+          "w": "are",
+          "start": 26.665,
+          "end": 26.911
+        },
+        {
+          "w": "fast",
+          "start": 26.911,
+          "end": 27.211
+        },
+        {
+          "w": "and",
+          "start": 27.211,
+          "end": 27.457
+        }
+      ]
+    },
+    {
+      "text": "light.",
+      "start": 27.397,
+      "end": 28.415,
+      "words": [
+        {
+          "w": "light.",
+          "start": 27.457,
+          "end": 27.975
+        }
+      ]
+    },
+    {
+      "text": "But if two threads change",
+      "start": 28.415,
+      "end": 29.933,
+      "words": [
+        {
+          "w": "But",
+          "start": 28.475,
+          "end": 28.715
+        },
+        {
+          "w": "if",
+          "start": 28.715,
+          "end": 28.901
+        },
+        {
+          "w": "two",
+          "start": 28.901,
+          "end": 29.141
+        },
+        {
+          "w": "threads",
+          "start": 29.141,
+          "end": 29.593
+        },
+        {
+          "w": "change",
+          "start": 29.593,
+          "end": 29.993
+        }
+      ]
+    },
+    {
+      "text": "the same data at the",
+      "start": 29.933,
+      "end": 31.184,
+      "words": [
+        {
+          "w": "the",
+          "start": 29.993,
+          "end": 30.232
+        },
+        {
+          "w": "same",
+          "start": 30.232,
+          "end": 30.525
+        },
+        {
+          "w": "data",
+          "start": 30.525,
+          "end": 30.818
+        },
+        {
+          "w": "at",
+          "start": 30.818,
+          "end": 31.004
+        },
+        {
+          "w": "the",
+          "start": 31.004,
+          "end": 31.244
+        }
+      ]
+    },
+    {
+      "text": "same time,",
+      "start": 31.184,
+      "end": 31.876,
+      "words": [
+        {
+          "w": "same",
+          "start": 31.244,
+          "end": 31.537
+        },
+        {
+          "w": "time,",
+          "start": 31.537,
+          "end": 31.936
+        }
+      ]
+    },
+    {
+      "text": "you get a race condition",
+      "start": 31.876,
+      "end": 33.341,
+      "words": [
+        {
+          "w": "you",
+          "start": 31.936,
+          "end": 32.176
+        },
+        {
+          "w": "get",
+          "start": 32.176,
+          "end": 32.415
+        },
+        {
+          "w": "a",
+          "start": 32.415,
+          "end": 32.549
+        },
+        {
+          "w": "race",
+          "start": 32.549,
+          "end": 32.842
+        },
+        {
+          "w": "condition",
+          "start": 32.842,
+          "end": 33.401
+        }
+      ]
+    },
+    {
+      "text": "bug.",
+      "start": 33.341,
+      "end": 34.24,
+      "words": [
+        {
+          "w": "bug.",
+          "start": 33.401,
+          "end": 33.8
+        }
+      ]
+    },
+    {
+      "text": "And because processes are isolated,",
+      "start": 34.24,
+      "end": 36.754,
+      "words": [
+        {
+          "w": "And",
+          "start": 34.3,
+          "end": 34.586
+        },
+        {
+          "w": "because",
+          "start": 34.586,
+          "end": 35.128
+        },
+        {
+          "w": "processes",
+          "start": 35.128,
+          "end": 35.796
+        },
+        {
+          "w": "are",
+          "start": 35.796,
+          "end": 36.082
+        },
+        {
+          "w": "isolated,",
+          "start": 36.082,
+          "end": 36.814
+        }
+      ]
+    },
+    {
+      "text": "a VS Code crash takes",
+      "start": 36.754,
+      "end": 38.314,
+      "words": [
+        {
+          "w": "a",
+          "start": 36.814,
+          "end": 36.974
+        },
+        {
+          "w": "VS",
+          "start": 36.974,
+          "end": 37.196
+        },
+        {
+          "w": "Code",
+          "start": 37.196,
+          "end": 37.546
+        },
+        {
+          "w": "crash",
+          "start": 37.546,
+          "end": 37.96
+        },
+        {
+          "w": "takes",
+          "start": 37.96,
+          "end": 38.374
+        }
+      ]
+    },
+    {
+      "text": "down VS Code,",
+      "start": 38.314,
+      "end": 39.364,
+      "words": [
+        {
+          "w": "down",
+          "start": 38.374,
+          "end": 38.724
+        },
+        {
+          "w": "VS",
+          "start": 38.724,
+          "end": 38.947
+        },
+        {
+          "w": "Code,",
+          "start": 38.947,
+          "end": 39.424
+        }
+      ]
+    },
+    {
+      "text": "while Spotify keeps playing.",
+      "start": 39.364,
+      "end": 41.965,
+      "words": [
+        {
+          "w": "while",
+          "start": 39.424,
+          "end": 39.838
+        },
+        {
+          "w": "Spotify",
+          "start": 39.838,
+          "end": 40.379
+        },
+        {
+          "w": "keeps",
+          "start": 40.379,
+          "end": 40.793
+        },
+        {
+          "w": "playing.",
+          "start": 40.793,
+          "end": 41.525
+        }
+      ]
+    },
+    {
+      "text": "So remember:",
+      "start": 41.965,
+      "end": 42.939,
+      "words": [
+        {
+          "w": "So",
+          "start": 42.025,
+          "end": 42.252
+        },
+        {
+          "w": "remember:",
+          "start": 42.252,
+          "end": 42.999
+        }
+      ]
+    },
+    {
+      "text": "processes are isolated,",
+      "start": 42.939,
+      "end": 44.659,
+      "words": [
+        {
+          "w": "processes",
+          "start": 42.999,
+          "end": 43.681
+        },
+        {
+          "w": "are",
+          "start": 43.681,
+          "end": 43.973
+        },
+        {
+          "w": "isolated,",
+          "start": 43.973,
+          "end": 44.719
+        }
+      ]
+    },
+    {
+      "text": "threads share memory.",
+      "start": 44.659,
+      "end": 46.815,
+      "words": [
+        {
+          "w": "threads",
+          "start": 44.719,
+          "end": 45.271
+        },
+        {
+          "w": "share",
+          "start": 45.271,
+          "end": 45.693
+        },
+        {
+          "w": "memory.",
+          "start": 45.693,
+          "end": 46.375
+        }
+      ]
+    },
+    {
+      "text": "Follow for more simple tech",
+      "start": 46.815,
+      "end": 48.721,
+      "words": [
+        {
+          "w": "Follow",
+          "start": 46.875,
+          "end": 47.344
+        },
+        {
+          "w": "for",
+          "start": 47.344,
+          "end": 47.625
+        },
+        {
+          "w": "more",
+          "start": 47.625,
+          "end": 47.969
+        },
+        {
+          "w": "simple",
+          "start": 47.969,
+          "end": 48.438
+        },
+        {
+          "w": "tech",
+          "start": 48.438,
+          "end": 48.781
+        }
+      ]
+    },
+    {
+      "text": "recipes.",
+      "start": 48.721,
+      "end": 50,
+      "words": [
+        {
+          "w": "recipes.",
+          "start": 48.781,
+          "end": 49.5
+        }
+      ]
+    }
+  ]
+}

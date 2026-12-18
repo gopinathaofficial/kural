@@ -1,0 +1,32 @@
+{
+  "name": "reel-template",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Data-driven vertical explainer reel template (Remotion + GSAP). Write a content/*.reel.mjs script and it builds voiceover, music and video automatically.",
+  "scripts": {
+    "tts": "node tools/tts.mjs",
+    "timeline": "node tools/build-timeline.mjs",
+    "music": "node tools/music.mjs",
+    "build": "node tools/tts.mjs && node tools/build-timeline.mjs && node tools/music.mjs",
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Reel out/reel.mp4",
+    "still": "remotion still src/index.ts Reel out/frame.png",
+    "stills": "node scripts/stills.mjs",
+    "qa:layout": "bash scripts/qa-layout.sh"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.550",
+    "@remotion/google-fonts": "^4.0.550",
+    "gsap": "^3.15.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550",
+    "simple-icons": "^16.41.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "kokoro-js": "^1.2.1",
+    "typescript": "^7.1.2"
+  }
+}
