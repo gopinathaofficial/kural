@@ -17,3 +17,14 @@ declare module "../tools/build-timeline.mjs" {
 declare module "../tools/music.mjs" {
   export function music(timeline: unknown, jobDir: string, options?: { mood?: string }): Promise<string>;
 }
+
+declare module "pdf-lib" {
+  export class PDFDocument {
+    static create(): Promise<PDFDocument>;
+    static load(bytes: Uint8Array | ArrayBuffer): Promise<PDFDocument>;
+    embedPng(bytes: Uint8Array | ArrayBuffer): Promise<{ width: number; height: number }>;
+    addPage(size: [number, number]): { drawImage: (image: unknown, opts: unknown) => void };
+    save(): Promise<Uint8Array>;
+    getPageCount(): number;
+  }
+}

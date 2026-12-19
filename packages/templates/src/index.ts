@@ -21,3 +21,7 @@ export { buildPreviewTimeline } from "./timeline/preview";
 export { remapWords, edlDuration, outputSize } from "./footage/remap";
 export type { FootageProps, FootageEdl, CropKey } from "./footage/types";
 // --- end ws:D ---
+// --- ws:E ---
+export { ImagePost, Slide, Story, Thumbnail, XCard } from "./posts";
+export type { CarouselSlide, ImagePostProps, SlideProps, ThumbnailProps, ThumbVariant } from "./posts";
+// --- end ws:E ---

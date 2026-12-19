@@ -1,0 +1,7 @@
+{# inputs: slides ; output: AltTexts #}
+Write alt text for each slide. At most 250 characters.
+Describe the visual content and the key text. Do not start with "image of".
+
+{% for slide in slides %}
+- index {{ loop.index0 }} kind={{ slide.kind }} title={{ slide.title }} body={{ slide.body }}
+{% endfor %}

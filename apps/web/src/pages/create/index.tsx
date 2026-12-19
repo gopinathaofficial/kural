@@ -1,5 +1,5 @@
-import { PlaceholderPage } from "../Placeholder";
+import { CreateWizard } from "./CreateWizard";
 
 export function Page() {
-  return <PlaceholderPage title="Create" detail="The create wizard lands in the studio workstream." />;
+  return <CreateWizard />;
 }

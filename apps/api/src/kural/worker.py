@@ -183,6 +183,162 @@ async def footage_render(ctx: dict[str, Any], edit_id: str, job_id: str) -> str:
 # --- end ws:D ---
 
 
+# --- ws:E ---
+async def generate_pack(
+    ctx: dict[str, Any],
+    project_id: str,
+    formats: list[str],
+    job_id: str,
+    run_id: str = "",
+) -> str:
+    from kural.agents.pack.graph import run_pack
+    from kural.db.models import Project, ReportRow
+    from kural.jobs.service import update_job
+
+    del ctx
+    deadline = asyncio.get_running_loop().time() + 50 * 60
+    while run_id and asyncio.get_running_loop().time() < deadline:
+        with session_scope() as session:
+            report = session.get(ReportRow, run_id)
+            run = session.get(Run, run_id)
+            if report is not None:
+                break
+            if run is not None and run.status == "failed":
+                update_job(session, job_id, status="error", error=run.error or "research failed")
+                return job_id
+        await asyncio.sleep(3)
+    with session_scope() as session:
+        update_job(session, job_id, status="running", progress=0.1)
+        project = session.get(Project, project_id)
+        if project is not None:
+            project.status = "generating"
+            session.add(project)
+
+    def _run() -> dict[str, Any]:
+        with session_scope() as session:
+            update_job(session, job_id, progress=0.3)
+            result = run_pack(project_id, formats, session)
+            update_job(session, job_id, progress=0.9)
+            return result
+
+    try:
+        result = await asyncio.to_thread(_run)
+    except Exception as exc:
+        with session_scope() as session:
+            update_job(session, job_id, status="error", error=str(exc), progress=1.0)
+            project = session.get(Project, project_id)
+            if project is not None:
+                project.status = "failed"
+                session.add(project)
+        raise
+    with session_scope() as session:
+        update_job(
+            session,
+            job_id,
+            status="done",
+            progress=1.0,
+            result={"assets": result.get("assets")},
+        )
+        project = session.get(Project, project_id)
+        if project is not None:
+            project.status = "ready"
+            session.add(project)
+    return job_id
+
+
+async def regenerate_asset(
+    ctx: dict[str, Any],
+    asset_id: str,
+    instruction: str,
+    part: int | None,
+    job_id: str,
+) -> str:
+    from kural.agents.pack.graph import run_pack
+    from kural.db.models import Asset
+    from kural.jobs.service import update_job
+
+    del ctx, instruction, part
+    with session_scope() as session:
+        update_job(session, job_id, status="running", progress=0.2)
+        asset = session.get(Asset, asset_id)
+        if asset is None:
+            update_job(session, job_id, status="error", error="asset not found")
+            return job_id
+        project_id = asset.project_id
+        kind = asset.kind
+
+    def _run() -> None:
+        with session_scope() as session:
+            run_pack(project_id, [kind], session)
+
+    try:
+        await asyncio.to_thread(_run)
+    except Exception as exc:
+        with session_scope() as session:
+            update_job(session, job_id, status="error", error=str(exc), progress=1.0)
+        raise
+    with session_scope() as session:
+        update_job(session, job_id, status="done", progress=1.0)
+    return job_id
+
+
+async def render_asset(ctx: dict[str, Any], asset_id: str, job_id: str) -> str:
+    from kural.assets.render import render_asset
+    from kural.db.models import Asset, RenderRow, ScriptRow
+    from kural.jobs.service import update_job
+
+    del ctx
+    with session_scope() as session:
+        update_job(session, job_id, status="running", progress=0.2)
+        asset = session.get(Asset, asset_id)
+        if asset is None:
+            update_job(session, job_id, status="error", error="asset not found")
+            return job_id
+        kind = asset.kind
+        project_id = asset.project_id
+    try:
+        if kind == "reel":
+            with session_scope() as session:
+                run = session.scalars(
+                    select(Run).where(Run.project_id == project_id).order_by(Run.created_at.desc())
+                ).first()
+                script = None
+                if run is not None:
+                    script = session.scalars(
+                        select(ScriptRow)
+                        .where(ScriptRow.run_id == run.id)
+                        .order_by(ScriptRow.version.desc())
+                    ).first()
+                if script is None:
+                    raise RuntimeError("no reel script to render")
+                render_id = script.id[:12] + "r"
+                existing = session.get(RenderRow, render_id)
+                if existing is None:
+                    session.add(RenderRow(id=render_id, script_id=script.id, status="queued"))
+                script_id = script.id
+            await render_script({}, script_id, render_id)
+        else:
+            with session_scope() as session:
+                asset = session.get(Asset, asset_id)
+                if asset is None:
+                    raise RuntimeError("asset not found")
+                await render_asset(session, asset)
+    except Exception as exc:
+        with session_scope() as session:
+            update_job(session, job_id, status="error", error=str(exc), progress=1.0)
+        raise
+    with session_scope() as session:
+        update_job(session, job_id, status="done", progress=1.0)
+        asset = session.get(Asset, asset_id)
+        if asset is not None:
+            asset.status = "rendered"
+            session.add(asset)
+    return job_id
+
+
+# --- end ws:E ---
+
+
 class WorkerSettings:
     functions: ClassVar[list[Any]] = [
         ping,
@@ -193,6 +349,9 @@ class WorkerSettings:
         footage_render,
         radar_scan,
         release_watch,
+        generate_pack,
+        regenerate_asset,
+        render_asset,
     ]
     cron_jobs: ClassVar[list[Any]] = [
         cron(publish_scheduled, second={0, 30}),

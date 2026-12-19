@@ -60,5 +60,13 @@ RUN uv venv /venvs/vision --python 3.11 \
     && uv pip install --python /venvs/vision/bin/python -r engines/vision/pyproject.toml
 # --- end ws:D ---
 
+# --- ws:E ---
+RUN uv venv /venvs/image --python 3.11 \
+    && uv pip install --python /venvs/image/bin/python \
+        --extra-index-url https://download.pytorch.org/whl/cu124 \
+        torch \
+        -r engines/image/pyproject.toml
+# --- end ws:E ---
+
 EXPOSE 7000
 CMD ["uvicorn", "kural_gpu.app:app", "--host", "0.0.0.0", "--port", "7000"]

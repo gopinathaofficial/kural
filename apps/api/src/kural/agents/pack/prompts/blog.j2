@@ -1,0 +1,12 @@
+{# inputs: report, brief, persona, kb_context, revision_notes ; output: BlogDoc #}
+Write a blog post as JSON matching BlogDoc.
+
+Rules:
+- 900 to 1500 words of markdown with H2 sections.
+- Link sources at the end.
+- Practical tone: {{ persona.tone }}
+
+Topic: {{ brief.topic }}
+Report: {{ report.summary }}
+Facts: {{ report.key_facts }}
+Revision notes: {{ revision_notes }}

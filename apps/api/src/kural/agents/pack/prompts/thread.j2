@@ -1,0 +1,15 @@
+{# inputs: report, brief, persona, kb_context, revision_notes ; output: ThreadDoc #}
+Write an X thread as JSON matching ThreadDoc.
+
+Rules:
+- 3 to 12 posts. Each post is 280 characters or fewer. URLs count as 23.
+- Post 1 is a hook of 240 characters or fewer and does not end in a hashtag.
+- Number posts as 1/, 2/, ...
+- The last post is a CTA with {{ handle }}.
+- At most 2 hashtags in the whole thread.
+
+Topic: {{ brief.topic }}
+Report: {{ report.summary }}
+Facts: {{ report.key_facts }}
+Persona CTA: {{ persona.signature_cta }}
+Revision notes: {{ revision_notes }}

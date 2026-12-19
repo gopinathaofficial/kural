@@ -1,0 +1,12 @@
+{# inputs: kind, doc, report, persona ; output: PackCritique #}
+Score this {{ kind }} asset. Each criterion is an integer from 0 to 10:
+hook, accuracy, clarity, format_fit, brand_voice.
+
+Fail if any score is below 7 or the average is below 8.
+Accuracy is against the research report.
+
+Persona tone: {{ persona.tone }}
+Banned phrases: {{ persona.banned_phrases }}
+Report summary: {{ report.summary }}
+Asset JSON:
+{{ doc }}
