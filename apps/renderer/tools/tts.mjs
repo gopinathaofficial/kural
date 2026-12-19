@@ -1,17 +1,21 @@
 // Local TTS with Kokoro (onnx-community/Kokoro-82M-v1.0-ONNX via kokoro-js).
-// Generates one WAV per narrated scene into public/audio/<slug>/.
+// tts(doc, jobDir) writes one WAV per narrated scene into jobDir/audio/.
 import fs from "node:fs";
 import path from "node:path";
 import { KokoroTTS } from "kokoro-js";
-import { ROOT, loadContent, slugFromEnv } from "./content.mjs";
+import { isDirectRun, loadContent, slugFromEnv, studioJobDir, validateContent } from "./content.mjs";
 
-const slug = slugFromEnv();
-if (!slug) throw new Error("No content found (add a content/*.reel.mjs file or set $REEL)");
-const content = await loadContent(slug);
-const { voice = "af_heart", speed = 1.1 } = content.meta;
+let modelPromise = null;
 
-const AUDIO_DIR = path.join(ROOT, "public", "audio", slug);
-fs.mkdirSync(AUDIO_DIR, { recursive: true });
+function getModel() {
+  if (!modelPromise) {
+    modelPromise = KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", {
+      dtype: "q8",
+      device: "cpu",
+    });
+  }
+  return modelPromise;
+}
 
 function floatToWav(samples, sampleRate) {
   const n = samples.length;
@@ -39,18 +43,42 @@ function floatToWav(samples, sampleRate) {
   return buf;
 }
 
-const narrated = content.scenes.filter((s) => s.narration);
-console.log(`Loading Kokoro model... (voice=${voice}, speed=${speed}, ${narrated.length} scenes)`);
-const tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", {
-  dtype: "q8",
-  device: "cpu",
-});
+/**
+ * Generate voiceover WAVs for every narrated scene.
+ * Writes jobDir/audio/<sceneId>.wav. Reuses a process-wide Kokoro model.
+ */
+export async function tts(doc, jobDir) {
+  const content = validateContent(doc);
+  const { voice = "af_heart", speed = 1.1 } = content.meta ?? {};
+  const audioDir = path.join(jobDir, "audio");
+  fs.mkdirSync(audioDir, { recursive: true });
 
-for (const scene of narrated) {
-  const audio = await tts.generate(scene.narration, { voice, speed });
-  const wav = floatToWav(audio.audio, audio.sampling_rate);
-  const outFile = path.join(AUDIO_DIR, `${scene.id}.wav`);
-  fs.writeFileSync(outFile, wav);
-  console.log(`${scene.id} -> ${slug}/${scene.id}.wav  (${(audio.audio.length / audio.sampling_rate).toFixed(2)}s)`);
+  const narrated = content.scenes.filter((s) => s.narration);
+  if (narrated.length === 0) {
+    console.log("TTS skipped (no narrated scenes).");
+    return;
+  }
+
+  console.log(`Loading Kokoro model... (voice=${voice}, speed=${speed}, ${narrated.length} scenes)`);
+  const model = await getModel();
+
+  for (const scene of narrated) {
+    const audio = await model.generate(scene.narration, { voice, speed });
+    const wav = floatToWav(audio.audio, audio.sampling_rate);
+    const outFile = path.join(audioDir, `${scene.id}.wav`);
+    fs.writeFileSync(outFile, wav);
+    console.log(`${scene.id} -> ${outFile}  (${(audio.audio.length / audio.sampling_rate).toFixed(2)}s)`);
+  }
+  console.log("TTS done.");
 }
-console.log("TTS done.");
+
+if (isDirectRun(import.meta.url)) {
+  const slug = slugFromEnv();
+  if (!slug) throw new Error("No content found (add a fixtures/*.reel.json file or set $REEL)");
+  loadContent(slug)
+    .then((content) => tts(content, studioJobDir(slug)))
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
+}

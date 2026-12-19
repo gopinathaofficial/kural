@@ -96,6 +96,110 @@ All configuration goes through `apps/api/src/kural/config.py` (`Settings`, read 
 - `README.md` is the only markdown file. Prompts live in `.j2` files.
 - Every external call sits behind an interface with a fake implementation.
 
-## Renderer template
+## Renderer
 
-`apps/renderer` is the original reel template: `content/<slug>.reel.mjs`, Kokoro TTS, a ffprobe timeline and a synthesized music bed. Its own notes are in `apps/renderer/README.md`, which came with the imported template; they will be folded into this README when the renderer is refactored. `npm run server` starts the Fastify service on port 3100.
+`apps/renderer` turns a reel document into a 1080×1920 MP4 at 30fps (H.264 + AAC). JSON is the contract. The multithreading sample lives at `apps/renderer/fixtures/multithreading.reel.json`. The legacy module `content/multithreading.reel.mjs` still loads and re-exports that fixture.
+
+A Python client talks to the renderer over HTTP on port 3100:
+
+| Method | Path | Body | Result |
+|--------|------|------|--------|
+| `GET` | `/health` | | `{ "status": "ok", ... }` |
+| `GET` | `/patterns` | | pattern names plus a short prop summary |
+| `POST` | `/render` | `{ "jobId": "...", "doc": { meta, scenes } }` | `202` `{ jobId, status: "queued" }` |
+| `GET` | `/render/:jobId` | | `{ status, progress, error, outputs, urls }` |
+| `POST` | `/still` | `{ "jobId": "...", "frame": 70 }` | still path for an already rendered job |
+| `GET` | `/files/jobs/:jobId/...` | | `reel.mp4`, `thumb.png`, `timeline.json`, `audio/*` |
+
+`POST /render` queues jobs one at a time. `progress` is 0–1. When `status` is `done`, the shared volume holds:
+
+```
+/data/jobs/<id>/reel.mp4
+/data/jobs/<id>/thumb.png
+/data/jobs/<id>/timeline.json
+/data/jobs/<id>/audio/<sceneId>.wav
+/data/jobs/<id>/audio/music.wav
+```
+
+The worker can read those paths directly from the `kural-data` volume. Audio URLs inside the timeline are absolute on the renderer origin, for example `http://127.0.0.1:3100/files/jobs/<id>/audio/title.wav`.
+
+If `apps/renderer/schema/reel.schema.json` exists, `POST /render` validates `doc` with ajv. If the file is not there yet, the server logs that and skips schema validation.
+
+Environment:
+
+- `RENDERER_PORT` (default `3100`)
+- `DATA_DIR` (default `/data`)
+- `RENDERER_ORIGIN` (default `http://127.0.0.1:$RENDERER_PORT`) — Chromium fetches job audio from this origin
+- `RENDER_CONCURRENCY` (default `2`) — Remotion frame concurrency. The job queue itself stays serial.
+
+### Local studio
+
+```bash
+cd apps/renderer
+npm install
+npm run build          # Kokoro TTS → timeline → music for the fixture
+npm run studio         # Remotion studio, driven by the fixture timeline
+```
+
+`npm run build` writes `public/studio/<slug>/` and updates `src/template/timeline.generated.json`, which studio uses as default props. Live `POST /render` jobs pass their own timeline through `inputProps`, so concurrent jobs do not share one generated file.
+
+`REEL=short npm run build` builds another fixture. `*.reel.json` is preferred; `content/*.reel.mjs` still works.
+
+### Content shape
+
+```json
+{
+  "meta": {
+    "slug": "my-topic",
+    "brand": "C/",
+    "handle": "@yourhandle",
+    "category": "OS BASICS",
+    "title": "My Topic Title",
+    "hashtags": ["#tag"],
+    "voice": "af_heart",
+    "speed": 1.1
+  },
+  "scenes": [
+    { "id": "title", "type": "title", "narration": "...", "headline": "...", "sub": "..." }
+  ]
+}
+```
+
+`narration` is what Kokoro reads. Spell out acronyms (`"V S Code"`). Optional `caption` overrides the on-screen text. `type` selects a pattern from `src/template/patterns/`.
+
+| type | purpose | key props |
+|------|---------|-----------|
+| `title` | hook + headline | `eyebrow`, `headline`, `sub`, `chips[]`, `hint` |
+| `comparison` | two concepts side-by-side + VS | `left`, `right`, `vs` |
+| `process` | several boxes → one system | `apps[]`, `osLabel` |
+| `threads` | one process, many threads | `process`, `threads[]`, `shared`, `chips[]` |
+| `race` | two threads → shared data → bug | `data`, `left`, `right` |
+| `isolation` | one crashes, one keeps going | `crash`, `keep` |
+| `keypoint` | single big takeaway | `eyebrow`, `term`, `definition` |
+| `bullets` | generic list | `title`, `items[]` |
+| `code` | code editor card | `lang`, `file`, `lines[]`, `highlight` |
+| `cta` | follow + handle + hashtags | `kicker`, `line1`, `line2`, `follow` |
+
+Icons are referenced by name from `src/template/icons.tsx`: `spotify`, `vscode`, `chrome`, `apple`, `linux`, `windows`, `note`, `download`, `scroll`, `cpu`, `bug`, `bolt`, `check`, `x`, `shield`, `code`, `terminal`, `database`, `server`, `lock`, `globe`, `layers`, `cloud`, `box`, `alert`, `arrow`, `plus`.
+
+To add a pattern: create the TSX component, register it in `src/template/patterns/index.ts`, and add a matching line to `server/catalog.ts`. Patterns scrub a GSAP timeline with `useSceneTimeline` and can time an animation to a spoken word with `wordLocal(scene, "word")`.
+
+Visual identity lives in `src/template/theme.ts` and `src/template/fonts.ts`.
+
+### Pipeline tools
+
+- `tts(doc, jobDir)` — Kokoro, one WAV per narrated scene → `jobDir/audio/`
+- `buildTimeline(doc, jobDir)` — ffprobe the WAVs, lay out scenes, estimate word timings, write `jobDir/timeline.json`
+- `music(timeline, jobDir)` — original sine-pad bed → `jobDir/audio/music.wav`
+
+The Fastify server bundles the Remotion project once at boot and calls `@remotion/renderer` `renderMedia`. The thumbnail is a still of the title scene.
+
+### Layout QA
+
+```bash
+cd apps/renderer
+bash scripts/qa-layout.sh
+bash scripts/inspect.sh out/stills/f-0070.png
+```
+
+The checker converts a still to raw RGB and reports where non-background pixels sit, including the caption band.

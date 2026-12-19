@@ -2,14 +2,14 @@ import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { F } from "../fonts";
 import { C, R } from "../theme";
-import { TL } from "../timeline";
+import { useTimeline } from "../timeline-context";
 
 /** Persistent brand bar: mark + episode title + category tag. Fades/slides in on open. */
 export const HeaderBar: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const { brand, title, category } = TL.meta;
+  const { brand, title, category } = useTimeline().meta;
   const p = Math.min(1, Math.max(0, t / 0.6));
   const ease = 1 - Math.pow(1 - p, 3);
 
