@@ -36,6 +36,36 @@ class Settings(BaseSettings):
     budget_max_searches: int = 40
     budget_max_fetches: int = 40
 
+    # Domain scoring for search results. A host matches a list entry or a subdomain of it.
+    search_allow_domains: list[str] = Field(
+        default_factory=lambda: [
+            "developer.mozilla.org",
+            "rfc-editor.org",
+            "datatracker.ietf.org",
+            "github.com",
+            "arxiv.org",
+            "docs.python.org",
+            "docs.rs",
+            "go.dev",
+            "react.dev",
+            "nodejs.org",
+            "kubernetes.io",
+            "postgresql.org",
+        ]
+    )
+    search_deny_domains: list[str] = Field(
+        default_factory=lambda: [
+            "geeksforgeeks.org",
+            "javatpoint.com",
+            "tutorialspoint.com",
+            "pinterest.com",
+            "quora.com",
+            "answers.com",
+            "ezinearticles.com",
+            "hubpages.com",
+        ]
+    )
+
     # Secrets / publishing
     fernet_key: SecretStr = SecretStr("")
     yt_client_id: str = ""

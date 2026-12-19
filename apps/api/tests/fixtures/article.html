@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Hash map collisions</title>
+  </head>
+  <body>
+    <nav>Home About Contact</nav>
+    <article>
+      <h1>How a hash map handles collisions</h1>
+      <p>
+        A hash map stores keys in buckets chosen by a hash function. Two different
+        keys can land in the same bucket. That event is a collision. Separate
+        chaining keeps a list of entries in each bucket, so a lookup walks only
+        the colliding keys. Open addressing probes the next slot until it finds
+        the key or an empty cell. A good hash function spreads keys so chains
+        stay short and the average lookup stays close to constant time.
+      </p>
+      <p>
+        When the load factor grows, the table resizes and rehashes every key.
+        Interview answers should mention both chaining and probing, plus the
+        cost of a bad hash that clusters many keys into one bucket.
+      </p>
+    </article>
+    <footer>copyright farm links</footer>
+  </body>
+</html>
