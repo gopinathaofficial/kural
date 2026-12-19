@@ -1,0 +1,14 @@
+[
+  {
+    "id": 8,
+    "title": "Top React article",
+    "url": "https://dev.to/dana/react",
+    "description": "hooks",
+    "public_reactions_count": 200,
+    "comments_count": 22,
+    "published_at": "2026-12-04T00:00:00Z",
+    "user": {
+      "username": "dana"
+    }
+  }
+]

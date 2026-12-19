@@ -1,0 +1,44 @@
+[
+  {
+    "source_type": "hn",
+    "external_id": "hn-1",
+    "url": "https://news.ycombinator.com/item?id=1001",
+    "title": "HN vector search 1",
+    "text": "hn body 1 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "points": 301,
+      "num_comments": 90
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "hn",
+    "external_id": "hn-2",
+    "url": "https://news.ycombinator.com/item?id=1002",
+    "title": "HN vector search 2",
+    "text": "hn body 2 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "points": 302,
+      "num_comments": 90
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "hn",
+    "external_id": "hn-3",
+    "url": "https://news.ycombinator.com/item?id=1003",
+    "title": "HN vector search 3",
+    "text": "hn body 3 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "points": 303,
+      "num_comments": 90
+    },
+    "raw": {}
+  }
+]

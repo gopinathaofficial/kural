@@ -291,6 +291,12 @@ function normalizeSource(raw: unknown, index: number): Source | null {
     domain: domain ?? "unknown",
     score: asNumber(raw.score) ?? asNumber(raw.domain_score) ?? asNumber(raw.domainScore),
     excerpt: asString(raw.excerpt) ?? asString(raw.snippet),
+    sourceType: asString(raw.source_type) ?? asString(raw.sourceType) ?? "web",
+    engagement: isRecord(raw.engagement)
+      ? Object.fromEntries(
+          Object.entries(raw.engagement).map(([key, value]) => [key, asNumber(value) ?? 0]),
+        )
+      : null,
   };
 }
 

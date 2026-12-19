@@ -1,0 +1,47 @@
+[
+  {
+    "source_type": "reddit",
+    "external_id": "reddit-1",
+    "url": "https://www.reddit.com/r/MachineLearning/comments/abc1/vec/",
+    "title": "Reddit vector DB discussion 1",
+    "text": "reddit body 1 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "score": 401,
+      "comments": 81,
+      "upvote_ratio": 95
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "reddit",
+    "external_id": "reddit-2",
+    "url": "https://www.reddit.com/r/MachineLearning/comments/abc2/vec/",
+    "title": "Reddit vector DB discussion 2",
+    "text": "reddit body 2 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "score": 402,
+      "comments": 82,
+      "upvote_ratio": 95
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "reddit",
+    "external_id": "reddit-3",
+    "url": "https://www.reddit.com/r/MachineLearning/comments/abc3/vec/",
+    "title": "Reddit vector DB discussion 3",
+    "text": "reddit body 3 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "score": 403,
+      "comments": 83,
+      "upvote_ratio": 95
+    },
+    "raw": {}
+  }
+]

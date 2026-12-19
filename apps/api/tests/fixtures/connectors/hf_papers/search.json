@@ -1,0 +1,28 @@
+[
+  {
+    "source_type": "hf_papers",
+    "external_id": "hf_papers-1",
+    "url": "https://huggingface.co/papers/2601.00001",
+    "title": "HF paper 1",
+    "text": "hf_papers body 1 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "upvotes": 81
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "hf_papers",
+    "external_id": "hf_papers-2",
+    "url": "https://huggingface.co/papers/2601.00002",
+    "title": "HF paper 2",
+    "text": "hf_papers body 2 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "upvotes": 82
+    },
+    "raw": {}
+  }
+]

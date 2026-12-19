@@ -1,0 +1,13 @@
+[
+  {
+    "short_id": "abc123",
+    "title": "Postgres as a vector DB",
+    "url": "https://example.com/pg",
+    "description": "notes",
+    "score": 45,
+    "comment_count": 11,
+    "created_at": "2026-12-02T00:00:00.000Z",
+    "submitter_user": "erin",
+    "comments_url": "https://lobste.rs/s/abc123"
+  }
+]

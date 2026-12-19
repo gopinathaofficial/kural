@@ -1,0 +1,32 @@
+[
+  {
+    "source_type": "youtube",
+    "external_id": "youtube-1",
+    "url": "https://www.youtube.com/watch?v=vid1",
+    "title": "Vector DB explained 1",
+    "text": "youtube body 1 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "views": 100000,
+      "likes": 4000,
+      "comments": 200
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "youtube",
+    "external_id": "youtube-2",
+    "url": "https://www.youtube.com/watch?v=vid2",
+    "title": "Vector DB explained 2",
+    "text": "youtube body 2 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "views": 100000,
+      "likes": 4000,
+      "comments": 200
+    },
+    "raw": {}
+  }
+]

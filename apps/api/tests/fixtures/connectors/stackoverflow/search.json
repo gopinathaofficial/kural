@@ -1,0 +1,32 @@
+[
+  {
+    "source_type": "stackoverflow",
+    "external_id": "stackoverflow-1",
+    "url": "https://stackoverflow.com/questions/1/vector",
+    "title": "How to index vectors 1",
+    "text": "stackoverflow body 1 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "score": 42,
+      "answers": 3,
+      "views": 8000
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "stackoverflow",
+    "external_id": "stackoverflow-2",
+    "url": "https://stackoverflow.com/questions/2/vector",
+    "title": "How to index vectors 2",
+    "text": "stackoverflow body 2 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "score": 42,
+      "answers": 3,
+      "views": 8000
+    },
+    "raw": {}
+  }
+]

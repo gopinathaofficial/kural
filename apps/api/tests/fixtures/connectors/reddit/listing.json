@@ -1,0 +1,20 @@
+{
+  "data": {
+    "children": [
+      {
+        "data": {
+          "id": "abc1",
+          "title": "Anyone using pgvector?",
+          "permalink": "/r/PostgreSQL/comments/abc1/pgvector/",
+          "url": "https://www.reddit.com/r/PostgreSQL/comments/abc1/pgvector/",
+          "selftext": "We switched to pgvector.",
+          "author": "frank",
+          "score": 412,
+          "num_comments": 88,
+          "upvote_ratio": 0.96,
+          "created_utc": 1764547200
+        }
+      }
+    ]
+  }
+}

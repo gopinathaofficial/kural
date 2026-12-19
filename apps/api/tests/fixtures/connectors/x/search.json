@@ -1,0 +1,50 @@
+[
+  {
+    "source_type": "x",
+    "external_id": "x-1",
+    "url": "https://x.com/gopinath/status/1001",
+    "title": "X post 1",
+    "text": "x body 1 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "likes": 200,
+      "reposts": 40,
+      "replies": 12,
+      "views": 8000
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "x",
+    "external_id": "x-2",
+    "url": "https://x.com/gopinath/status/1002",
+    "title": "X post 2",
+    "text": "x body 2 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "likes": 200,
+      "reposts": 40,
+      "replies": 12,
+      "views": 8000
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "x",
+    "external_id": "x-3",
+    "url": "https://x.com/gopinath/status/1003",
+    "title": "X post 3",
+    "text": "x body 3 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "likes": 200,
+      "reposts": 40,
+      "replies": 12,
+      "views": 8000
+    },
+    "raw": {}
+  }
+]

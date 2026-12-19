@@ -1,0 +1,30 @@
+[
+  {
+    "source_type": "lobsters",
+    "external_id": "lobsters-1",
+    "url": "https://lobste.rs/s/hot1",
+    "title": "Hottest 1",
+    "text": "lobsters body 1 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "score": 70,
+      "comments": 20
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "lobsters",
+    "external_id": "lobsters-2",
+    "url": "https://lobste.rs/s/hot2",
+    "title": "Hottest 2",
+    "text": "lobsters body 2 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "score": 70,
+      "comments": 20
+    },
+    "raw": {}
+  }
+]

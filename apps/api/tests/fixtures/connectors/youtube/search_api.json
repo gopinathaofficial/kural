@@ -1,0 +1,15 @@
+{
+  "items": [
+    {
+      "id": {
+        "videoId": "abc123"
+      },
+      "snippet": {
+        "title": "Vector DBs",
+        "description": "explained",
+        "channelTitle": "Gopinath",
+        "publishedAt": "2026-12-01T00:00:00Z"
+      }
+    }
+  ]
+}

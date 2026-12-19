@@ -1,0 +1,30 @@
+[
+  {
+    "source_type": "devto",
+    "external_id": "devto-1",
+    "url": "https://dev.to/gopinath/vector-1",
+    "title": "Building a vector search API 1",
+    "text": "devto body 1 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "reactions": 120,
+      "comments": 14
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "devto",
+    "external_id": "devto-2",
+    "url": "https://dev.to/gopinath/vector-2",
+    "title": "Building a vector search API 2",
+    "text": "devto body 2 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "reactions": 120,
+      "comments": 14
+    },
+    "raw": {}
+  }
+]

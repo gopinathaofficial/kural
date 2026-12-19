@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "full_name": "pgvector/pgvector",
+      "html_url": "https://github.com/pgvector/pgvector",
+      "description": "Open-source vector similarity search for Postgres",
+      "stargazers_count": 14000,
+      "forks_count": 700,
+      "open_issues_count": 40,
+      "owner": {
+        "login": "pgvector"
+      },
+      "pushed_at": "2026-12-10T00:00:00Z"
+    }
+  ]
+}

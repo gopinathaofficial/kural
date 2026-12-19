@@ -1,0 +1,15 @@
+{
+  "items": [
+    {
+      "id": 99,
+      "html_url": "https://github.com/pgvector/pgvector/issues/99",
+      "title": "HNSW recall",
+      "body": "discussion",
+      "comments": 5,
+      "user": {
+        "login": "dev"
+      },
+      "created_at": "2026-12-02T00:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{#
+  inputs: question, perspective, available (list of connector keys)
+  output: RouterOut { sources: [connector keys, 2-4] }
+#}
+Pick 2 to 4 research connectors for this sub-question.
+
+Question: {{ question }}
+Perspective: {{ perspective }}
+Available connectors: {{ available | join(", ") }}
+
+Routing rules:
+- Pain points and opinions go to reddit, hn and x.
+- Latest changes and releases go to github, rss and web.
+- Deep technical topics go to web, stackoverflow and arxiv.
+- Trends go to x, hn and hf_papers.
+
+Few-shot:
+- "What do engineers complain about in ORM migrations?" -> reddit, hn, x
+- "What changed in React 20?" -> github, rss, web
+- "How does HNSW indexing work?" -> web, stackoverflow, arxiv
+- "What is trending in local LLMs this week?" -> x, hn, hf_papers
+
+Only return keys from the available list. Prefer 3 connectors.
+
+Return JSON only:
+{"sources": ["web", "hn", "github"]}

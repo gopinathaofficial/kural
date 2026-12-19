@@ -130,6 +130,45 @@ class Settings(BaseSettings):
     handle: str = Field(default="@gopinath")
     voice: str = "am_michael"
 
+    # --- ws:B ---
+    rss_feeds: list[str] = Field(
+        default_factory=lambda: [
+            "https://netflixtechblog.com/feed",
+            "https://www.uber.com/blog/engineering/rss/",
+            "https://blog.cloudflare.com/rss/",
+            "https://engineering.fb.com/feed/",
+            "https://stripe.com/blog/feed.rss",
+            "https://discord.com/blog/rss.xml",
+            "https://github.blog/feed/",
+            "https://vercel.com/atom",
+            "https://react.dev/rss.xml",
+            "https://www.postgresql.org/news.rss",
+            "https://kubernetes.io/feed.xml",
+        ]
+    )
+    release_watchlist: list[str] = Field(
+        default_factory=lambda: [
+            "facebook/react",
+            "vercel/next.js",
+            "postgres/postgres",
+            "kubernetes/kubernetes",
+            "pytorch/pytorch",
+            "langchain-ai/langgraph",
+            "ollama/ollama",
+            "microsoft/TypeScript",
+            "python/cpython",
+            "redis/redis",
+        ]
+    )
+    radar_enabled: bool = Field(
+        default=True,
+        validation_alias=AliasChoices("RADAR_ENABLED", "radar_enabled"),
+    )
+    release_watch_enabled: bool = Field(
+        default=True,
+        validation_alias=AliasChoices("RELEASE_WATCH_ENABLED", "release_watch_enabled"),
+    )
+
     @property
     def psycopg_dsn(self) -> str:
         """Plain libpq DSN (no SQLAlchemy driver suffix) for psycopg / LangGraph checkpointer."""

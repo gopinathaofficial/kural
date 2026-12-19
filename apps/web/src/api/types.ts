@@ -34,6 +34,8 @@ export type Source = {
   domain: string;
   score: number | null;
   excerpt: string | null;
+  sourceType?: string | null;
+  engagement?: Record<string, number> | null;
 };
 
 export type Fact = {

@@ -113,6 +113,29 @@ async def publish_scheduled(ctx: dict[str, Any]) -> int:
         return await publish_due(session)
 
 
+# --- ws:B ---
+async def radar_scan(ctx: dict[str, Any]) -> str:
+    del ctx
+    settings = get_settings()
+    if not settings.radar_enabled:
+        return "disabled"
+    from kural.radar.scan import scan
+
+    result = await scan()
+    return f"ideas:{result.created}"
+
+
+async def release_watch(ctx: dict[str, Any]) -> str:
+    del ctx
+    settings = get_settings()
+    if not settings.release_watch_enabled:
+        return "disabled"
+    from kural.radar.releases import watch_releases
+
+    created = await watch_releases()
+    return f"releases:{created}"
+
+
 async def recover_runs(ctx: dict[str, Any]) -> None:
     settings = get_settings()
     with session_scope() as session:
@@ -168,8 +191,15 @@ class WorkerSettings:
         render_script,
         media_ingest,
         footage_render,
+        radar_scan,
+        release_watch,
     ]
-    cron_jobs: ClassVar[list[Any]] = [cron(publish_scheduled, second={0, 30})]
+    cron_jobs: ClassVar[list[Any]] = [
+        cron(publish_scheduled, second={0, 30}),
+        # --- ws:B ---
+        cron(radar_scan, hour={0, 6, 12, 18}, minute=5),
+        cron(release_watch, minute={0, 30}),
+    ]
     on_startup = startup
     redis_settings = RedisSettings.from_dsn(get_settings().redis_url)
     health_check_interval = 30

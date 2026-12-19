@@ -29,6 +29,12 @@ dependencies = [
     "itsdangerous>=2.2",
     "python-multipart>=0.0.9",
     "numpy>=2.0",
+    "asyncpraw>=7.8",
+    "selectolax>=0.3.27",
+    "feedparser>=6.0",
+    "youtube-transcript-api>=0.6",
+    "playwright>=1.49",
+    "browser-use==1.0.12",
 ]
 
 [dependency-groups]
@@ -77,5 +83,5 @@ packages = ["kural"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["trafilatura.*", "rank_bm25.*", "googleapiclient.*", "google_auth_oauthlib.*", "google.oauth2.*", "arq.*", "pgvector.*", "ulid.*", "itsdangerous.*", "jiwer.*"]
+module = ["trafilatura.*", "rank_bm25.*", "googleapiclient.*", "google_auth_oauthlib.*", "google.oauth2.*", "arq.*", "pgvector.*", "ulid.*", "itsdangerous.*", "jiwer.*", "asyncpraw.*", "selectolax.*", "feedparser.*", "youtube_transcript_api.*", "playwright.*", "browser_use.*", "fastembed.*"]
 ignore_missing_imports = true

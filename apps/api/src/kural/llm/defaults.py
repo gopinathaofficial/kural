@@ -145,6 +145,7 @@ def default_fake_responses() -> dict[str, Any]:
                 }
             ]
         },
+        "source_router": {"sources": ["web", "hn", "github"]},
         "reflect": {"answered": True, "follow_up_query": None},
         "synthesizer": {
             "summary": "Hash maps resolve collisions with chaining or probing.",
