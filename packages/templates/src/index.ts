@@ -15,3 +15,9 @@ export { IntroSting } from "./chrome/IntroSting";
 export { OutroCard } from "./chrome/OutroCard";
 export { PillarChip } from "./chrome/PillarChip";
 export { GridBg } from "./chrome/GridBg";
+// --- ws:D ---
+export { Footage, footageDurationFrames } from "./footage/Footage";
+export { buildPreviewTimeline } from "./timeline/preview";
+export { remapWords, edlDuration, outputSize } from "./footage/remap";
+export type { FootageProps, FootageEdl, CropKey } from "./footage/types";
+// --- end ws:D ---

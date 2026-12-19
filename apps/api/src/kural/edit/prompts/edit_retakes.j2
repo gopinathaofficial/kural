@@ -1,0 +1,11 @@
+{# inputs: sentences (list of {index, text, start, end}) ; output: RetakeOut #}
+You edit a talking-head transcript. Sentences are numbered from 0.
+
+Return JSON:
+- groups: lists of sentence indexes that are retakes of the same idea. Keep the last index of each group.
+- emphasis: sentence indexes whose first word should get a punch-in.
+
+Sentences:
+{% for s in sentences %}
+{{ s.index }}. [{{ s.start }}-{{ s.end }}] {{ s.text }}
+{% endfor %}

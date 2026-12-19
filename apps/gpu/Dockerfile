@@ -42,7 +42,7 @@ RUN uv venv /venvs/embed --python 3.11 \
 # --- end ws:C ---
 
 # --- ws:D ---
-# asr and vision venvs merge from feat/s4-editor
+# asr and vision venvs install after COPY so engines/*/pyproject.toml exist
 # --- end ws:D ---
 
 # --- ws:E ---
@@ -51,6 +51,14 @@ RUN uv venv /venvs/embed --python 3.11 \
 
 COPY . .
 RUN uv sync --no-dev
+
+# --- ws:D ---
+RUN uv venv /venvs/asr --python 3.11 \
+    && uv pip install --python /venvs/asr/bin/python -r engines/asr/pyproject.toml \
+        --extra-index-url https://download.pytorch.org/whl/cu124
+RUN uv venv /venvs/vision --python 3.11 \
+    && uv pip install --python /venvs/vision/bin/python -r engines/vision/pyproject.toml
+# --- end ws:D ---
 
 EXPOSE 7000
 CMD ["uvicorn", "kural_gpu.app:app", "--host", "0.0.0.0", "--port", "7000"]

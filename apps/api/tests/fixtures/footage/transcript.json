@@ -1,0 +1,3060 @@
+{
+  "language": "en",
+  "segments": [
+    {
+      "start": 0.25,
+      "end": 4.03,
+      "text": "Today we look at how hash maps store keys.",
+      "words": [
+        {
+          "w": "Today",
+          "start": 0.25,
+          "end": 0.63,
+          "score": 0.95
+        },
+        {
+          "w": "we",
+          "start": 0.67,
+          "end": 1.05,
+          "score": 0.95
+        },
+        {
+          "w": "look",
+          "start": 1.09,
+          "end": 1.47,
+          "score": 0.95
+        },
+        {
+          "w": "at",
+          "start": 1.51,
+          "end": 1.89,
+          "score": 0.95
+        },
+        {
+          "w": "how",
+          "start": 1.93,
+          "end": 2.31,
+          "score": 0.95
+        },
+        {
+          "w": "hash",
+          "start": 2.35,
+          "end": 2.73,
+          "score": 0.95
+        },
+        {
+          "w": "maps",
+          "start": 2.77,
+          "end": 3.15,
+          "score": 0.95
+        },
+        {
+          "w": "store",
+          "start": 3.19,
+          "end": 3.57,
+          "score": 0.95
+        },
+        {
+          "w": "keys.",
+          "start": 3.61,
+          "end": 3.99,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 4.83,
+      "end": 8.61,
+      "text": "A collision happens when two keys share one bucket.",
+      "words": [
+        {
+          "w": "A",
+          "start": 4.83,
+          "end": 5.21,
+          "score": 0.95
+        },
+        {
+          "w": "collision",
+          "start": 5.25,
+          "end": 5.63,
+          "score": 0.95
+        },
+        {
+          "w": "happens",
+          "start": 5.67,
+          "end": 6.05,
+          "score": 0.95
+        },
+        {
+          "w": "when",
+          "start": 6.09,
+          "end": 6.47,
+          "score": 0.95
+        },
+        {
+          "w": "two",
+          "start": 6.51,
+          "end": 6.89,
+          "score": 0.95
+        },
+        {
+          "w": "keys",
+          "start": 6.93,
+          "end": 7.31,
+          "score": 0.95
+        },
+        {
+          "w": "share",
+          "start": 7.35,
+          "end": 7.73,
+          "score": 0.95
+        },
+        {
+          "w": "one",
+          "start": 7.77,
+          "end": 8.15,
+          "score": 0.95
+        },
+        {
+          "w": "bucket.",
+          "start": 8.19,
+          "end": 8.57,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 9.21,
+      "end": 9.53,
+      "text": "um",
+      "words": [
+        {
+          "w": "um",
+          "start": 9.21,
+          "end": 9.49,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 9.65,
+      "end": 13.01,
+      "text": "Chaining keeps a short list inside the bucket.",
+      "words": [
+        {
+          "w": "Chaining",
+          "start": 9.65,
+          "end": 10.03,
+          "score": 0.95
+        },
+        {
+          "w": "keeps",
+          "start": 10.07,
+          "end": 10.45,
+          "score": 0.95
+        },
+        {
+          "w": "a",
+          "start": 10.49,
+          "end": 10.87,
+          "score": 0.95
+        },
+        {
+          "w": "short",
+          "start": 10.91,
+          "end": 11.29,
+          "score": 0.95
+        },
+        {
+          "w": "list",
+          "start": 11.33,
+          "end": 11.71,
+          "score": 0.95
+        },
+        {
+          "w": "inside",
+          "start": 11.75,
+          "end": 12.13,
+          "score": 0.95
+        },
+        {
+          "w": "the",
+          "start": 12.17,
+          "end": 12.55,
+          "score": 0.95
+        },
+        {
+          "w": "bucket.",
+          "start": 12.59,
+          "end": 12.97,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 14.01,
+      "end": 14.33,
+      "text": "uh",
+      "words": [
+        {
+          "w": "uh",
+          "start": 14.01,
+          "end": 14.29,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 14.45,
+      "end": 18.23,
+      "text": "Probing walks forward until it finds an empty slot.",
+      "words": [
+        {
+          "w": "Probing",
+          "start": 14.45,
+          "end": 14.83,
+          "score": 0.95
+        },
+        {
+          "w": "walks",
+          "start": 14.87,
+          "end": 15.25,
+          "score": 0.95
+        },
+        {
+          "w": "forward",
+          "start": 15.29,
+          "end": 15.67,
+          "score": 0.95
+        },
+        {
+          "w": "until",
+          "start": 15.71,
+          "end": 16.09,
+          "score": 0.95
+        },
+        {
+          "w": "it",
+          "start": 16.13,
+          "end": 16.51,
+          "score": 0.95
+        },
+        {
+          "w": "finds",
+          "start": 16.55,
+          "end": 16.93,
+          "score": 0.95
+        },
+        {
+          "w": "an",
+          "start": 16.97,
+          "end": 17.35,
+          "score": 0.95
+        },
+        {
+          "w": "empty",
+          "start": 17.39,
+          "end": 17.77,
+          "score": 0.95
+        },
+        {
+          "w": "slot.",
+          "start": 17.81,
+          "end": 18.19,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 18.93,
+      "end": 22.29,
+      "text": "A good hash spreads keys across the buckets.",
+      "words": [
+        {
+          "w": "A",
+          "start": 18.93,
+          "end": 19.31,
+          "score": 0.95
+        },
+        {
+          "w": "good",
+          "start": 19.35,
+          "end": 19.73,
+          "score": 0.95
+        },
+        {
+          "w": "hash",
+          "start": 19.77,
+          "end": 20.15,
+          "score": 0.95
+        },
+        {
+          "w": "spreads",
+          "start": 20.19,
+          "end": 20.57,
+          "score": 0.95
+        },
+        {
+          "w": "keys",
+          "start": 20.61,
+          "end": 20.99,
+          "score": 0.95
+        },
+        {
+          "w": "across",
+          "start": 21.03,
+          "end": 21.41,
+          "score": 0.95
+        },
+        {
+          "w": "the",
+          "start": 21.45,
+          "end": 21.83,
+          "score": 0.95
+        },
+        {
+          "w": "buckets.",
+          "start": 21.87,
+          "end": 22.25,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 22.41,
+      "end": 25.77,
+      "text": "A good hash spreads keys across many buckets.",
+      "words": [
+        {
+          "w": "A",
+          "start": 22.41,
+          "end": 22.79,
+          "score": 0.95
+        },
+        {
+          "w": "good",
+          "start": 22.83,
+          "end": 23.21,
+          "score": 0.95
+        },
+        {
+          "w": "hash",
+          "start": 23.25,
+          "end": 23.63,
+          "score": 0.95
+        },
+        {
+          "w": "spreads",
+          "start": 23.67,
+          "end": 24.05,
+          "score": 0.95
+        },
+        {
+          "w": "keys",
+          "start": 24.09,
+          "end": 24.47,
+          "score": 0.95
+        },
+        {
+          "w": "across",
+          "start": 24.51,
+          "end": 24.89,
+          "score": 0.95
+        },
+        {
+          "w": "many",
+          "start": 24.93,
+          "end": 25.31,
+          "score": 0.95
+        },
+        {
+          "w": "buckets.",
+          "start": 25.35,
+          "end": 25.73,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 25.89,
+      "end": 29.67,
+      "text": "When the load factor grows the chains get longer.",
+      "words": [
+        {
+          "w": "When",
+          "start": 25.89,
+          "end": 26.27,
+          "score": 0.95
+        },
+        {
+          "w": "the",
+          "start": 26.31,
+          "end": 26.69,
+          "score": 0.95
+        },
+        {
+          "w": "load",
+          "start": 26.73,
+          "end": 27.11,
+          "score": 0.95
+        },
+        {
+          "w": "factor",
+          "start": 27.15,
+          "end": 27.53,
+          "score": 0.95
+        },
+        {
+          "w": "grows",
+          "start": 27.57,
+          "end": 27.95,
+          "score": 0.95
+        },
+        {
+          "w": "the",
+          "start": 27.99,
+          "end": 28.37,
+          "score": 0.95
+        },
+        {
+          "w": "chains",
+          "start": 28.41,
+          "end": 28.79,
+          "score": 0.95
+        },
+        {
+          "w": "get",
+          "start": 28.83,
+          "end": 29.21,
+          "score": 0.95
+        },
+        {
+          "w": "longer.",
+          "start": 29.25,
+          "end": 29.63,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 30.87,
+      "end": 34.65,
+      "text": "Each lookup then walks more entries in that list.",
+      "words": [
+        {
+          "w": "Each",
+          "start": 30.87,
+          "end": 31.25,
+          "score": 0.95
+        },
+        {
+          "w": "lookup",
+          "start": 31.29,
+          "end": 31.67,
+          "score": 0.95
+        },
+        {
+          "w": "then",
+          "start": 31.71,
+          "end": 32.09,
+          "score": 0.95
+        },
+        {
+          "w": "walks",
+          "start": 32.13,
+          "end": 32.51,
+          "score": 0.95
+        },
+        {
+          "w": "more",
+          "start": 32.55,
+          "end": 32.93,
+          "score": 0.95
+        },
+        {
+          "w": "entries",
+          "start": 32.97,
+          "end": 33.35,
+          "score": 0.95
+        },
+        {
+          "w": "in",
+          "start": 33.39,
+          "end": 33.77,
+          "score": 0.95
+        },
+        {
+          "w": "that",
+          "start": 33.81,
+          "end": 34.19,
+          "score": 0.95
+        },
+        {
+          "w": "list.",
+          "start": 34.23,
+          "end": 34.61,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 34.77,
+      "end": 38.55,
+      "text": "Resize the table before those chains grow too long.",
+      "words": [
+        {
+          "w": "Resize",
+          "start": 34.77,
+          "end": 35.15,
+          "score": 0.95
+        },
+        {
+          "w": "the",
+          "start": 35.19,
+          "end": 35.57,
+          "score": 0.95
+        },
+        {
+          "w": "table",
+          "start": 35.61,
+          "end": 35.99,
+          "score": 0.95
+        },
+        {
+          "w": "before",
+          "start": 36.03,
+          "end": 36.41,
+          "score": 0.95
+        },
+        {
+          "w": "those",
+          "start": 36.45,
+          "end": 36.83,
+          "score": 0.95
+        },
+        {
+          "w": "chains",
+          "start": 36.87,
+          "end": 37.25,
+          "score": 0.95
+        },
+        {
+          "w": "grow",
+          "start": 37.29,
+          "end": 37.67,
+          "score": 0.95
+        },
+        {
+          "w": "too",
+          "start": 37.71,
+          "end": 38.09,
+          "score": 0.95
+        },
+        {
+          "w": "long.",
+          "start": 38.13,
+          "end": 38.51,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 38.67,
+      "end": 42.45,
+      "text": "Allocate a larger array and rehash every stored key.",
+      "words": [
+        {
+          "w": "Allocate",
+          "start": 38.67,
+          "end": 39.05,
+          "score": 0.95
+        },
+        {
+          "w": "a",
+          "start": 39.09,
+          "end": 39.47,
+          "score": 0.95
+        },
+        {
+          "w": "larger",
+          "start": 39.51,
+          "end": 39.89,
+          "score": 0.95
+        },
+        {
+          "w": "array",
+          "start": 39.93,
+          "end": 40.31,
+          "score": 0.95
+        },
+        {
+          "w": "and",
+          "start": 40.35,
+          "end": 40.73,
+          "score": 0.95
+        },
+        {
+          "w": "rehash",
+          "start": 40.77,
+          "end": 41.15,
+          "score": 0.95
+        },
+        {
+          "w": "every",
+          "start": 41.19,
+          "end": 41.57,
+          "score": 0.95
+        },
+        {
+          "w": "stored",
+          "start": 41.61,
+          "end": 41.99,
+          "score": 0.95
+        },
+        {
+          "w": "key.",
+          "start": 42.03,
+          "end": 42.41,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 43.35,
+      "end": 46.71,
+      "text": "Old bucket positions are not reused without hashing.",
+      "words": [
+        {
+          "w": "Old",
+          "start": 43.35,
+          "end": 43.73,
+          "score": 0.95
+        },
+        {
+          "w": "bucket",
+          "start": 43.77,
+          "end": 44.15,
+          "score": 0.95
+        },
+        {
+          "w": "positions",
+          "start": 44.19,
+          "end": 44.57,
+          "score": 0.95
+        },
+        {
+          "w": "are",
+          "start": 44.61,
+          "end": 44.99,
+          "score": 0.95
+        },
+        {
+          "w": "not",
+          "start": 45.03,
+          "end": 45.41,
+          "score": 0.95
+        },
+        {
+          "w": "reused",
+          "start": 45.45,
+          "end": 45.83,
+          "score": 0.95
+        },
+        {
+          "w": "without",
+          "start": 45.87,
+          "end": 46.25,
+          "score": 0.95
+        },
+        {
+          "w": "hashing.",
+          "start": 46.29,
+          "end": 46.67,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 46.83,
+      "end": 50.19,
+      "text": "Collisions are normal in a well designed map.",
+      "words": [
+        {
+          "w": "Collisions",
+          "start": 46.83,
+          "end": 47.21,
+          "score": 0.95
+        },
+        {
+          "w": "are",
+          "start": 47.25,
+          "end": 47.63,
+          "score": 0.95
+        },
+        {
+          "w": "normal",
+          "start": 47.67,
+          "end": 48.05,
+          "score": 0.95
+        },
+        {
+          "w": "in",
+          "start": 48.09,
+          "end": 48.47,
+          "score": 0.95
+        },
+        {
+          "w": "a",
+          "start": 48.51,
+          "end": 48.89,
+          "score": 0.95
+        },
+        {
+          "w": "well",
+          "start": 48.93,
+          "end": 49.31,
+          "score": 0.95
+        },
+        {
+          "w": "designed",
+          "start": 49.35,
+          "end": 49.73,
+          "score": 0.95
+        },
+        {
+          "w": "map.",
+          "start": 49.77,
+          "end": 50.15,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 50.31,
+      "end": 54.09,
+      "text": "The goal is to keep every bucket reasonably short.",
+      "words": [
+        {
+          "w": "The",
+          "start": 50.31,
+          "end": 50.69,
+          "score": 0.95
+        },
+        {
+          "w": "goal",
+          "start": 50.73,
+          "end": 51.11,
+          "score": 0.95
+        },
+        {
+          "w": "is",
+          "start": 51.15,
+          "end": 51.53,
+          "score": 0.95
+        },
+        {
+          "w": "to",
+          "start": 51.57,
+          "end": 51.95,
+          "score": 0.95
+        },
+        {
+          "w": "keep",
+          "start": 51.99,
+          "end": 52.37,
+          "score": 0.95
+        },
+        {
+          "w": "every",
+          "start": 52.41,
+          "end": 52.79,
+          "score": 0.95
+        },
+        {
+          "w": "bucket",
+          "start": 52.83,
+          "end": 53.21,
+          "score": 0.95
+        },
+        {
+          "w": "reasonably",
+          "start": 53.25,
+          "end": 53.63,
+          "score": 0.95
+        },
+        {
+          "w": "short.",
+          "start": 53.67,
+          "end": 54.05,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 54.21,
+      "end": 57.57,
+      "text": "Follow for more simple explanations of everyday code.",
+      "words": [
+        {
+          "w": "Follow",
+          "start": 54.21,
+          "end": 54.59,
+          "score": 0.95
+        },
+        {
+          "w": "for",
+          "start": 54.63,
+          "end": 55.01,
+          "score": 0.95
+        },
+        {
+          "w": "more",
+          "start": 55.05,
+          "end": 55.43,
+          "score": 0.95
+        },
+        {
+          "w": "simple",
+          "start": 55.47,
+          "end": 55.85,
+          "score": 0.95
+        },
+        {
+          "w": "explanations",
+          "start": 55.89,
+          "end": 56.27,
+          "score": 0.95
+        },
+        {
+          "w": "of",
+          "start": 56.31,
+          "end": 56.69,
+          "score": 0.95
+        },
+        {
+          "w": "everyday",
+          "start": 56.73,
+          "end": 57.11,
+          "score": 0.95
+        },
+        {
+          "w": "code.",
+          "start": 57.15,
+          "end": 57.53,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 57.69,
+      "end": 61.05,
+      "text": "Why do two different keys sometimes land together?",
+      "words": [
+        {
+          "w": "Why",
+          "start": 57.69,
+          "end": 58.07,
+          "score": 0.95
+        },
+        {
+          "w": "do",
+          "start": 58.11,
+          "end": 58.49,
+          "score": 0.95
+        },
+        {
+          "w": "two",
+          "start": 58.53,
+          "end": 58.91,
+          "score": 0.95
+        },
+        {
+          "w": "different",
+          "start": 58.95,
+          "end": 59.33,
+          "score": 0.95
+        },
+        {
+          "w": "keys",
+          "start": 59.37,
+          "end": 59.75,
+          "score": 0.95
+        },
+        {
+          "w": "sometimes",
+          "start": 59.79,
+          "end": 60.17,
+          "score": 0.95
+        },
+        {
+          "w": "land",
+          "start": 60.21,
+          "end": 60.59,
+          "score": 0.95
+        },
+        {
+          "w": "together?",
+          "start": 60.63,
+          "end": 61.01,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 61.17,
+      "end": 66.21,
+      "text": "The answer is the hash function maps many keys onto fewer slots.",
+      "words": [
+        {
+          "w": "The",
+          "start": 61.17,
+          "end": 61.55,
+          "score": 0.95
+        },
+        {
+          "w": "answer",
+          "start": 61.59,
+          "end": 61.97,
+          "score": 0.95
+        },
+        {
+          "w": "is",
+          "start": 62.01,
+          "end": 62.39,
+          "score": 0.95
+        },
+        {
+          "w": "the",
+          "start": 62.43,
+          "end": 62.81,
+          "score": 0.95
+        },
+        {
+          "w": "hash",
+          "start": 62.85,
+          "end": 63.23,
+          "score": 0.95
+        },
+        {
+          "w": "function",
+          "start": 63.27,
+          "end": 63.65,
+          "score": 0.95
+        },
+        {
+          "w": "maps",
+          "start": 63.69,
+          "end": 64.07,
+          "score": 0.95
+        },
+        {
+          "w": "many",
+          "start": 64.11,
+          "end": 64.49,
+          "score": 0.95
+        },
+        {
+          "w": "keys",
+          "start": 64.53,
+          "end": 64.91,
+          "score": 0.95
+        },
+        {
+          "w": "onto",
+          "start": 64.95,
+          "end": 65.33,
+          "score": 0.95
+        },
+        {
+          "w": "fewer",
+          "start": 65.37,
+          "end": 65.75,
+          "score": 0.95
+        },
+        {
+          "w": "slots.",
+          "start": 65.79,
+          "end": 66.17,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 66.33,
+      "end": 71.37,
+      "text": "When that happens the map still has to find the original key.",
+      "words": [
+        {
+          "w": "When",
+          "start": 66.33,
+          "end": 66.71,
+          "score": 0.95
+        },
+        {
+          "w": "that",
+          "start": 66.75,
+          "end": 67.13,
+          "score": 0.95
+        },
+        {
+          "w": "happens",
+          "start": 67.17,
+          "end": 67.55,
+          "score": 0.95
+        },
+        {
+          "w": "the",
+          "start": 67.59,
+          "end": 67.97,
+          "score": 0.95
+        },
+        {
+          "w": "map",
+          "start": 68.01,
+          "end": 68.39,
+          "score": 0.95
+        },
+        {
+          "w": "still",
+          "start": 68.43,
+          "end": 68.81,
+          "score": 0.95
+        },
+        {
+          "w": "has",
+          "start": 68.85,
+          "end": 69.23,
+          "score": 0.95
+        },
+        {
+          "w": "to",
+          "start": 69.27,
+          "end": 69.65,
+          "score": 0.95
+        },
+        {
+          "w": "find",
+          "start": 69.69,
+          "end": 70.07,
+          "score": 0.95
+        },
+        {
+          "w": "the",
+          "start": 70.11,
+          "end": 70.49,
+          "score": 0.95
+        },
+        {
+          "w": "original",
+          "start": 70.53,
+          "end": 70.91,
+          "score": 0.95
+        },
+        {
+          "w": "key.",
+          "start": 70.95,
+          "end": 71.33,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 71.49,
+      "end": 74.85,
+      "text": "Chaining stores the extras beside the first entry.",
+      "words": [
+        {
+          "w": "Chaining",
+          "start": 71.49,
+          "end": 71.87,
+          "score": 0.95
+        },
+        {
+          "w": "stores",
+          "start": 71.91,
+          "end": 72.29,
+          "score": 0.95
+        },
+        {
+          "w": "the",
+          "start": 72.33,
+          "end": 72.71,
+          "score": 0.95
+        },
+        {
+          "w": "extras",
+          "start": 72.75,
+          "end": 73.13,
+          "score": 0.95
+        },
+        {
+          "w": "beside",
+          "start": 73.17,
+          "end": 73.55,
+          "score": 0.95
+        },
+        {
+          "w": "the",
+          "start": 73.59,
+          "end": 73.97,
+          "score": 0.95
+        },
+        {
+          "w": "first",
+          "start": 74.01,
+          "end": 74.39,
+          "score": 0.95
+        },
+        {
+          "w": "entry.",
+          "start": 74.43,
+          "end": 74.81,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 74.97,
+      "end": 78.75,
+      "text": "Open addressing stores them in the next free slot.",
+      "words": [
+        {
+          "w": "Open",
+          "start": 74.97,
+          "end": 75.35,
+          "score": 0.95
+        },
+        {
+          "w": "addressing",
+          "start": 75.39,
+          "end": 75.77,
+          "score": 0.95
+        },
+        {
+          "w": "stores",
+          "start": 75.81,
+          "end": 76.19,
+          "score": 0.95
+        },
+        {
+          "w": "them",
+          "start": 76.23,
+          "end": 76.61,
+          "score": 0.95
+        },
+        {
+          "w": "in",
+          "start": 76.65,
+          "end": 77.03,
+          "score": 0.95
+        },
+        {
+          "w": "the",
+          "start": 77.07,
+          "end": 77.45,
+          "score": 0.95
+        },
+        {
+          "w": "next",
+          "start": 77.49,
+          "end": 77.87,
+          "score": 0.95
+        },
+        {
+          "w": "free",
+          "start": 77.91,
+          "end": 78.29,
+          "score": 0.95
+        },
+        {
+          "w": "slot.",
+          "start": 78.33,
+          "end": 78.71,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 78.87,
+      "end": 82.65,
+      "text": "Both strategies work if the table stays sparsely filled.",
+      "words": [
+        {
+          "w": "Both",
+          "start": 78.87,
+          "end": 79.25,
+          "score": 0.95
+        },
+        {
+          "w": "strategies",
+          "start": 79.29,
+          "end": 79.67,
+          "score": 0.95
+        },
+        {
+          "w": "work",
+          "start": 79.71,
+          "end": 80.09,
+          "score": 0.95
+        },
+        {
+          "w": "if",
+          "start": 80.13,
+          "end": 80.51,
+          "score": 0.95
+        },
+        {
+          "w": "the",
+          "start": 80.55,
+          "end": 80.93,
+          "score": 0.95
+        },
+        {
+          "w": "table",
+          "start": 80.97,
+          "end": 81.35,
+          "score": 0.95
+        },
+        {
+          "w": "stays",
+          "start": 81.39,
+          "end": 81.77,
+          "score": 0.95
+        },
+        {
+          "w": "sparsely",
+          "start": 81.81,
+          "end": 82.19,
+          "score": 0.95
+        },
+        {
+          "w": "filled.",
+          "start": 82.23,
+          "end": 82.61,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 82.77,
+      "end": 86.97,
+      "text": "A load factor near one makes every lookup more expensive.",
+      "words": [
+        {
+          "w": "A",
+          "start": 82.77,
+          "end": 83.15,
+          "score": 0.95
+        },
+        {
+          "w": "load",
+          "start": 83.19,
+          "end": 83.57,
+          "score": 0.95
+        },
+        {
+          "w": "factor",
+          "start": 83.61,
+          "end": 83.99,
+          "score": 0.95
+        },
+        {
+          "w": "near",
+          "start": 84.03,
+          "end": 84.41,
+          "score": 0.95
+        },
+        {
+          "w": "one",
+          "start": 84.45,
+          "end": 84.83,
+          "score": 0.95
+        },
+        {
+          "w": "makes",
+          "start": 84.87,
+          "end": 85.25,
+          "score": 0.95
+        },
+        {
+          "w": "every",
+          "start": 85.29,
+          "end": 85.67,
+          "score": 0.95
+        },
+        {
+          "w": "lookup",
+          "start": 85.71,
+          "end": 86.09,
+          "score": 0.95
+        },
+        {
+          "w": "more",
+          "start": 86.13,
+          "end": 86.51,
+          "score": 0.95
+        },
+        {
+          "w": "expensive.",
+          "start": 86.55,
+          "end": 86.93,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 87.09,
+      "end": 91.29,
+      "text": "That is why production maps grow before they get crowded.",
+      "words": [
+        {
+          "w": "That",
+          "start": 87.09,
+          "end": 87.47,
+          "score": 0.95
+        },
+        {
+          "w": "is",
+          "start": 87.51,
+          "end": 87.89,
+          "score": 0.95
+        },
+        {
+          "w": "why",
+          "start": 87.93,
+          "end": 88.31,
+          "score": 0.95
+        },
+        {
+          "w": "production",
+          "start": 88.35,
+          "end": 88.73,
+          "score": 0.95
+        },
+        {
+          "w": "maps",
+          "start": 88.77,
+          "end": 89.15,
+          "score": 0.95
+        },
+        {
+          "w": "grow",
+          "start": 89.19,
+          "end": 89.57,
+          "score": 0.95
+        },
+        {
+          "w": "before",
+          "start": 89.61,
+          "end": 89.99,
+          "score": 0.95
+        },
+        {
+          "w": "they",
+          "start": 90.03,
+          "end": 90.41,
+          "score": 0.95
+        },
+        {
+          "w": "get",
+          "start": 90.45,
+          "end": 90.83,
+          "score": 0.95
+        },
+        {
+          "w": "crowded.",
+          "start": 90.87,
+          "end": 91.25,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 91.41,
+      "end": 96.45,
+      "text": "After a resize every key is hashed again into the new array.",
+      "words": [
+        {
+          "w": "After",
+          "start": 91.41,
+          "end": 91.79,
+          "score": 0.95
+        },
+        {
+          "w": "a",
+          "start": 91.83,
+          "end": 92.21,
+          "score": 0.95
+        },
+        {
+          "w": "resize",
+          "start": 92.25,
+          "end": 92.63,
+          "score": 0.95
+        },
+        {
+          "w": "every",
+          "start": 92.67,
+          "end": 93.05,
+          "score": 0.95
+        },
+        {
+          "w": "key",
+          "start": 93.09,
+          "end": 93.47,
+          "score": 0.95
+        },
+        {
+          "w": "is",
+          "start": 93.51,
+          "end": 93.89,
+          "score": 0.95
+        },
+        {
+          "w": "hashed",
+          "start": 93.93,
+          "end": 94.31,
+          "score": 0.95
+        },
+        {
+          "w": "again",
+          "start": 94.35,
+          "end": 94.73,
+          "score": 0.95
+        },
+        {
+          "w": "into",
+          "start": 94.77,
+          "end": 95.15,
+          "score": 0.95
+        },
+        {
+          "w": "the",
+          "start": 95.19,
+          "end": 95.57,
+          "score": 0.95
+        },
+        {
+          "w": "new",
+          "start": 95.61,
+          "end": 95.99,
+          "score": 0.95
+        },
+        {
+          "w": "array.",
+          "start": 96.03,
+          "end": 96.41,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 96.57,
+      "end": 100.35,
+      "text": "The old indexes are discarded because the modulus changed.",
+      "words": [
+        {
+          "w": "The",
+          "start": 96.57,
+          "end": 96.95,
+          "score": 0.95
+        },
+        {
+          "w": "old",
+          "start": 96.99,
+          "end": 97.37,
+          "score": 0.95
+        },
+        {
+          "w": "indexes",
+          "start": 97.41,
+          "end": 97.79,
+          "score": 0.95
+        },
+        {
+          "w": "are",
+          "start": 97.83,
+          "end": 98.21,
+          "score": 0.95
+        },
+        {
+          "w": "discarded",
+          "start": 98.25,
+          "end": 98.63,
+          "score": 0.95
+        },
+        {
+          "w": "because",
+          "start": 98.67,
+          "end": 99.05,
+          "score": 0.95
+        },
+        {
+          "w": "the",
+          "start": 99.09,
+          "end": 99.47,
+          "score": 0.95
+        },
+        {
+          "w": "modulus",
+          "start": 99.51,
+          "end": 99.89,
+          "score": 0.95
+        },
+        {
+          "w": "changed.",
+          "start": 99.93,
+          "end": 100.31,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 100.47,
+      "end": 104.25,
+      "text": "Interviewers ask this because it tests hashing and complexity.",
+      "words": [
+        {
+          "w": "Interviewers",
+          "start": 100.47,
+          "end": 100.85,
+          "score": 0.95
+        },
+        {
+          "w": "ask",
+          "start": 100.89,
+          "end": 101.27,
+          "score": 0.95
+        },
+        {
+          "w": "this",
+          "start": 101.31,
+          "end": 101.69,
+          "score": 0.95
+        },
+        {
+          "w": "because",
+          "start": 101.73,
+          "end": 102.11,
+          "score": 0.95
+        },
+        {
+          "w": "it",
+          "start": 102.15,
+          "end": 102.53,
+          "score": 0.95
+        },
+        {
+          "w": "tests",
+          "start": 102.57,
+          "end": 102.95,
+          "score": 0.95
+        },
+        {
+          "w": "hashing",
+          "start": 102.99,
+          "end": 103.37,
+          "score": 0.95
+        },
+        {
+          "w": "and",
+          "start": 103.41,
+          "end": 103.79,
+          "score": 0.95
+        },
+        {
+          "w": "complexity.",
+          "start": 103.83,
+          "end": 104.21,
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "start": 104.37,
+      "end": 107.73,
+      "text": "Keep the explanation concrete and the pictures simple.",
+      "words": [
+        {
+          "w": "Keep",
+          "start": 104.37,
+          "end": 104.75,
+          "score": 0.95
+        },
+        {
+          "w": "the",
+          "start": 104.79,
+          "end": 105.17,
+          "score": 0.95
+        },
+        {
+          "w": "explanation",
+          "start": 105.21,
+          "end": 105.59,
+          "score": 0.95
+        },
+        {
+          "w": "concrete",
+          "start": 105.63,
+          "end": 106.01,
+          "score": 0.95
+        },
+        {
+          "w": "and",
+          "start": 106.05,
+          "end": 106.43,
+          "score": 0.95
+        },
+        {
+          "w": "the",
+          "start": 106.47,
+          "end": 106.85,
+          "score": 0.95
+        },
+        {
+          "w": "pictures",
+          "start": 106.89,
+          "end": 107.27,
+          "score": 0.95
+        },
+        {
+          "w": "simple.",
+          "start": 107.31,
+          "end": 107.69,
+          "score": 0.95
+        }
+      ]
+    }
+  ],
+  "words": [
+    {
+      "w": "Today",
+      "start": 0.25,
+      "end": 0.63,
+      "score": 0.95
+    },
+    {
+      "w": "we",
+      "start": 0.67,
+      "end": 1.05,
+      "score": 0.95
+    },
+    {
+      "w": "look",
+      "start": 1.09,
+      "end": 1.47,
+      "score": 0.95
+    },
+    {
+      "w": "at",
+      "start": 1.51,
+      "end": 1.89,
+      "score": 0.95
+    },
+    {
+      "w": "how",
+      "start": 1.93,
+      "end": 2.31,
+      "score": 0.95
+    },
+    {
+      "w": "hash",
+      "start": 2.35,
+      "end": 2.73,
+      "score": 0.95
+    },
+    {
+      "w": "maps",
+      "start": 2.77,
+      "end": 3.15,
+      "score": 0.95
+    },
+    {
+      "w": "store",
+      "start": 3.19,
+      "end": 3.57,
+      "score": 0.95
+    },
+    {
+      "w": "keys.",
+      "start": 3.61,
+      "end": 3.99,
+      "score": 0.95
+    },
+    {
+      "w": "A",
+      "start": 4.83,
+      "end": 5.21,
+      "score": 0.95
+    },
+    {
+      "w": "collision",
+      "start": 5.25,
+      "end": 5.63,
+      "score": 0.95
+    },
+    {
+      "w": "happens",
+      "start": 5.67,
+      "end": 6.05,
+      "score": 0.95
+    },
+    {
+      "w": "when",
+      "start": 6.09,
+      "end": 6.47,
+      "score": 0.95
+    },
+    {
+      "w": "two",
+      "start": 6.51,
+      "end": 6.89,
+      "score": 0.95
+    },
+    {
+      "w": "keys",
+      "start": 6.93,
+      "end": 7.31,
+      "score": 0.95
+    },
+    {
+      "w": "share",
+      "start": 7.35,
+      "end": 7.73,
+      "score": 0.95
+    },
+    {
+      "w": "one",
+      "start": 7.77,
+      "end": 8.15,
+      "score": 0.95
+    },
+    {
+      "w": "bucket.",
+      "start": 8.19,
+      "end": 8.57,
+      "score": 0.95
+    },
+    {
+      "w": "um",
+      "start": 9.21,
+      "end": 9.49,
+      "score": 0.95
+    },
+    {
+      "w": "Chaining",
+      "start": 9.65,
+      "end": 10.03,
+      "score": 0.95
+    },
+    {
+      "w": "keeps",
+      "start": 10.07,
+      "end": 10.45,
+      "score": 0.95
+    },
+    {
+      "w": "a",
+      "start": 10.49,
+      "end": 10.87,
+      "score": 0.95
+    },
+    {
+      "w": "short",
+      "start": 10.91,
+      "end": 11.29,
+      "score": 0.95
+    },
+    {
+      "w": "list",
+      "start": 11.33,
+      "end": 11.71,
+      "score": 0.95
+    },
+    {
+      "w": "inside",
+      "start": 11.75,
+      "end": 12.13,
+      "score": 0.95
+    },
+    {
+      "w": "the",
+      "start": 12.17,
+      "end": 12.55,
+      "score": 0.95
+    },
+    {
+      "w": "bucket.",
+      "start": 12.59,
+      "end": 12.97,
+      "score": 0.95
+    },
+    {
+      "w": "uh",
+      "start": 14.01,
+      "end": 14.29,
+      "score": 0.95
+    },
+    {
+      "w": "Probing",
+      "start": 14.45,
+      "end": 14.83,
+      "score": 0.95
+    },
+    {
+      "w": "walks",
+      "start": 14.87,
+      "end": 15.25,
+      "score": 0.95
+    },
+    {
+      "w": "forward",
+      "start": 15.29,
+      "end": 15.67,
+      "score": 0.95
+    },
+    {
+      "w": "until",
+      "start": 15.71,
+      "end": 16.09,
+      "score": 0.95
+    },
+    {
+      "w": "it",
+      "start": 16.13,
+      "end": 16.51,
+      "score": 0.95
+    },
+    {
+      "w": "finds",
+      "start": 16.55,
+      "end": 16.93,
+      "score": 0.95
+    },
+    {
+      "w": "an",
+      "start": 16.97,
+      "end": 17.35,
+      "score": 0.95
+    },
+    {
+      "w": "empty",
+      "start": 17.39,
+      "end": 17.77,
+      "score": 0.95
+    },
+    {
+      "w": "slot.",
+      "start": 17.81,
+      "end": 18.19,
+      "score": 0.95
+    },
+    {
+      "w": "A",
+      "start": 18.93,
+      "end": 19.31,
+      "score": 0.95
+    },
+    {
+      "w": "good",
+      "start": 19.35,
+      "end": 19.73,
+      "score": 0.95
+    },
+    {
+      "w": "hash",
+      "start": 19.77,
+      "end": 20.15,
+      "score": 0.95
+    },
+    {
+      "w": "spreads",
+      "start": 20.19,
+      "end": 20.57,
+      "score": 0.95
+    },
+    {
+      "w": "keys",
+      "start": 20.61,
+      "end": 20.99,
+      "score": 0.95
+    },
+    {
+      "w": "across",
+      "start": 21.03,
+      "end": 21.41,
+      "score": 0.95
+    },
+    {
+      "w": "the",
+      "start": 21.45,
+      "end": 21.83,
+      "score": 0.95
+    },
+    {
+      "w": "buckets.",
+      "start": 21.87,
+      "end": 22.25,
+      "score": 0.95
+    },
+    {
+      "w": "A",
+      "start": 22.41,
+      "end": 22.79,
+      "score": 0.95
+    },
+    {
+      "w": "good",
+      "start": 22.83,
+      "end": 23.21,
+      "score": 0.95
+    },
+    {
+      "w": "hash",
+      "start": 23.25,
+      "end": 23.63,
+      "score": 0.95
+    },
+    {
+      "w": "spreads",
+      "start": 23.67,
+      "end": 24.05,
+      "score": 0.95
+    },
+    {
+      "w": "keys",
+      "start": 24.09,
+      "end": 24.47,
+      "score": 0.95
+    },
+    {
+      "w": "across",
+      "start": 24.51,
+      "end": 24.89,
+      "score": 0.95
+    },
+    {
+      "w": "many",
+      "start": 24.93,
+      "end": 25.31,
+      "score": 0.95
+    },
+    {
+      "w": "buckets.",
+      "start": 25.35,
+      "end": 25.73,
+      "score": 0.95
+    },
+    {
+      "w": "When",
+      "start": 25.89,
+      "end": 26.27,
+      "score": 0.95
+    },
+    {
+      "w": "the",
+      "start": 26.31,
+      "end": 26.69,
+      "score": 0.95
+    },
+    {
+      "w": "load",
+      "start": 26.73,
+      "end": 27.11,
+      "score": 0.95
+    },
+    {
+      "w": "factor",
+      "start": 27.15,
+      "end": 27.53,
+      "score": 0.95
+    },
+    {
+      "w": "grows",
+      "start": 27.57,
+      "end": 27.95,
+      "score": 0.95
+    },
+    {
+      "w": "the",
+      "start": 27.99,
+      "end": 28.37,
+      "score": 0.95
+    },
+    {
+      "w": "chains",
+      "start": 28.41,
+      "end": 28.79,
+      "score": 0.95
+    },
+    {
+      "w": "get",
+      "start": 28.83,
+      "end": 29.21,
+      "score": 0.95
+    },
+    {
+      "w": "longer.",
+      "start": 29.25,
+      "end": 29.63,
+      "score": 0.95
+    },
+    {
+      "w": "Each",
+      "start": 30.87,
+      "end": 31.25,
+      "score": 0.95
+    },
+    {
+      "w": "lookup",
+      "start": 31.29,
+      "end": 31.67,
+      "score": 0.95
+    },
+    {
+      "w": "then",
+      "start": 31.71,
+      "end": 32.09,
+      "score": 0.95
+    },
+    {
+      "w": "walks",
+      "start": 32.13,
+      "end": 32.51,
+      "score": 0.95
+    },
+    {
+      "w": "more",
+      "start": 32.55,
+      "end": 32.93,
+      "score": 0.95
+    },
+    {
+      "w": "entries",
+      "start": 32.97,
+      "end": 33.35,
+      "score": 0.95
+    },
+    {
+      "w": "in",
+      "start": 33.39,
+      "end": 33.77,
+      "score": 0.95
+    },
+    {
+      "w": "that",
+      "start": 33.81,
+      "end": 34.19,
+      "score": 0.95
+    },
+    {
+      "w": "list.",
+      "start": 34.23,
+      "end": 34.61,
+      "score": 0.95
+    },
+    {
+      "w": "Resize",
+      "start": 34.77,
+      "end": 35.15,
+      "score": 0.95
+    },
+    {
+      "w": "the",
+      "start": 35.19,
+      "end": 35.57,
+      "score": 0.95
+    },
+    {
+      "w": "table",
+      "start": 35.61,
+      "end": 35.99,
+      "score": 0.95
+    },
+    {
+      "w": "before",
+      "start": 36.03,
+      "end": 36.41,
+      "score": 0.95
+    },
+    {
+      "w": "those",
+      "start": 36.45,
+      "end": 36.83,
+      "score": 0.95
+    },
+    {
+      "w": "chains",
+      "start": 36.87,
+      "end": 37.25,
+      "score": 0.95
+    },
+    {
+      "w": "grow",
+      "start": 37.29,
+      "end": 37.67,
+      "score": 0.95
+    },
+    {
+      "w": "too",
+      "start": 37.71,
+      "end": 38.09,
+      "score": 0.95
+    },
+    {
+      "w": "long.",
+      "start": 38.13,
+      "end": 38.51,
+      "score": 0.95
+    },
+    {
+      "w": "Allocate",
+      "start": 38.67,
+      "end": 39.05,
+      "score": 0.95
+    },
+    {
+      "w": "a",
+      "start": 39.09,
+      "end": 39.47,
+      "score": 0.95
+    },
+    {
+      "w": "larger",
+      "start": 39.51,
+      "end": 39.89,
+      "score": 0.95
+    },
+    {
+      "w": "array",
+      "start": 39.93,
+      "end": 40.31,
+      "score": 0.95
+    },
+    {
+      "w": "and",
+      "start": 40.35,
+      "end": 40.73,
+      "score": 0.95
+    },
+    {
+      "w": "rehash",
+      "start": 40.77,
+      "end": 41.15,
+      "score": 0.95
+    },
+    {
+      "w": "every",
+      "start": 41.19,
+      "end": 41.57,
+      "score": 0.95
+    },
+    {
+      "w": "stored",
+      "start": 41.61,
+      "end": 41.99,
+      "score": 0.95
+    },
+    {
+      "w": "key.",
+      "start": 42.03,
+      "end": 42.41,
+      "score": 0.95
+    },
+    {
+      "w": "Old",
+      "start": 43.35,
+      "end": 43.73,
+      "score": 0.95
+    },
+    {
+      "w": "bucket",
+      "start": 43.77,
+      "end": 44.15,
+      "score": 0.95
+    },
+    {
+      "w": "positions",
+      "start": 44.19,
+      "end": 44.57,
+      "score": 0.95
+    },
+    {
+      "w": "are",
+      "start": 44.61,
+      "end": 44.99,
+      "score": 0.95
+    },
+    {
+      "w": "not",
+      "start": 45.03,
+      "end": 45.41,
+      "score": 0.95
+    },
+    {
+      "w": "reused",
+      "start": 45.45,
+      "end": 45.83,
+      "score": 0.95
+    },
+    {
+      "w": "without",
+      "start": 45.87,
+      "end": 46.25,
+      "score": 0.95
+    },
+    {
+      "w": "hashing.",
+      "start": 46.29,
+      "end": 46.67,
+      "score": 0.95
+    },
+    {
+      "w": "Collisions",
+      "start": 46.83,
+      "end": 47.21,
+      "score": 0.95
+    },
+    {
+      "w": "are",
+      "start": 47.25,
+      "end": 47.63,
+      "score": 0.95
+    },
+    {
+      "w": "normal",
+      "start": 47.67,
+      "end": 48.05,
+      "score": 0.95
+    },
+    {
+      "w": "in",
+      "start": 48.09,
+      "end": 48.47,
+      "score": 0.95
+    },
+    {
+      "w": "a",
+      "start": 48.51,
+      "end": 48.89,
+      "score": 0.95
+    },
+    {
+      "w": "well",
+      "start": 48.93,
+      "end": 49.31,
+      "score": 0.95
+    },
+    {
+      "w": "designed",
+      "start": 49.35,
+      "end": 49.73,
+      "score": 0.95
+    },
+    {
+      "w": "map.",
+      "start": 49.77,
+      "end": 50.15,
+      "score": 0.95
+    },
+    {
+      "w": "The",
+      "start": 50.31,
+      "end": 50.69,
+      "score": 0.95
+    },
+    {
+      "w": "goal",
+      "start": 50.73,
+      "end": 51.11,
+      "score": 0.95
+    },
+    {
+      "w": "is",
+      "start": 51.15,
+      "end": 51.53,
+      "score": 0.95
+    },
+    {
+      "w": "to",
+      "start": 51.57,
+      "end": 51.95,
+      "score": 0.95
+    },
+    {
+      "w": "keep",
+      "start": 51.99,
+      "end": 52.37,
+      "score": 0.95
+    },
+    {
+      "w": "every",
+      "start": 52.41,
+      "end": 52.79,
+      "score": 0.95
+    },
+    {
+      "w": "bucket",
+      "start": 52.83,
+      "end": 53.21,
+      "score": 0.95
+    },
+    {
+      "w": "reasonably",
+      "start": 53.25,
+      "end": 53.63,
+      "score": 0.95
+    },
+    {
+      "w": "short.",
+      "start": 53.67,
+      "end": 54.05,
+      "score": 0.95
+    },
+    {
+      "w": "Follow",
+      "start": 54.21,
+      "end": 54.59,
+      "score": 0.95
+    },
+    {
+      "w": "for",
+      "start": 54.63,
+      "end": 55.01,
+      "score": 0.95
+    },
+    {
+      "w": "more",
+      "start": 55.05,
+      "end": 55.43,
+      "score": 0.95
+    },
+    {
+      "w": "simple",
+      "start": 55.47,
+      "end": 55.85,
+      "score": 0.95
+    },
+    {
+      "w": "explanations",
+      "start": 55.89,
+      "end": 56.27,
+      "score": 0.95
+    },
+    {
+      "w": "of",
+      "start": 56.31,
+      "end": 56.69,
+      "score": 0.95
+    },
+    {
+      "w": "everyday",
+      "start": 56.73,
+      "end": 57.11,
+      "score": 0.95
+    },
+    {
+      "w": "code.",
+      "start": 57.15,
+      "end": 57.53,
+      "score": 0.95
+    },
+    {
+      "w": "Why",
+      "start": 57.69,
+      "end": 58.07,
+      "score": 0.95
+    },
+    {
+      "w": "do",
+      "start": 58.11,
+      "end": 58.49,
+      "score": 0.95
+    },
+    {
+      "w": "two",
+      "start": 58.53,
+      "end": 58.91,
+      "score": 0.95
+    },
+    {
+      "w": "different",
+      "start": 58.95,
+      "end": 59.33,
+      "score": 0.95
+    },
+    {
+      "w": "keys",
+      "start": 59.37,
+      "end": 59.75,
+      "score": 0.95
+    },
+    {
+      "w": "sometimes",
+      "start": 59.79,
+      "end": 60.17,
+      "score": 0.95
+    },
+    {
+      "w": "land",
+      "start": 60.21,
+      "end": 60.59,
+      "score": 0.95
+    },
+    {
+      "w": "together?",
+      "start": 60.63,
+      "end": 61.01,
+      "score": 0.95
+    },
+    {
+      "w": "The",
+      "start": 61.17,
+      "end": 61.55,
+      "score": 0.95
+    },
+    {
+      "w": "answer",
+      "start": 61.59,
+      "end": 61.97,
+      "score": 0.95
+    },
+    {
+      "w": "is",
+      "start": 62.01,
+      "end": 62.39,
+      "score": 0.95
+    },
+    {
+      "w": "the",
+      "start": 62.43,
+      "end": 62.81,
+      "score": 0.95
+    },
+    {
+      "w": "hash",
+      "start": 62.85,
+      "end": 63.23,
+      "score": 0.95
+    },
+    {
+      "w": "function",
+      "start": 63.27,
+      "end": 63.65,
+      "score": 0.95
+    },
+    {
+      "w": "maps",
+      "start": 63.69,
+      "end": 64.07,
+      "score": 0.95
+    },
+    {
+      "w": "many",
+      "start": 64.11,
+      "end": 64.49,
+      "score": 0.95
+    },
+    {
+      "w": "keys",
+      "start": 64.53,
+      "end": 64.91,
+      "score": 0.95
+    },
+    {
+      "w": "onto",
+      "start": 64.95,
+      "end": 65.33,
+      "score": 0.95
+    },
+    {
+      "w": "fewer",
+      "start": 65.37,
+      "end": 65.75,
+      "score": 0.95
+    },
+    {
+      "w": "slots.",
+      "start": 65.79,
+      "end": 66.17,
+      "score": 0.95
+    },
+    {
+      "w": "When",
+      "start": 66.33,
+      "end": 66.71,
+      "score": 0.95
+    },
+    {
+      "w": "that",
+      "start": 66.75,
+      "end": 67.13,
+      "score": 0.95
+    },
+    {
+      "w": "happens",
+      "start": 67.17,
+      "end": 67.55,
+      "score": 0.95
+    },
+    {
+      "w": "the",
+      "start": 67.59,
+      "end": 67.97,
+      "score": 0.95
+    },
+    {
+      "w": "map",
+      "start": 68.01,
+      "end": 68.39,
+      "score": 0.95
+    },
+    {
+      "w": "still",
+      "start": 68.43,
+      "end": 68.81,
+      "score": 0.95
+    },
+    {
+      "w": "has",
+      "start": 68.85,
+      "end": 69.23,
+      "score": 0.95
+    },
+    {
+      "w": "to",
+      "start": 69.27,
+      "end": 69.65,
+      "score": 0.95
+    },
+    {
+      "w": "find",
+      "start": 69.69,
+      "end": 70.07,
+      "score": 0.95
+    },
+    {
+      "w": "the",
+      "start": 70.11,
+      "end": 70.49,
+      "score": 0.95
+    },
+    {
+      "w": "original",
+      "start": 70.53,
+      "end": 70.91,
+      "score": 0.95
+    },
+    {
+      "w": "key.",
+      "start": 70.95,
+      "end": 71.33,
+      "score": 0.95
+    },
+    {
+      "w": "Chaining",
+      "start": 71.49,
+      "end": 71.87,
+      "score": 0.95
+    },
+    {
+      "w": "stores",
+      "start": 71.91,
+      "end": 72.29,
+      "score": 0.95
+    },
+    {
+      "w": "the",
+      "start": 72.33,
+      "end": 72.71,
+      "score": 0.95
+    },
+    {
+      "w": "extras",
+      "start": 72.75,
+      "end": 73.13,
+      "score": 0.95
+    },
+    {
+      "w": "beside",
+      "start": 73.17,
+      "end": 73.55,
+      "score": 0.95
+    },
+    {
+      "w": "the",
+      "start": 73.59,
+      "end": 73.97,
+      "score": 0.95
+    },
+    {
+      "w": "first",
+      "start": 74.01,
+      "end": 74.39,
+      "score": 0.95
+    },
+    {
+      "w": "entry.",
+      "start": 74.43,
+      "end": 74.81,
+      "score": 0.95
+    },
+    {
+      "w": "Open",
+      "start": 74.97,
+      "end": 75.35,
+      "score": 0.95
+    },
+    {
+      "w": "addressing",
+      "start": 75.39,
+      "end": 75.77,
+      "score": 0.95
+    },
+    {
+      "w": "stores",
+      "start": 75.81,
+      "end": 76.19,
+      "score": 0.95
+    },
+    {
+      "w": "them",
+      "start": 76.23,
+      "end": 76.61,
+      "score": 0.95
+    },
+    {
+      "w": "in",
+      "start": 76.65,
+      "end": 77.03,
+      "score": 0.95
+    },
+    {
+      "w": "the",
+      "start": 77.07,
+      "end": 77.45,
+      "score": 0.95
+    },
+    {
+      "w": "next",
+      "start": 77.49,
+      "end": 77.87,
+      "score": 0.95
+    },
+    {
+      "w": "free",
+      "start": 77.91,
+      "end": 78.29,
+      "score": 0.95
+    },
+    {
+      "w": "slot.",
+      "start": 78.33,
+      "end": 78.71,
+      "score": 0.95
+    },
+    {
+      "w": "Both",
+      "start": 78.87,
+      "end": 79.25,
+      "score": 0.95
+    },
+    {
+      "w": "strategies",
+      "start": 79.29,
+      "end": 79.67,
+      "score": 0.95
+    },
+    {
+      "w": "work",
+      "start": 79.71,
+      "end": 80.09,
+      "score": 0.95
+    },
+    {
+      "w": "if",
+      "start": 80.13,
+      "end": 80.51,
+      "score": 0.95
+    },
+    {
+      "w": "the",
+      "start": 80.55,
+      "end": 80.93,
+      "score": 0.95
+    },
+    {
+      "w": "table",
+      "start": 80.97,
+      "end": 81.35,
+      "score": 0.95
+    },
+    {
+      "w": "stays",
+      "start": 81.39,
+      "end": 81.77,
+      "score": 0.95
+    },
+    {
+      "w": "sparsely",
+      "start": 81.81,
+      "end": 82.19,
+      "score": 0.95
+    },
+    {
+      "w": "filled.",
+      "start": 82.23,
+      "end": 82.61,
+      "score": 0.95
+    },
+    {
+      "w": "A",
+      "start": 82.77,
+      "end": 83.15,
+      "score": 0.95
+    },
+    {
+      "w": "load",
+      "start": 83.19,
+      "end": 83.57,
+      "score": 0.95
+    },
+    {
+      "w": "factor",
+      "start": 83.61,
+      "end": 83.99,
+      "score": 0.95
+    },
+    {
+      "w": "near",
+      "start": 84.03,
+      "end": 84.41,
+      "score": 0.95
+    },
+    {
+      "w": "one",
+      "start": 84.45,
+      "end": 84.83,
+      "score": 0.95
+    },
+    {
+      "w": "makes",
+      "start": 84.87,
+      "end": 85.25,
+      "score": 0.95
+    },
+    {
+      "w": "every",
+      "start": 85.29,
+      "end": 85.67,
+      "score": 0.95
+    },
+    {
+      "w": "lookup",
+      "start": 85.71,
+      "end": 86.09,
+      "score": 0.95
+    },
+    {
+      "w": "more",
+      "start": 86.13,
+      "end": 86.51,
+      "score": 0.95
+    },
+    {
+      "w": "expensive.",
+      "start": 86.55,
+      "end": 86.93,
+      "score": 0.95
+    },
+    {
+      "w": "That",
+      "start": 87.09,
+      "end": 87.47,
+      "score": 0.95
+    },
+    {
+      "w": "is",
+      "start": 87.51,
+      "end": 87.89,
+      "score": 0.95
+    },
+    {
+      "w": "why",
+      "start": 87.93,
+      "end": 88.31,
+      "score": 0.95
+    },
+    {
+      "w": "production",
+      "start": 88.35,
+      "end": 88.73,
+      "score": 0.95
+    },
+    {
+      "w": "maps",
+      "start": 88.77,
+      "end": 89.15,
+      "score": 0.95
+    },
+    {
+      "w": "grow",
+      "start": 89.19,
+      "end": 89.57,
+      "score": 0.95
+    },
+    {
+      "w": "before",
+      "start": 89.61,
+      "end": 89.99,
+      "score": 0.95
+    },
+    {
+      "w": "they",
+      "start": 90.03,
+      "end": 90.41,
+      "score": 0.95
+    },
+    {
+      "w": "get",
+      "start": 90.45,
+      "end": 90.83,
+      "score": 0.95
+    },
+    {
+      "w": "crowded.",
+      "start": 90.87,
+      "end": 91.25,
+      "score": 0.95
+    },
+    {
+      "w": "After",
+      "start": 91.41,
+      "end": 91.79,
+      "score": 0.95
+    },
+    {
+      "w": "a",
+      "start": 91.83,
+      "end": 92.21,
+      "score": 0.95
+    },
+    {
+      "w": "resize",
+      "start": 92.25,
+      "end": 92.63,
+      "score": 0.95
+    },
+    {
+      "w": "every",
+      "start": 92.67,
+      "end": 93.05,
+      "score": 0.95
+    },
+    {
+      "w": "key",
+      "start": 93.09,
+      "end": 93.47,
+      "score": 0.95
+    },
+    {
+      "w": "is",
+      "start": 93.51,
+      "end": 93.89,
+      "score": 0.95
+    },
+    {
+      "w": "hashed",
+      "start": 93.93,
+      "end": 94.31,
+      "score": 0.95
+    },
+    {
+      "w": "again",
+      "start": 94.35,
+      "end": 94.73,
+      "score": 0.95
+    },
+    {
+      "w": "into",
+      "start": 94.77,
+      "end": 95.15,
+      "score": 0.95
+    },
+    {
+      "w": "the",
+      "start": 95.19,
+      "end": 95.57,
+      "score": 0.95
+    },
+    {
+      "w": "new",
+      "start": 95.61,
+      "end": 95.99,
+      "score": 0.95
+    },
+    {
+      "w": "array.",
+      "start": 96.03,
+      "end": 96.41,
+      "score": 0.95
+    },
+    {
+      "w": "The",
+      "start": 96.57,
+      "end": 96.95,
+      "score": 0.95
+    },
+    {
+      "w": "old",
+      "start": 96.99,
+      "end": 97.37,
+      "score": 0.95
+    },
+    {
+      "w": "indexes",
+      "start": 97.41,
+      "end": 97.79,
+      "score": 0.95
+    },
+    {
+      "w": "are",
+      "start": 97.83,
+      "end": 98.21,
+      "score": 0.95
+    },
+    {
+      "w": "discarded",
+      "start": 98.25,
+      "end": 98.63,
+      "score": 0.95
+    },
+    {
+      "w": "because",
+      "start": 98.67,
+      "end": 99.05,
+      "score": 0.95
+    },
+    {
+      "w": "the",
+      "start": 99.09,
+      "end": 99.47,
+      "score": 0.95
+    },
+    {
+      "w": "modulus",
+      "start": 99.51,
+      "end": 99.89,
+      "score": 0.95
+    },
+    {
+      "w": "changed.",
+      "start": 99.93,
+      "end": 100.31,
+      "score": 0.95
+    },
+    {
+      "w": "Interviewers",
+      "start": 100.47,
+      "end": 100.85,
+      "score": 0.95
+    },
+    {
+      "w": "ask",
+      "start": 100.89,
+      "end": 101.27,
+      "score": 0.95
+    },
+    {
+      "w": "this",
+      "start": 101.31,
+      "end": 101.69,
+      "score": 0.95
+    },
+    {
+      "w": "because",
+      "start": 101.73,
+      "end": 102.11,
+      "score": 0.95
+    },
+    {
+      "w": "it",
+      "start": 102.15,
+      "end": 102.53,
+      "score": 0.95
+    },
+    {
+      "w": "tests",
+      "start": 102.57,
+      "end": 102.95,
+      "score": 0.95
+    },
+    {
+      "w": "hashing",
+      "start": 102.99,
+      "end": 103.37,
+      "score": 0.95
+    },
+    {
+      "w": "and",
+      "start": 103.41,
+      "end": 103.79,
+      "score": 0.95
+    },
+    {
+      "w": "complexity.",
+      "start": 103.83,
+      "end": 104.21,
+      "score": 0.95
+    },
+    {
+      "w": "Keep",
+      "start": 104.37,
+      "end": 104.75,
+      "score": 0.95
+    },
+    {
+      "w": "the",
+      "start": 104.79,
+      "end": 105.17,
+      "score": 0.95
+    },
+    {
+      "w": "explanation",
+      "start": 105.21,
+      "end": 105.59,
+      "score": 0.95
+    },
+    {
+      "w": "concrete",
+      "start": 105.63,
+      "end": 106.01,
+      "score": 0.95
+    },
+    {
+      "w": "and",
+      "start": 106.05,
+      "end": 106.43,
+      "score": 0.95
+    },
+    {
+      "w": "the",
+      "start": 106.47,
+      "end": 106.85,
+      "score": 0.95
+    },
+    {
+      "w": "pictures",
+      "start": 106.89,
+      "end": 107.27,
+      "score": 0.95
+    },
+    {
+      "w": "simple.",
+      "start": 107.31,
+      "end": 107.69,
+      "score": 0.95
+    }
+  ],
+  "duration": 108.15
+}

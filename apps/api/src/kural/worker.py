@@ -140,8 +140,35 @@ async def startup(ctx: dict[str, Any]) -> None:
     await recover_runs(ctx)
 
 
+# --- ws:D ---
+async def media_ingest(ctx: dict[str, Any], media_id: str, job_id: str) -> str:
+    from kural.media.ingest import ingest_media
+
+    del ctx
+    await ingest_media(media_id, job_id)
+    return media_id
+
+
+async def footage_render(ctx: dict[str, Any], edit_id: str, job_id: str) -> str:
+    from kural.edit.render import render_footage
+
+    del ctx
+    await render_footage(edit_id, job_id)
+    return edit_id
+
+
+# --- end ws:D ---
+
+
 class WorkerSettings:
-    functions: ClassVar[list[Any]] = [ping, run_pipeline, resume_pipeline, render_script]
+    functions: ClassVar[list[Any]] = [
+        ping,
+        run_pipeline,
+        resume_pipeline,
+        render_script,
+        media_ingest,
+        footage_render,
+    ]
     cron_jobs: ClassVar[list[Any]] = [cron(publish_scheduled, second={0, 30})]
     on_startup = startup
     redis_settings = RedisSettings.from_dsn(get_settings().redis_url)

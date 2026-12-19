@@ -169,6 +169,23 @@
           "default": null,
           "title": "Emotion"
         },
+        "tail_s": {
+          "default": 0.5,
+          "title": "Tail S",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
+        },
         "type": {
           "const": "bullets",
           "default": "bullets",
@@ -286,6 +303,23 @@
           "default": null,
           "title": "Emotion"
         },
+        "tail_s": {
+          "default": 0.5,
+          "title": "Tail S",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
+        },
         "type": {
           "const": "codeDiff",
           "default": "codeDiff",
@@ -378,6 +412,23 @@
           ],
           "default": null,
           "title": "Emotion"
+        },
+        "tail_s": {
+          "default": 0.5,
+          "title": "Tail S",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
         },
         "type": {
           "const": "code",
@@ -520,6 +571,23 @@
           "default": null,
           "title": "Emotion"
         },
+        "tail_s": {
+          "default": 0.5,
+          "title": "Tail S",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
+        },
         "type": {
           "const": "comparison",
           "default": "comparison",
@@ -654,6 +722,23 @@
           "default": null,
           "title": "Emotion"
         },
+        "tail_s": {
+          "default": 0.5,
+          "title": "Tail S",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
+        },
         "type": {
           "const": "complexity",
           "default": "complexity",
@@ -726,6 +811,23 @@
           ],
           "default": null,
           "title": "Emotion"
+        },
+        "tail_s": {
+          "default": 0.5,
+          "title": "Tail S",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
         },
         "type": {
           "const": "cta",
@@ -892,6 +994,23 @@
           "default": null,
           "title": "Emotion"
         },
+        "tail_s": {
+          "default": 0.5,
+          "title": "Tail S",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
+        },
         "type": {
           "const": "diagram",
           "default": "diagram",
@@ -1016,6 +1135,23 @@
           "default": null,
           "title": "Emotion"
         },
+        "tail_s": {
+          "default": 0.5,
+          "title": "Tail S",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
+        },
         "type": {
           "const": "isolation",
           "default": "isolation",
@@ -1079,6 +1215,23 @@
           ],
           "default": null,
           "title": "Emotion"
+        },
+        "tail_s": {
+          "default": 0.5,
+          "title": "Tail S",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
         },
         "type": {
           "const": "keypoint",
@@ -1172,6 +1325,23 @@
           "default": null,
           "title": "Emotion"
         },
+        "tail_s": {
+          "default": 0.5,
+          "title": "Tail S",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
+        },
         "type": {
           "const": "process",
           "default": "process",
@@ -1241,6 +1411,23 @@
           ],
           "default": null,
           "title": "Emotion"
+        },
+        "tail_s": {
+          "default": 0.5,
+          "title": "Tail S",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
         },
         "type": {
           "const": "quiz",
@@ -1324,6 +1511,23 @@
           ],
           "default": null,
           "title": "Emotion"
+        },
+        "tail_s": {
+          "default": 0.5,
+          "title": "Tail S",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
         },
         "type": {
           "const": "race",
@@ -1516,6 +1720,23 @@
           "default": null,
           "title": "Emotion"
         },
+        "tail_s": {
+          "default": 0.5,
+          "title": "Tail S",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
+        },
         "type": {
           "const": "stat",
           "default": "stat",
@@ -1619,6 +1840,23 @@
           "default": null,
           "title": "Emotion"
         },
+        "tail_s": {
+          "default": 0.5,
+          "title": "Tail S",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
+        },
         "type": {
           "const": "steps",
           "default": "steps",
@@ -1688,6 +1926,23 @@
           ],
           "default": null,
           "title": "Emotion"
+        },
+        "tail_s": {
+          "default": 0.5,
+          "title": "Tail S",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
         },
         "type": {
           "const": "table",
@@ -1796,6 +2051,23 @@
           ],
           "default": null,
           "title": "Emotion"
+        },
+        "tail_s": {
+          "default": 0.5,
+          "title": "Tail S",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
         },
         "type": {
           "const": "terminal",
@@ -1921,6 +2193,23 @@
           "default": null,
           "title": "Emotion"
         },
+        "tail_s": {
+          "default": 0.5,
+          "title": "Tail S",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
+        },
         "type": {
           "const": "threads",
           "default": "threads",
@@ -2022,6 +2311,23 @@
           ],
           "default": null,
           "title": "Emotion"
+        },
+        "tail_s": {
+          "default": 0.5,
+          "title": "Tail S",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
         },
         "type": {
           "const": "title",

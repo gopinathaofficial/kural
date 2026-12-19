@@ -12,6 +12,7 @@ import {
 } from "./jobs";
 import { enqueue, ensureBundle, getBundleState, renderJobStill, runRenderJob } from "./pipeline";
 import { validateReelDoc, type ReelDoc } from "./schema";
+import { queueFootage, runFootageJob, type FootageBody } from "./footage";
 
 const PORT = Number(process.env.RENDERER_PORT ?? 3100);
 const HOST = process.env.RENDERER_HOST ?? "0.0.0.0";
@@ -84,6 +85,33 @@ app.get("/render/:jobId", async (req) => {
   const job = getJob(jobId) ?? loadJobFromDisk(DATA_DIR, jobId);
   if (!job) throw httpError(404, `unknown job ${jobId}`);
   return job;
+});
+
+app.post("/render/footage", async (req, reply) => {
+  const body = (req.body ?? {}) as FootageBody;
+  if (!body.jobId || typeof body.jobId !== "string") throw httpError(400, "jobId is required");
+  assertJobId(body.jobId);
+  if (!body.edl) throw httpError(400, "edl is required");
+  if (!body.srcPath || typeof body.srcPath !== "string") throw httpError(400, "srcPath is required");
+  const existing = getJob(body.jobId);
+  if (existing && (existing.status === "queued" || existing.status === "running")) {
+    throw httpError(409, `job ${body.jobId} is already ${existing.status}`);
+  }
+  const job = queueFootage({ root: ROOT, dataDir: DATA_DIR, origin: ORIGIN, concurrency: CONCURRENCY }, body);
+  const cfg = { root: ROOT, dataDir: DATA_DIR, origin: ORIGIN, concurrency: CONCURRENCY };
+  void enqueue(() => runFootageJob(cfg, job, body, app.log));
+  return reply.code(202).send({ jobId: job.jobId, status: "queued", progress: 0 });
+});
+
+app.get("/files/data/*", async (req, reply) => {
+  const rel = String((req.params as { "*": string })["*"] ?? "");
+  if (!rel || rel.includes("\0")) throw httpError(400, "invalid path");
+  const root = path.resolve(DATA_DIR);
+  const abs = path.resolve(root, rel);
+  if (abs !== root && !abs.startsWith(root + path.sep)) throw httpError(403, "path escapes data dir");
+  if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) throw httpError(404, "file not found");
+  const type = MIME[path.extname(abs).toLowerCase()] ?? "application/octet-stream";
+  return reply.type(type).send(fs.createReadStream(abs));
 });
 
 app.post("/still", async (req) => {

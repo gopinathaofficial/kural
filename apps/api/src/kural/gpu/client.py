@@ -260,11 +260,18 @@ def _timed_words(text: str, start: float) -> list[dict[str, Any]]:
 
 def _fake_transcript(path: Path, language: str | None) -> dict[str, Any]:
     sidecar = path.with_name("transcript.json")
-    if sidecar.is_file():
-        payload = json.loads(sidecar.read_text(encoding="utf-8"))
-        if isinstance(payload, dict):
-            payload.setdefault("language", language or "en")
-            return payload
+    fixture = (
+        Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "footage" / "transcript.json"
+    )
+    candidates = [sidecar]
+    if path.name in {"audio.wav", "talking_fixture.mp4"} or "media" in path.parts:
+        candidates.append(fixture)
+    for candidate in candidates:
+        if candidate.is_file():
+            payload = json.loads(candidate.read_text(encoding="utf-8"))
+            if isinstance(payload, dict):
+                payload.setdefault("language", language or "en")
+                return payload
     text = "This is a fake transcript for the uploaded clip."
     words = _timed_words(text, 0.0)
     return {
@@ -286,10 +293,45 @@ def _fake_align(text: str) -> dict[str, Any]:
 
 
 def _fake_faces(video_path: Path, sample_fps: int) -> dict[str, Any]:
+    duration = 8.0
+    try:
+        import subprocess
+
+        raw = subprocess.check_output(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-show_entries",
+                "format=duration",
+                "-of",
+                "default=nw=1:nk=1",
+                str(video_path),
+            ],
+            text=True,
+        )
+        duration = float(raw.strip() or 8.0)
+    except Exception:
+        duration = 8.0
+    samples: list[dict[str, Any]] = []
+    t = 0.0
+    step = 1.0 / max(sample_fps, 1)
+    while t <= duration + 1e-6:
+        samples.append(
+            {
+                "t": round(t, 3),
+                "boxes": [{"x": 0.52, "y": 0.22, "w": 0.20, "h": 0.36, "score": 0.95}],
+            }
+        )
+        t += step
     faces_path = video_path.with_name("faces.json")
-    payload = [{"t": 0.0, "boxes": [{"x": 0.4, "y": 0.2, "w": 0.2, "h": 0.3, "score": 0.9}]}]
-    faces_path.write_text(json.dumps(payload), encoding="utf-8")
-    return {"faces_path": str(faces_path), "sample_fps": sample_fps}
+    faces_path.write_text(json.dumps(samples), encoding="utf-8")
+    root = Path(get_settings().data_dir).resolve()
+    try:
+        rel = str(faces_path.resolve().relative_to(root))
+    except ValueError:
+        rel = str(faces_path)
+    return {"faces_path": rel, "faces": samples, "sample_fps": sample_fps}
 
 
 def _write_gradient_png(path: str, width: int, height: int) -> None:

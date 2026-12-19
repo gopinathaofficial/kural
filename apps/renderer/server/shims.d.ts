@@ -15,5 +15,5 @@ declare module "../tools/build-timeline.mjs" {
 }
 
 declare module "../tools/music.mjs" {
-  export function music(timeline: unknown, jobDir: string): Promise<string>;
+  export function music(timeline: unknown, jobDir: string, options?: { mood?: string }): Promise<string>;
 }

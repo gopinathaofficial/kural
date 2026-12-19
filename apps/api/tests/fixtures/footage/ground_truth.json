@@ -1,0 +1,51 @@
+{
+  "silences": [
+    {
+      "start": 4.03,
+      "end": 4.83,
+      "duration": 0.8
+    },
+    {
+      "start": 8.61,
+      "end": 9.21,
+      "duration": 0.6
+    },
+    {
+      "start": 13.01,
+      "end": 14.01,
+      "duration": 1.0
+    },
+    {
+      "start": 18.23,
+      "end": 18.93,
+      "duration": 0.7
+    },
+    {
+      "start": 29.67,
+      "end": 30.87,
+      "duration": 1.2
+    },
+    {
+      "start": 42.45,
+      "end": 43.35,
+      "duration": 0.9
+    }
+  ],
+  "fillers": [
+    {
+      "word": "um",
+      "start": 9.21,
+      "end": 9.53
+    },
+    {
+      "word": "uh",
+      "start": 14.01,
+      "end": 14.33
+    }
+  ],
+  "retake_sentence_index": 6,
+  "kept_sentence_index": 7,
+  "expected_duration_s": 97.75,
+  "source_duration_s": 108.15,
+  "face_x": 0.62
+}
