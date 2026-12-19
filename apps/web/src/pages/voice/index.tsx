@@ -1,5 +1,5 @@
-import { PlaceholderPage } from "../Placeholder";
+import { VoiceLab } from "./VoiceLab";
 
 export function Page() {
-  return <PlaceholderPage title="Voice Lab" detail="Voice cloning lands in the voice workstream." />;
+  return <VoiceLab />;
 }

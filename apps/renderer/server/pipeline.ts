@@ -4,6 +4,7 @@ import path from "node:path";
 import { bundle } from "@remotion/bundler";
 import { ensureBrowser, renderMedia, renderStill, selectComposition } from "@remotion/renderer";
 import { tts } from "../tools/tts.mjs";
+import { verifyPrebuiltAudio } from "../tools/prebuilt-audio.mjs";
 import { buildTimeline } from "../tools/build-timeline.mjs";
 import { music } from "../tools/music.mjs";
 import { jobDir, outputsFor, patchJob, type JobRecord } from "./jobs";
@@ -145,11 +146,18 @@ export async function runRenderJob(
 
   try {
     const serveUrl = await ensureBundle(cfg.root, log);
-    await tts(doc, dir);
+    const audioMode = String((doc.meta as { audioMode?: string } | undefined)?.audioMode ?? "");
+    let prebuiltTimings: unknown;
+    if (audioMode === "prebuilt") {
+      prebuiltTimings = verifyPrebuiltAudio(doc, dir);
+    } else {
+      await tts(doc, dir);
+    }
     patchJob(cfg.dataDir, job.jobId, { progress: 0.22, phase: "timeline" });
 
     const sidecar = path.join(dir, "word-timings.json");
     const wordTimings = (doc as { wordTimings?: unknown }).wordTimings
+      ?? prebuiltTimings
       ?? (fs.existsSync(sidecar) ? JSON.parse(fs.readFileSync(sidecar, "utf8")) : undefined);
     const timeline = buildTimeline(doc, dir, {
       audioBaseUrl: `${cfg.origin.replace(/\/$/, "")}/files/jobs/${job.jobId}`,
