@@ -1,0 +1,56 @@
+{
+  "meta": {
+    "slug": "quiz",
+    "brand": "C/",
+    "handle": "@yourhandle",
+    "category": "PATTERNS",
+    "title": "What's the output?",
+    "hashtags": [
+      "#kural"
+    ],
+    "voice": "af_heart",
+    "speed": 1.1,
+    "theme": "light"
+  },
+  "scenes": [
+    {
+      "id": "title",
+      "type": "title",
+      "narration": "What's the output?.",
+      "eyebrow": "PATTERN",
+      "headline": "What's the output?",
+      "sub": "quiz"
+    },
+    {
+      "id": "quiz",
+      "type": "quiz",
+      "narration": "What does this print?",
+      "prompt": "What's the output?",
+      "code": "print(1 + 2)",
+      "choices": [
+        "2",
+        "3",
+        "12"
+      ],
+      "answer": 1,
+      "reveal": "3"
+    },
+    {
+      "id": "takeaway",
+      "type": "keypoint",
+      "narration": "That is the pattern.",
+      "eyebrow": "TAKEAWAY",
+      "term": "What's the output?",
+      "definition": "fixture still"
+    },
+    {
+      "id": "cta",
+      "type": "cta",
+      "narration": "Follow for more simple tech recipes.",
+      "kicker": "DONE",
+      "line1": "Pattern",
+      "line2": "ok.",
+      "follow": "Follow"
+    }
+  ]
+}

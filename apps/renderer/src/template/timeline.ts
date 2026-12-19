@@ -28,6 +28,11 @@ export type MetaT = {
   music: string;
   voice?: string;
   speed?: number;
+  /** light (default) or dark. */
+  theme?: "light" | "dark";
+  /** Optional bold hook text drawn on the thumbnail. */
+  hook?: string;
+  thumbHook?: string;
 };
 
 export type TimelineT = {

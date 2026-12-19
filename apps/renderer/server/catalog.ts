@@ -22,6 +22,14 @@ export const PATTERN_CATALOG: PatternCatalogEntry[] = [
   { name: "bullets", summary: "generic list of points", props: ["title", "items"] },
   { name: "code", summary: "code editor card with an optional highlight", props: ["lang", "file", "lines", "highlight"] },
   { name: "cta", summary: "follow + handle + hashtags", props: ["kicker", "line1", "line2", "follow"] },
+  { name: "diagram", summary: "nodes and edges with animated arrows", props: ["title", "nodes", "edges"] },
+  { name: "steps", summary: "numbered flow of steps", props: ["title", "steps"] },
+  { name: "stat", summary: "one big number with a label", props: ["value", "label", "caption", "delta"] },
+  { name: "table", summary: "2-4 column comparison table", props: ["title", "columns", "rows"] },
+  { name: "quiz", summary: "what's the output, then reveal", props: ["prompt", "code", "choices", "answer", "reveal"] },
+  { name: "terminal", summary: "typed shell commands and output", props: ["title", "lines"] },
+  { name: "complexity", summary: "Big-O curve chart with one highlight", props: ["title", "highlight", "curves"] },
+  { name: "codeDiff", summary: "before and after code panes", props: ["before", "after"] },
 ];
 
 export function registeredPatternNames(root: string): string[] {

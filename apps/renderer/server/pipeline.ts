@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
@@ -87,6 +88,35 @@ async function drain(): Promise<void> {
   draining = false;
 }
 
+function hookText(doc: ReelDoc, timeline: TimelineT): string | null {
+  const meta = (doc.meta ?? {}) as Record<string, unknown>;
+  const title = timeline.scenes.find((s) => s.type === "title") as (TimelineT["scenes"][number] & { hook?: string }) | undefined;
+  const candidates = [meta.hook, meta.thumbHook, title?.hook];
+  for (const value of candidates) {
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return null;
+}
+
+function escapeDrawtext(text: string): string {
+  return text.replace(/\\/g, "\\\\").replace(/:/g, "\\:").replace(/'/g, "\\'").replace(/%/g, "\\%");
+}
+
+function writeThumbnail(rawPath: string, outPath: string, hook: string | null): void {
+  if (!hook) {
+    fs.copyFileSync(rawPath, outPath);
+    return;
+  }
+  const fontCandidates = [
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+  ];
+  const font = fontCandidates.find((f) => fs.existsSync(f));
+  const fontOpt = font ? `fontfile=${font}:` : "";
+  const vf = `drawtext=${fontOpt}text='${escapeDrawtext(hook)}':fontsize=64:fontcolor=white:borderw=3:bordercolor=black:box=1:boxcolor=black@0.55:boxborderw=28:x=(w-text_w)/2:y=h*0.78`;
+  execFileSync("ffmpeg", ["-y", "-i", rawPath, "-vf", vf, outPath], { stdio: "ignore" });
+}
+
 function titleFrame(timeline: TimelineT): number {
   const title = timeline.scenes.find((s) => s.type === "title") ?? timeline.scenes[0];
   if (!title) return 0;
@@ -118,8 +148,12 @@ export async function runRenderJob(
     await tts(doc, dir);
     patchJob(cfg.dataDir, job.jobId, { progress: 0.22, phase: "timeline" });
 
+    const sidecar = path.join(dir, "word-timings.json");
+    const wordTimings = (doc as { wordTimings?: unknown }).wordTimings
+      ?? (fs.existsSync(sidecar) ? JSON.parse(fs.readFileSync(sidecar, "utf8")) : undefined);
     const timeline = buildTimeline(doc, dir, {
       audioBaseUrl: `${cfg.origin.replace(/\/$/, "")}/files/jobs/${job.jobId}`,
+      wordTimings,
     }) as TimelineT;
     patchJob(cfg.dataDir, job.jobId, { progress: 0.28, phase: "music" });
     await music(timeline, dir);
@@ -147,16 +181,18 @@ export async function runRenderJob(
 
     patchJob(cfg.dataDir, job.jobId, { progress: 0.96, phase: "thumb" });
     const frame = titleFrame(timeline);
+    const rawThumb = path.join(dir, "thumb.raw.png");
     await renderStill({
       composition,
       serveUrl,
-      output: path.join(dir, "thumb.png"),
+      output: rawThumb,
       frame,
       inputProps: { timeline },
       imageFormat: "png",
       chromiumOptions: { gl: "swangle" },
       logLevel: "error",
     });
+    writeThumbnail(rawThumb, path.join(dir, "thumb.png"), hookText(doc, timeline));
 
     const { outputs, urls } = outputsFor(cfg.dataDir, job.jobId);
     patchJob(cfg.dataDir, job.jobId, {

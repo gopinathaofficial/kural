@@ -1,0 +1,64 @@
+{
+  "meta": {
+    "slug": "terminal",
+    "brand": "C/",
+    "handle": "@yourhandle",
+    "category": "PATTERNS",
+    "title": "Check the branch",
+    "hashtags": [
+      "#kural"
+    ],
+    "voice": "af_heart",
+    "speed": 1.1,
+    "theme": "light"
+  },
+  "scenes": [
+    {
+      "id": "title",
+      "type": "title",
+      "narration": "Check the branch.",
+      "eyebrow": "PATTERN",
+      "headline": "Check the branch",
+      "sub": "terminal"
+    },
+    {
+      "id": "terminal",
+      "type": "terminal",
+      "narration": "Ask git which branch you are on.",
+      "title": "bash",
+      "lines": [
+        {
+          "prompt": "$",
+          "text": "git status"
+        },
+        {
+          "text": "On branch main"
+        },
+        {
+          "prompt": "$",
+          "text": "git rev-parse --short HEAD"
+        },
+        {
+          "text": "a043df8"
+        }
+      ]
+    },
+    {
+      "id": "takeaway",
+      "type": "keypoint",
+      "narration": "That is the pattern.",
+      "eyebrow": "TAKEAWAY",
+      "term": "Check the branch",
+      "definition": "fixture still"
+    },
+    {
+      "id": "cta",
+      "type": "cta",
+      "narration": "Follow for more simple tech recipes.",
+      "kicker": "DONE",
+      "line1": "Pattern",
+      "line2": "ok.",
+      "follow": "Follow"
+    }
+  ]
+}

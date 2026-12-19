@@ -3,6 +3,7 @@ import { AbsoluteFill, Audio, Sequence, staticFile, useVideoConfig } from "remot
 import "./template/fonts";
 import { isRemoteSrc, sceneAudioSrc, type ReelProps } from "./template/timeline";
 import { TimelineProvider, useTimeline } from "./template/timeline-context";
+import { applyTheme, C } from "./template/theme";
 import { GridBg } from "./template/chrome/GridBg";
 import { HeaderBar } from "./template/chrome/HeaderBar";
 import { Caption } from "./template/chrome/Caption";
@@ -16,9 +17,10 @@ function audioSrc(file: string): string {
 const ReelInner: React.FC = () => {
   const timeline = useTimeline();
   const { durationInFrames, fps } = useVideoConfig();
+  applyTheme(typeof timeline.meta.theme === "string" ? timeline.meta.theme : "light");
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#F6F7F9" }}>
+    <AbsoluteFill style={{ backgroundColor: C.bg }}>
       <GridBg />
       <ProgressBar />
 

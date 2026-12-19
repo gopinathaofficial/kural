@@ -10,11 +10,19 @@ import { KeyPointPattern } from "./KeyPointPattern";
 import { BulletsPattern } from "./BulletsPattern";
 import { CodePattern } from "./CodePattern";
 import { CtaPattern } from "./CtaPattern";
+import { DiagramPattern } from "./DiagramPattern";
+import { StepsPattern } from "./StepsPattern";
+import { StatPattern } from "./StatPattern";
+import { TablePattern } from "./TablePattern";
+import { QuizPattern } from "./QuizPattern";
+import { TerminalPattern } from "./TerminalPattern";
+import { ComplexityPattern } from "./ComplexityPattern";
+import { CodeDiffPattern } from "./CodeDiffPattern";
 
 export type PatternComponent = FC<{ scene: SceneT }>;
 
 // The scene library. Add a new pattern component and register it here to
-// make its `type` available to content authors.
+// make its `type` available to content authors. Keep server/catalog.ts in sync.
 export const PATTERNS: Record<string, PatternComponent> = {
   title: TitlePattern,
   comparison: ComparisonPattern,
@@ -26,4 +34,12 @@ export const PATTERNS: Record<string, PatternComponent> = {
   bullets: BulletsPattern,
   code: CodePattern,
   cta: CtaPattern,
+  diagram: DiagramPattern,
+  steps: StepsPattern,
+  stat: StatPattern,
+  table: TablePattern,
+  quiz: QuizPattern,
+  terminal: TerminalPattern,
+  complexity: ComplexityPattern,
+  codeDiff: CodeDiffPattern,
 };

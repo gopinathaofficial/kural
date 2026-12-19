@@ -7,8 +7,8 @@
 //   options.audioPathPrefix  relative static prefix for studio, e.g. "studio/multithreading"
 //                            audio paths become `${prefix}/audio/<scene>.wav` (Remotion staticFile)
 //
-// Optional word timings (faster-whisper shape) are accepted in M9 via options.wordTimings.
-// See the comment on applyWordTimings once that lands; until then timings are proportional.
+// Optional word timings (faster-whisper shape) via options.wordTimings.
+// If omitted, word times are estimated proportionally from the WAV duration.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -50,6 +50,59 @@ function mediaUrl(options, name) {
   }
   const prefix = String(options.audioPathPrefix ?? "").replace(/\/$/, "");
   return prefix ? `${prefix}/audio/${name}` : `audio/${name}`;
+}
+
+/**
+ * Optional precomputed word timings. faster-whisper shape:
+ *
+ * {
+ *   "scenes": {
+ *     "<sceneId>": {
+ *       "words": [
+ *         { "word": "Hello", "start": 0.00, "end": 0.32, "probability": 0.98 },
+ *         { "w": "world", "start": 0.32, "end": 0.61 }
+ *       ]
+ *     }
+ *   }
+ * }
+ *
+ * Also accepted:
+ *   { "<sceneId>": { "words": [ ... ] } }
+ *   { "scenes": [ { "id": "<sceneId>", "words": [ ... ] } ] }
+ *
+ * `start` / `end` are seconds relative to that scene's WAV (scene-local).
+ * The builder offsets them by the scene start on the reel clock.
+ * A scene with no timings keeps the proportional estimate.
+ * `word` or `w` is the token text. Extra faster-whisper fields are ignored.
+ */
+function wordsForScene(sceneId, captionText, start, contentDur, wordTimings) {
+  const raw = lookupSceneWords(wordTimings, sceneId);
+  if (raw?.length) {
+    return raw.map((item) => {
+      const token = String(item.word ?? item.w ?? "").trim();
+      const localStart = Number(item.start);
+      const localEnd = Number(item.end);
+      return {
+        w: token,
+        start: round3(start + (Number.isFinite(localStart) ? localStart : 0)),
+        end: round3(start + (Number.isFinite(localEnd) ? localEnd : localStart || 0)),
+      };
+    }).filter((w) => w.w);
+  }
+  return proportionalWords(captionText, start, contentDur);
+}
+
+function lookupSceneWords(wordTimings, sceneId) {
+  if (!wordTimings || typeof wordTimings !== "object") return null;
+  if (Array.isArray(wordTimings.scenes)) {
+    const hit = wordTimings.scenes.find((s) => s && s.id === sceneId);
+    return Array.isArray(hit?.words) ? hit.words : null;
+  }
+  const bag = wordTimings.scenes && typeof wordTimings.scenes === "object" ? wordTimings.scenes : wordTimings;
+  const entry = bag?.[sceneId];
+  if (Array.isArray(entry)) return entry;
+  if (entry && Array.isArray(entry.words)) return entry.words;
+  return null;
 }
 
 function proportionalWords(captionText, start, contentDur) {
@@ -111,7 +164,7 @@ export function buildTimeline(doc, jobDir, options = {}) {
   const totalSeconds = round3(cursor + POST);
 
   for (const sc of scenes) {
-    sc.words = sc.captionText ? proportionalWords(sc.captionText, sc.start, sc.contentDur) : [];
+    sc.words = sc.captionText ? wordsForScene(sc.id, sc.captionText, sc.start, sc.contentDur, options.wordTimings) : [];
   }
 
   const chunks = [];

@@ -157,7 +157,9 @@ npm run studio         # Remotion studio, driven by the fixture timeline
     "title": "My Topic Title",
     "hashtags": ["#tag"],
     "voice": "af_heart",
-    "speed": 1.1
+    "speed": 1.1,
+    "theme": "light",
+    "hook": "optional thumbnail hook"
   },
   "scenes": [
     { "id": "title", "type": "title", "narration": "...", "headline": "...", "sub": "..." }
@@ -179,6 +181,16 @@ npm run studio         # Remotion studio, driven by the fixture timeline
 | `bullets` | generic list | `title`, `items[]` |
 | `code` | code editor card | `lang`, `file`, `lines[]`, `highlight` |
 | `cta` | follow + handle + hashtags | `kicker`, `line1`, `line2`, `follow` |
+| `diagram` | nodes and edges with animated arrows | `title`, `nodes[]`, `edges[]` |
+| `steps` | numbered flow | `title`, `steps[]` |
+| `stat` | one big number | `value`, `label`, `caption`, `delta` |
+| `table` | 2–4 column table | `title`, `columns[]`, `rows[]` |
+| `quiz` | question plus reveal | `prompt`, `code`, `choices[]`, `answer`, `reveal` |
+| `terminal` | typed shell lines | `title`, `lines[]` |
+| `complexity` | Big-O curve chart | `title`, `highlight`, `curves[]` |
+| `codeDiff` | before and after code | `before`, `after` |
+
+Each new pattern has a fixture under `apps/renderer/fixtures/patterns/`.
 
 Icons are referenced by name from `src/template/icons.tsx`: `spotify`, `vscode`, `chrome`, `apple`, `linux`, `windows`, `note`, `download`, `scroll`, `cpu`, `bug`, `bolt`, `check`, `x`, `shield`, `code`, `terminal`, `database`, `server`, `lock`, `globe`, `layers`, `cloud`, `box`, `alert`, `arrow`, `plus`.
 
@@ -189,10 +201,14 @@ Visual identity lives in `src/template/theme.ts` and `src/template/fonts.ts`.
 ### Pipeline tools
 
 - `tts(doc, jobDir)` — Kokoro, one WAV per narrated scene → `jobDir/audio/`
-- `buildTimeline(doc, jobDir)` — ffprobe the WAVs, lay out scenes, estimate word timings, write `jobDir/timeline.json`
+- `buildTimeline(doc, jobDir, options?)` — ffprobe the WAVs, lay out scenes, write `jobDir/timeline.json`. Word times are a proportional estimate unless `options.wordTimings` is passed.
 - `music(timeline, jobDir)` — original sine-pad bed → `jobDir/audio/music.wav`
 
-The Fastify server bundles the Remotion project once at boot and calls `@remotion/renderer` `renderMedia`. The thumbnail is a still of the title scene.
+`options.wordTimings` uses the faster-whisper shape: scene-local `{ word, start, end }` entries under `scenes[sceneId].words`. The builder offsets those times onto the reel clock. A scene with no timings keeps the proportional estimate. The server also reads `doc.wordTimings` or `jobDir/word-timings.json` when present. `tools/align-words.mjs` can shell out to a local Whisper CLI, but that script is optional.
+
+`meta.theme` is `light` (default, the current look) or `dark`. `meta.hook` or `meta.thumbHook` draws a bold overlay on `thumb.png`. Brand, handle, and voice stay on `meta`.
+
+The Fastify server bundles the Remotion project once at boot and calls `@remotion/renderer` `renderMedia`. The thumbnail is a still of the title scene, with the hook overlay when one is set.
 
 ### Layout QA
 

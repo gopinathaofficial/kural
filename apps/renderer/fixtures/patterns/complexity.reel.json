@@ -1,0 +1,55 @@
+{
+  "meta": {
+    "slug": "complexity",
+    "brand": "C/",
+    "handle": "@yourhandle",
+    "category": "PATTERNS",
+    "title": "Hash lookup",
+    "hashtags": [
+      "#kural"
+    ],
+    "voice": "af_heart",
+    "speed": 1.1,
+    "theme": "light"
+  },
+  "scenes": [
+    {
+      "id": "title",
+      "type": "title",
+      "narration": "Hash lookup.",
+      "eyebrow": "PATTERN",
+      "headline": "Hash lookup",
+      "sub": "complexity"
+    },
+    {
+      "id": "complexity",
+      "type": "complexity",
+      "narration": "A hash map lookup stays flat as the table grows.",
+      "title": "Hash map lookup",
+      "highlight": "O(1)",
+      "curves": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n\u00b2)"
+      ]
+    },
+    {
+      "id": "takeaway",
+      "type": "keypoint",
+      "narration": "That is the pattern.",
+      "eyebrow": "TAKEAWAY",
+      "term": "Hash lookup",
+      "definition": "fixture still"
+    },
+    {
+      "id": "cta",
+      "type": "cta",
+      "narration": "Follow for more simple tech recipes.",
+      "kicker": "DONE",
+      "line1": "Pattern",
+      "line2": "ok.",
+      "follow": "Follow"
+    }
+  ]
+}

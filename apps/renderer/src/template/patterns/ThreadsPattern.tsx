@@ -42,7 +42,7 @@ export const ThreadsPattern: React.FC<{ scene: SceneT }> = ({ scene }) => {
         </div>
       ))}
 
-      <div data-anim="panel" style={{ position: "absolute", left, top: PANEL_TOP, width: PANEL_W, minHeight: 620, borderRadius: R.xl, background: C.card, border: `2px solid ${accent}`, boxShadow: C.shadowLg, padding: "28px 30px 26px", boxSizing: "border-box", display: "flex", flexDirection: "column", opacity: 0 }}>
+      <div data-anim="panel" style={{ position: "absolute", left, top: PANEL_TOP, width: PANEL_W, borderRadius: R.xl, background: C.card, border: `2px solid ${accent}`, boxShadow: C.shadowLg, padding: "28px 30px 26px", boxSizing: "border-box", display: "flex", flexDirection: "column", opacity: 0 }}>
         {/* process header */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
@@ -71,7 +71,6 @@ export const ThreadsPattern: React.FC<{ scene: SceneT }> = ({ scene }) => {
         </div>
 
         {/* shared memory */}
-        <div style={{ flex: 1 }} />
         <div data-anim="sharedMem" style={{ marginTop: 26, height: 66, flexShrink: 0, borderRadius: R.md, border: `2px solid ${accent}`, background: softOf(p.accent ?? "green"), display: "flex", alignItems: "center", gap: 12, padding: "0 18px", boxSizing: "border-box", opacity: 0 }}>
           <Icon name="cpu" size={28} color={accent} />
           <span style={{ fontFamily: F.mono, fontWeight: 500, fontSize: 22, color: accent, letterSpacing: 0.2 }}>{p.shared ?? "shared memory"}</span>
