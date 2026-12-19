@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_validator
 
@@ -138,7 +138,7 @@ Accent = Annotated[AccentName, BeforeValidator(_coerce_accent)]
 
 class ReelMeta(BaseModel):
     slug: str
-    brand: str
+    brand: str | dict[str, Any]
     handle: str
     category: str
     title: str
@@ -148,6 +148,7 @@ class ReelMeta(BaseModel):
     theme: Literal["light", "dark"] = "light"
     hook: str | None = None
     thumbHook: str | None = None
+    brandVersion: int | None = None
 
 
 class Chip(BaseModel):

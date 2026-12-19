@@ -1,5 +1,5 @@
-"""S0 stub for the brand workstream. Later milestones fill this file."""
+"""Brand kit routes. Filled by workstream A."""
 
-from kural.api.stubs import empty_list_router
+from kural.brand.routes import router
 
-router = empty_list_router("brand", "/brand")
+__all__ = ["router"]

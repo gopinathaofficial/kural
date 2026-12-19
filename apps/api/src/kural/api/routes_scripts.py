@@ -100,6 +100,13 @@ async def render_script(script_id: str) -> dict[str, Any]:
         run = session.get(Run, script.run_id)
         if run is None:
             raise HTTPException(404, "run not found")
+        # --- ws:A ---
+        from kural.brand.inject import inject_active_brand
+
+        reel = inject_active_brand(session, dict(script.reel_doc or {}))
+        script.reel_doc = reel
+        session.add(script)
+        # --- ws:A ---
         render_id = uuid.uuid4().hex[:12]
         session.add(RenderRow(id=render_id, script_id=script.id, status="queued", progress=0.0))
         run.status = "rendering"

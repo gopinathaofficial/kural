@@ -132,7 +132,13 @@ export function buildTimeline(doc, jobDir, options = {}) {
   const content = validateContent(doc);
   const audioDir = path.join(jobDir, "audio");
 
-  let cursor = PRE;
+  const brand = content.meta && typeof content.meta.brand === "object" && content.meta.brand ? content.meta.brand : null;
+  const introOn = Boolean(brand?.intro?.enabled);
+  const outroOn = Boolean(brand?.outro?.enabled);
+  const introDur = introOn ? Number(brand.intro.duration_s ?? 0.8) || 0 : 0;
+  const outroDur = outroOn ? Number(brand.outro.duration_s ?? 1.2) || 0 : 0;
+
+  let cursor = PRE + introDur;
   const scenes = [];
   for (const sc of content.scenes) {
     let contentDur = 0;
@@ -161,7 +167,7 @@ export function buildTimeline(doc, jobDir, options = {}) {
     });
     cursor += duration;
   }
-  const totalSeconds = round3(cursor + POST);
+  const totalSeconds = round3(cursor + POST + outroDur);
 
   for (const sc of scenes) {
     sc.words = sc.captionText ? wordsForScene(sc.id, sc.captionText, sc.start, sc.contentDur, options.wordTimings) : [];

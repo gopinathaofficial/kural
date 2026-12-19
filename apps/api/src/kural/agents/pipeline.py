@@ -275,6 +275,11 @@ def _render(state: PipelineState, deps: PipelineDeps) -> dict[str, Any]:
     if script is None:
         raise RuntimeError("no script to render")
     reel = dict(state.get("reel") or script.reel_doc)
+    # --- ws:A ---
+    from kural.brand.inject import inject_active_brand
+
+    reel = inject_active_brand(deps.session, reel)
+    # --- ws:A ---
     ReelDoc.model_validate(reel)
     render_id = uuid.uuid4().hex[:12]
     row = RenderRow(id=render_id, script_id=script.id, status="running", progress=0.0)

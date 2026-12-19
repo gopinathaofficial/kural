@@ -1,15 +1,19 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { F } from "../fonts";
+import { useBrand } from "../brand/BrandContext";
+import { resolveBrandFonts } from "../brand/fonts";
 import { C, R } from "../theme";
 import { useTimeline } from "../timeline-context";
+import { PillarChip } from "./PillarChip";
 
-/** Persistent brand bar: mark + episode title + category tag. Fades/slides in on open. */
+/** Persistent brand bar: mark + episode title + pillar chip, handle on the right. */
 export const HeaderBar: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const { brand, title, category } = useTimeline().meta;
+  const brand = useBrand();
+  const fonts = resolveBrandFonts(brand.fonts);
+  const { title, category } = useTimeline().meta;
   const p = Math.min(1, Math.max(0, t / 0.6));
   const ease = 1 - Math.pow(1 - p, 3);
 
@@ -18,8 +22,8 @@ export const HeaderBar: React.FC = () => {
       style={{
         position: "absolute",
         top: 84,
-        left: 0,
-        right: 0,
+        left: 48,
+        right: 48,
         display: "flex",
         justifyContent: "center",
         opacity: ease,
@@ -37,6 +41,7 @@ export const HeaderBar: React.FC = () => {
           borderRadius: R.pill,
           padding: "9px 20px 9px 10px",
           boxShadow: C.shadow,
+          maxWidth: 984,
         }}
       >
         <div
@@ -49,17 +54,17 @@ export const HeaderBar: React.FC = () => {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontFamily: F.display,
+            fontFamily: fonts.display,
             fontWeight: 700,
             fontSize: 28,
             letterSpacing: -1,
           }}
         >
-          {brand}
+          {brand.mark}
         </div>
         <div
           style={{
-            fontFamily: F.display,
+            fontFamily: fonts.display,
             fontWeight: 700,
             fontSize: 32,
             letterSpacing: 0.2,
@@ -69,21 +74,19 @@ export const HeaderBar: React.FC = () => {
         >
           {title}
         </div>
+        <PillarChip label={category} />
         <div
+          data-qa="headerHandle"
           style={{
-            background: C.primarySoft,
-            color: C.primary,
-            fontFamily: F.mono,
+            marginLeft: 8,
+            fontFamily: fonts.mono,
             fontWeight: 700,
             fontSize: 22,
-            letterSpacing: 1.2,
-            padding: "7px 13px",
-            borderRadius: R.pill,
-            lineHeight: 1,
+            color: C.muted,
             whiteSpace: "nowrap",
           }}
         >
-          {category}
+          {brand.handle}
         </div>
       </div>
     </div>

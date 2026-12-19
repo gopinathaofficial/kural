@@ -108,9 +108,45 @@ export function resolveTheme(name?: string | null): ThemeName {
   return name === "dark" ? "dark" : "light";
 }
 
-export function applyTheme(name?: string | null): ThemeName {
+function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
+  const raw = hex.replace("#", "").trim();
+  const full = raw.length === 3 ? raw.split("").map((c) => c + c).join("") : raw;
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return null;
+  return {
+    r: parseInt(full.slice(0, 2), 16),
+    g: parseInt(full.slice(2, 4), 16),
+    b: parseInt(full.slice(4, 6), 16),
+  };
+}
+
+function softBorder(hex: string): { soft: string; border: string } {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return { soft: "rgba(46,91,255,0.10)", border: "rgba(46,91,255,0.34)" };
+  return {
+    soft: `rgba(${rgb.r},${rgb.g},${rgb.b},0.10)`,
+    border: `rgba(${rgb.r},${rgb.g},${rgb.b},0.34)`,
+  };
+}
+
+export type BrandThemeInput = {
+  colors?: { primary?: string };
+  pillars?: Array<{ key: string; label: string; accent: string }>;
+};
+
+export function applyTheme(name?: string | null, brand?: BrandThemeInput | null, pillar?: string | null): ThemeName {
   const theme = resolveTheme(name);
   Object.assign(C, theme === "dark" ? dark : light);
+  const pillarHit = pillar
+    ? brand?.pillars?.find((item) => item.key === pillar || item.label === pillar)
+    : undefined;
+  const primary = pillarHit?.accent || brand?.colors?.primary;
+  if (primary) {
+    const tones = softBorder(primary);
+    C.primary = primary;
+    C.primarySoft = tones.soft;
+    C.primaryBorder = tones.border;
+    C.glow = tones.soft;
+  }
   return theme;
 }
 
