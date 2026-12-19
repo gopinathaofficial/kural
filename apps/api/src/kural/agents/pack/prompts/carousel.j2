@@ -20,3 +20,6 @@ Knowledge base:
 {% for chunk in kb_context %}- {{ chunk.text }}
 {% endfor %}
 Revision notes: {{ revision_notes }}
+{% if perf_hints %}
+Performance hints: {{ perf_hints }}
+{% endif %}

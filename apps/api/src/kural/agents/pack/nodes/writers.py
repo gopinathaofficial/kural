@@ -70,6 +70,7 @@ def make_writer(kind: str, chat: Any, reasoner: Any) -> Any:
                 kb_context=kb_context,
                 revision_notes=revision,
                 handle="@gopinath",
+                perf_hints=dict(state.get("perf_hints") or {}),
             )
             model = WRITER_MODELS[kind]
             parsed = structured(

@@ -32,6 +32,15 @@ from kural.reel.schema import (
 )
 
 
+def _perf_hints() -> dict[str, Any]:
+    try:
+        from kural.analytics.memory import hints_dict
+
+        return hints_dict()
+    except Exception:
+        return {}
+
+
 def make_hook_generator(chat: Any, reasoner: Any) -> Callable[[ScriptState], dict[str, Any]]:
     def hook_generator(state: ScriptState) -> dict[str, Any]:
         brief = _brief(state)
@@ -43,6 +52,7 @@ def make_hook_generator(chat: Any, reasoner: Any) -> Callable[[ScriptState], dic
             angle=brief.angle,
             summary=report.summary,
             key_facts=[fact.claim for fact in report.key_facts],
+            perf_hints=_perf_hints(),
         )
         try:
             hooks = structured(

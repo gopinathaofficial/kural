@@ -40,6 +40,15 @@ def _serialize(row: Comment) -> dict[str, Any]:
     }
 
 
+@router.post("/inbox/sync")
+async def inbox_sync() -> dict[str, int]:
+    from kural.inbox.sync import sync_inbox
+
+    with session_scope() as session:
+        count = await sync_inbox(session)
+        return {"synced": count}
+
+
 @router.get("/inbox")
 def list_inbox(
     status: str | None = None, platform: str | None = None, kind: str | None = None

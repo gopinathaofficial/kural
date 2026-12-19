@@ -4,4 +4,6 @@ __pycache__
 .mypy_cache
 .ruff_cache
 *.pyc
-tests
+tests/unit
+tests/integration
+tests/gpu

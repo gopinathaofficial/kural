@@ -120,10 +120,27 @@ async def start_project(idea_id: str, body: ProjectBody) -> dict[str, str]:
                 project_id=project.id,
             )
         )
+        formats = body.formats or [
+            "reel",
+            "carousel",
+            "image_post",
+            "thread",
+            "linkedin",
+            "yt_long",
+            "blog",
+        ]
+        project.brief = {**dict(project.brief or {}), "formats": formats, "auto_pack": True}
+        job = create_job(
+            session,
+            "pack.generate",
+            {"project_id": project.id, "formats": formats, "run_id": run_id},
+        )
+        job_id = job.id
         session.flush()
         project_id = project.id
     await enqueue("run_pipeline", run_id)
-    return {"project_id": project_id}
+    await enqueue("generate_pack", project_id, formats, job_id, run_id)
+    return {"project_id": project_id, "run_id": run_id, "job_id": job_id}
 
 
 @router.post("/radar/scan")

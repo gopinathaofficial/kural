@@ -1,0 +1,15 @@
+services:
+  api:
+    environment:
+      KURAL_FAKE_LLM: "1"
+      KURAL_FAKE_SOCIAL: "1"
+      KURAL_FAKE_BROWSER: "1"
+      KURAL_FAKE_GPU: "0"
+      PUBLISH_DRY_RUN: "true"
+  worker:
+    environment:
+      KURAL_FAKE_LLM: "1"
+      KURAL_FAKE_SOCIAL: "1"
+      KURAL_FAKE_BROWSER: "1"
+      KURAL_FAKE_GPU: "0"
+      PUBLISH_DRY_RUN: "true"

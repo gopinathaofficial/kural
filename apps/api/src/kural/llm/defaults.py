@@ -145,7 +145,33 @@ def default_fake_responses() -> dict[str, Any]:
                 }
             ]
         },
-        "source_router": {"sources": ["web", "hn", "github"]},
+        "source_router": {"sources": ["web", "hn", "github", "stackoverflow"]},
+        "inbox_draft": {
+            "text": "Thanks for asking. Chaining keeps a short list in the bucket.",
+            "kind": "question",
+        },
+        "analytics_insights": {
+            "summary": "Fixture week: keep the current cadence.",
+            "wins": ["Carousel reach held steady"],
+            "losses": ["One late slot under-performed"],
+            "recommendations": [
+                {
+                    "action": "Keep Tuesday evening for carousels",
+                    "evidence": "Fixture metrics clustered there",
+                    "expected_effect": "Stable reach",
+                },
+                {
+                    "action": "Reuse curiosity-gap hooks",
+                    "evidence": "Top posts used that hook type",
+                    "expected_effect": "Higher early retention",
+                },
+                {
+                    "action": "Avoid empty captions",
+                    "evidence": "Low-view posts lacked a first line",
+                    "expected_effect": "Fewer zero-view posts",
+                },
+            ],
+        },
         "reflect": {"answered": True, "follow_up_query": None},
         "synthesizer": {
             "summary": "Hash maps resolve collisions with chaining or probing.",

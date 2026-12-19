@@ -1,7 +1,7 @@
 FROM pytorch/pytorch:2.6.0-cuda12.4-cudnn9-runtime
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ffmpeg curl git \
+    && apt-get install -y --no-install-recommends ffmpeg curl git libegl1 libgles2 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=ghcr.io/astral-sh/uv:0.14 /uv /uvx /bin/
@@ -42,17 +42,6 @@ RUN uv venv /venvs/embed --python 3.11 \
 # --- end ws:C ---
 
 # --- ws:D ---
-# asr and vision venvs install after COPY so engines/*/pyproject.toml exist
-# --- end ws:D ---
-
-# --- ws:E ---
-# image venv merge from feat/s5-studio
-# --- end ws:E ---
-
-COPY . .
-RUN uv sync --no-dev
-
-# --- ws:D ---
 RUN uv venv /venvs/asr --python 3.11 \
     && uv pip install --python /venvs/asr/bin/python -r engines/asr/pyproject.toml \
         --extra-index-url https://download.pytorch.org/whl/cu124
@@ -67,6 +56,9 @@ RUN uv venv /venvs/image --python 3.11 \
         torch \
         -r engines/image/pyproject.toml
 # --- end ws:E ---
+
+COPY . .
+RUN uv sync --no-dev
 
 EXPOSE 7000
 CMD ["uvicorn", "kural_gpu.app:app", "--host", "0.0.0.0", "--port", "7000"]

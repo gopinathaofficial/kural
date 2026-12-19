@@ -1,271 +1,178 @@
-# Kural
+# Kural Studio
 
-Kural is a local agentic studio for tech reels. You give it a topic. It researches the topic in depth with DeepSeek, using a self-hosted SearXNG for search. It then writes and self-critiques a reel script and renders a 1080x1920 MP4 with a Remotion + GSAP template. Finally, it publishes to YouTube Shorts and Instagram Reels, behind human approval gates.
+Kural is a local, YouTube-Studio-style creator suite for the Gopinath tech brand. It researches a topic across the web, Reddit, GitHub, Hacker News, and logged-in X and LinkedIn sessions, then writes and renders reels, carousels, posts, threads, and blogs. Voice Lab clones a consented local voice on the RTX 4070 SUPER. The editor and auto-editor cut footage. The calendar, publish queue, analytics, inbox, and copilot close the loop. Everything runs in Docker on this machine.
 
-Everything runs locally with `docker compose`. The only external services are DeepSeek and the social APIs.
+The product UI is **Kural Studio**. Every generated output is branded **Gopinath** (`@gopinath`, mark `G/`). The default narration voice is male Kokoro `am_michael` until a cloned profile is set as default.
 
-## Layout
+## Features
 
-```
-docker-compose.yml  .env.example  Makefile  README.md
-infra/searxng/                  SearXNG config (settings.yml, JSON output enabled) + image
-apps/api/                       Python 3.12, FastAPI + LangGraph + arq (uv)
-  src/kural/
-    config.py                   all settings (pydantic-settings, env vars)
-    main.py                     FastAPI app, routes under /api
-    worker.py                   arq WorkerSettings
-    deps.py                     FastAPI dependencies
-    llm/ tools/ agents/{research,script}/ reel/ render/ publish/ db/ api/
-  alembic/                      migrations (target metadata: kural.db.base.Base)
-  tests/{unit,integration,fixtures}/
-apps/renderer/                  Remotion + GSAP reel template + Fastify server (server/)
-apps/web/                       Vite + React + TS + Tailwind UI, served by nginx
-tests/e2e/                      tests against a running stack (`make e2e`)
-data/                           local data (gitignored)
-```
+1. Brand kit and template studio, with caption presets, intro/outro, and watermark.
+2. Multi-source research hub and trend radar with an Ideas kanban.
+3. Browser research agent and session vault for X and LinkedIn.
+4. Voice Lab: recorder, denoise, clip QA, Chatterbox enroll/synthesize, emotion profiles.
+5. Reel editor with Remotion Player, scene list, and render progress.
+6. AI auto-editor for raw footage, plus long-to-shorts.
+7. Content studio pack: reel, carousel, image post, X thread, LinkedIn, YouTube long, blog.
+8. Post and carousel designer, stills, PDF decks, and thumbnails.
+9. Calendar, publish queue, and dry-run or live publishing to Instagram, YouTube, X, and LinkedIn.
+10. Analytics, performance memory, engagement inbox, knowledge base, and copilot with MCP tools.
 
-## Services
+## Requirements
 
-| Service    | Port (host)      | Notes                                                    |
-|------------|------------------|----------------------------------------------------------|
-| `api`      | 8000             | FastAPI, `GET /api/health`                               |
-| `worker`   | none             | `arq kural.worker.WorkerSettings`, same image as `api`   |
-| `renderer` | 127.0.0.1:3100   | Node 22, Remotion, ffmpeg, `GET /health`                 |
-| `web`      | 5173             | nginx serving the UI, proxies `/api` to `api:8000`       |
-| `postgres` | none             | postgres:16, volume `pgdata`                             |
-| `redis`    | none             | redis:7                                                  |
-| `searxng`  | 8080             | `/search?q=...&format=json`                              |
+- Windows with WSL2 Ubuntu.
+- Docker Desktop with WSL integration and GPU support.
+- NVIDIA driver that can run CUDA 12.x containers.
+- 16 GB RAM or more (23 GB is available in this WSL setup).
+- RTX 4070 SUPER or another NVIDIA GPU with about 12 GB VRAM for local clone, ASR, and image engines.
 
-Volumes:
-- `pgdata` holds the Postgres data.
-- `kural-data` is mounted at `/data` in `api`, `worker` and `renderer`.
-- `hf-cache` holds the Kokoro and Whisper model cache.
+Always use `docker.exe` and `docker.exe compose`. The `docker` binary inside WSL is a stub.
 
 ## Quick start
 
 ```bash
-cp .env.example .env          # fill in DEEPSEEK_API_KEY, FERNET_KEY, ...
-make up                       # docker compose up -d --build
-curl localhost:8000/api/health
-# {"status":"ok","db":true,"redis":true,"searxng":true,"renderer":true}
-```
-
-Open the UI at [http://localhost:5173](http://localhost:5173). Create a run from **New Run**, then follow Live, Research, Script, Video, and Publish.
-
-On WSL2 this needs a Docker engine (Docker Desktop or a native engine). Give it at least 8 GB of memory for rendering.
-
-If Docker Desktop's WSL integration is off for your distro, `docker` inside WSL is only a shim and prints "could not be found in this WSL 2 distro". Use the Windows client:
-
-```bash
-make up COMPOSE="docker.exe compose"
-# or
+cp .env.example .env          # fill DEEPSEEK_API_KEY and FERNET_KEY; never commit .env
 docker.exe compose up -d --build
+curl http://127.0.0.1:8000/api/health
 ```
 
-`docker.exe` and `docker.exe compose` talk to Docker Desktop. The Linux `docker` binary in this WSL distro is a stub. The stack uses named volumes, so both clients work once the engine is up. The SearXNG settings are baked into the `searxng` image, so run `docker compose build searxng` after editing `infra/searxng/settings.yml`.
+Open the studio at [http://127.0.0.1:5173](http://127.0.0.1:5173). The API is at [http://127.0.0.1:8000](http://127.0.0.1:8000). noVNC for browser logins is at [http://127.0.0.1:6080](http://127.0.0.1:6080).
 
-Postgres is published on `localhost:5432` and Redis on `localhost:6379` so host-side tests can reach the compose services.
+`KURAL_FAKE_LLM=1` runs research and packs without DeepSeek. `KURAL_FAKE_GPU=1`, `KURAL_FAKE_BROWSER=1`, and `KURAL_FAKE_SOCIAL=1` swap GPU, browser, and social calls for fixtures. `PUBLISH_DRY_RUN=true` records posts without calling platform APIs.
 
-### DeepSeek
+Makefile shortcuts (they call `docker.exe compose`):
 
-Put a key from [platform.deepseek.com](https://platform.deepseek.com) in `.env`:
+| Target | What it does |
+|---|---|
+| `make up` | Build and start the stack |
+| `make up-publish` | Start with the Cloudflare publish tunnel profile |
+| `make up-llm` | Start with the optional Ollama profile |
+| `make down` | Stop services without wiping volumes |
+| `make logs` | Follow logs |
+| `make test` | API, web, renderer, and GPU unit gates |
+| `make test-gpu` | Real GPU tests, serialized with `flock /tmp/kural-gpu.lock` |
+| `make e2e` | Golden-path and stack e2e against a live compose project |
+| `make smoke` | Playwright studio smoke and axe checks |
+| `make backup` / `make restore` | Volume and Postgres backup |
+| `make schema` | Re-export reel and asset JSON Schemas |
+| `make migrate` | `alembic upgrade head` in the api container |
+| `make fmt` | Ruff and ESLint autofix |
 
-```
-DEEPSEEK_API_KEY=sk-...
-```
+Postgres stays on the compose network only. Host port 5432 is not published.
 
-If the key is empty, a run fails with a clear error unless `KURAL_FAKE_LLM=1`. Fake mode uses canned research and script JSON so the UI and e2e can run without DeepSeek. Search, fetch, render, and QA still run for real.
-
-### Google app (YouTube Shorts)
-
-1. Create a Google Cloud project and enable **YouTube Data API v3**.
-2. Configure the OAuth consent screen (External, add yourself as a test user).
-3. Create an OAuth client of type **Web application**.
-4. Add authorized redirect URI `http://localhost:8000/api/auth/youtube/callback`.
-5. Put `YT_CLIENT_ID` and `YT_CLIENT_SECRET` in `.env`.
-6. In the UI Settings page, click Connect YouTube. Uploads default to `YT_PRIVACY_STATUS=private`.
-
-### Meta app (Instagram Reels)
-
-1. Use an Instagram Business or Creator account linked to a Facebook Page.
-2. Create a Meta app and add the Instagram Graph API with `instagram_business_content_publish`.
-3. Generate a long-lived user token and paste it in Settings. Set `IG_USER_ID` to the Instagram professional account id.
-4. Tokens are stored encrypted with `FERNET_KEY`. Refresh the token before day 50.
-
-Leave `PUBLISH_DRY_RUN=true` until those credentials exist. Dry-run records two posts and makes no YouTube or Instagram calls.
-
-### Data backup
-
-Named volume `kural-data` holds `/data` (renders, cache, settings). Volume `pgdata` holds Postgres. To back up:
+## GPU check
 
 ```bash
-docker.exe run --rm -v kural_kural-data:/data -v "$PWD/backup:/backup" alpine tar czf /backup/kural-data.tgz -C /data .
-docker.exe exec kural-postgres-1 pg_dump -U kural kural > backup/kural.sql
+docker.exe run --rm --gpus all nvidia/cuda:12.6.0-base-ubuntu24.04 nvidia-smi
 ```
 
-`make e2e` runs the full loop against a live stack. It needs `DEEPSEEK_API_KEY` or `KURAL_FAKE_LLM=1`. The timeout is 30 minutes.
-
-## Development
-
-Prerequisites: [uv](https://docs.astral.sh/uv/) and Node 22.
+The listing must include the 4070 SUPER. Then:
 
 ```bash
-cd apps/api && uv sync          # Python env (.venv) incl. dev tools
-cd apps/web && npm install
-cd apps/renderer && npm install
+curl http://127.0.0.1:7000/health
+curl http://127.0.0.1:7000/status
 ```
 
-| Target         | What it does                                                          |
-|----------------|-----------------------------------------------------------------------|
-| `make up`      | Build and start all services                                          |
-| `make down`    | Stop services                                                         |
-| `make logs`    | Follow service logs                                                   |
-| `make test`    | API unit tests (pytest), web and renderer type checks                 |
-| `make e2e`     | Full loop against a live stack (`tests/e2e`, 30 min timeout)          |
-| `make schema`  | Export the ReelDoc JSON Schema to `apps/renderer/schema/`             |
-| `make migrate` | `alembic upgrade head` inside the `api` container                     |
-| `make fmt`     | ruff fix + format, eslint `--fix`                                     |
-| `make lint`    | ruff, mypy (strict), eslint, tsc                                      |
+`/status` lists the voice, embed, asr, vision, and image engines.
 
-Unit tests never touch the network. External HTTP is mocked with `respx`. Tests that need the network are marked `@pytest.mark.network` and are deselected by default.
+## First-run model downloads
 
-## Configuration
+The first real GPU job downloads weights into the `hf-cache` volume:
 
-All configuration goes through `apps/api/src/kural/config.py` (`Settings`, read from env or `.env`). `.env.example` lists every key:
+| Model | Approximate size |
+|---|---|
+| Chatterbox | about 2 GB |
+| WhisperX large-v3-turbo | about 1.6 GB |
+| FLUX.1-schnell | about 12 GB bf16 weights on disk, quantized at load |
+| bge-small-en-v1.5 | about 130 MB |
+| ECAPA speaker encoder | about 80 MB |
+| DeepFilterNet | about 30 MB |
 
-- **LLM**: `DEEPSEEK_API_KEY`, `DEEPSEEK_BASE_URL`, `MODEL_REASONER`, `MODEL_CHAT`
-- **Infrastructure**: `DATABASE_URL` (SQLAlchemy form, `postgresql+psycopg://...`; use `Settings.psycopg_dsn` for raw psycopg or LangGraph), `REDIS_URL`, `SEARXNG_URL`, `RENDERER_URL`, `DATA_DIR`
-- **Behaviour**: `AUTO_APPROVE`, `PUBLISH_DRY_RUN` (default `true`), `KURAL_FAKE_LLM`
-- **Secrets and publishing**: `FERNET_KEY`, `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_PRIVACY_STATUS`, `IG_USER_ID`
-- **Branding**: `BRAND`, `HANDLE`, `VOICE`
-- **Optional**: `SEARXNG_SECRET`
+If FLUX weights are gated, the image engine falls back to SDXL-Turbo.
 
-## Conventions
+## Connecting accounts
 
-- All commits are authored by `Gopinath`. Use conventional commit messages (`feat(m3): add planner node`). Each milestone gets its own branch (`feat/mN-<name>`) and is merged to `main` once its acceptance criteria pass.
-- `README.md` is the only markdown file. Prompts live in `.j2` files.
-- Every external call sits behind an interface with a fake implementation.
+Redirect URIs are local. Keep `PUBLISH_DRY_RUN=true` until the apps exist.
 
-## Renderer
+**Meta / Instagram.** Create a Meta app, add Instagram Graph API, and use a Business or Creator account linked to a Page. Set `IG_APP_ID`, `IG_APP_SECRET`, and `IG_USER_ID`. Redirect: `http://localhost:8000/api/auth/instagram/callback`.
 
-`apps/renderer` turns a reel document into a 1080×1920 MP4 at 30fps (H.264 + AAC). JSON is the contract. The multithreading sample lives at `apps/renderer/fixtures/multithreading.reel.json`. The legacy module `content/multithreading.reel.mjs` still loads and re-exports that fixture.
+**Google / YouTube.** Enable YouTube Data API v3, create a Web OAuth client, add yourself as a test user. Set `YT_CLIENT_ID` and `YT_CLIENT_SECRET`. Redirect: `http://localhost:8000/api/auth/youtube/callback`. Uploads default to `YT_PRIVACY_STATUS=private`.
 
-A Python client talks to the renderer over HTTP on port 3100:
+**X.** Create an X developer app with OAuth 2.0 PKCE. Set `X_CLIENT_ID` and `X_CLIENT_SECRET`. Redirect: `http://localhost:8000/api/auth/x/callback`.
 
-| Method | Path | Body | Result |
-|--------|------|------|--------|
-| `GET` | `/health` | | `{ "status": "ok", ... }` |
-| `GET` | `/patterns` | | pattern names plus a short prop summary |
-| `POST` | `/render` | `{ "jobId": "...", "doc": { meta, scenes } }` | `202` `{ jobId, status: "queued" }` |
-| `GET` | `/render/:jobId` | | `{ status, progress, error, outputs, urls }` |
-| `POST` | `/still` | `{ "jobId": "...", "frame": 70 }` | still path for an already rendered job |
-| `GET` | `/files/jobs/:jobId/...` | | `reel.mp4`, `thumb.png`, `timeline.json`, `audio/*` |
+**LinkedIn.** Create a LinkedIn app with Share on LinkedIn and Sign In. Set `LINKEDIN_CLIENT_ID` and `LINKEDIN_CLIENT_SECRET`. Redirect: `http://localhost:8000/api/auth/linkedin/callback`.
 
-`POST /render` queues jobs one at a time. `progress` is 0–1. When `status` is `done`, the shared volume holds:
+Tokens are Fernet-encrypted in Postgres. Connect accounts from **Connections**.
 
-```
-/data/jobs/<id>/reel.mp4
-/data/jobs/<id>/thumb.png
-/data/jobs/<id>/timeline.json
-/data/jobs/<id>/audio/<sceneId>.wav
-/data/jobs/<id>/audio/music.wav
-```
+## Browser logins
 
-The worker can read those paths directly from the `kural-data` volume. Audio URLs inside the timeline are absolute on the renderer origin, for example `http://127.0.0.1:3100/files/jobs/<id>/audio/title.wav`.
+Open [http://127.0.0.1:6080](http://127.0.0.1:6080) and sign in to X and LinkedIn in the noVNC Chromium session. The profile lives only in the `browser-profile` volume. Research and inbox fallbacks reuse that session.
 
-If `apps/renderer/schema/reel.schema.json` exists, `POST /render` validates `doc` with ajv. If the file is not there yet, the server logs that and skips schema validation.
+These sites' terms of service may restrict automated browsing. Use the session for your own account, keep `BROWSER_ALLOW_POSTING=false` unless you explicitly want the posting fallback, and expect selectors to drift when the sites change their DOM.
 
-Environment:
+## Voice cloning
 
-- `RENDERER_PORT` (default `3100`)
-- `DATA_DIR` (default `/data`)
-- `RENDERER_ORIGIN` (default `http://127.0.0.1:$RENDERER_PORT`) — Chromium fetches job audio from this origin
-- `RENDER_CONCURRENCY` (default `2`) — Remotion frame concurrency. The job queue itself stays serial.
+1. Open **Voice Lab**.
+2. Record in a quiet room, 15-20 cm from the mic.
+3. Capture 18 clips across the six emotions when you can; the golden path accepts 6 fixture clips.
+4. Confirm the consent note: the voice is yours and cloning stays local.
+5. Set the cloned profile as default. Reel renders then use prebuilt Chatterbox audio instead of Kokoro.
 
-### Local studio
+## Publishing with the tunnel
+
+Instagram image, carousel, and story posts need a public HTTPS URL. Start the publish profile:
 
 ```bash
-cd apps/renderer
-npm install
-npm run build          # Kokoro TTS → timeline → music for the fixture
-npm run studio         # Remotion studio, driven by the fixture timeline
+docker.exe compose --profile publish up -d
 ```
 
-`npm run build` writes `public/studio/<slug>/` and updates `src/template/timeline.generated.json`, which studio uses as default props. Live `POST /render` jobs pass their own timeline through `inputProps`, so concurrent jobs do not share one generated file.
+The tunnel writes the current public base URL under `/data/tunnel/url`. If the tunnel is down, image publish fails with a clear "start the publish profile" message. Reels can still upload through the resumable path.
 
-`REEL=short npm run build` builds another fixture. `*.reel.json` is preferred; `content/*.reel.mjs` still works.
+## Copilot and MCP
 
-### Content shape
-
-```json
-{
-  "meta": {
-    "slug": "my-topic",
-    "brand": "C/",
-    "handle": "@yourhandle",
-    "category": "OS BASICS",
-    "title": "My Topic Title",
-    "hashtags": ["#tag"],
-    "voice": "af_heart",
-    "speed": 1.1,
-    "theme": "light",
-    "hook": "optional thumbnail hook"
-  },
-  "scenes": [
-    { "id": "title", "type": "title", "narration": "...", "headline": "...", "sub": "..." }
-  ]
-}
-```
-
-`narration` is what Kokoro reads. Spell out acronyms (`"V S Code"`). Optional `caption` overrides the on-screen text. `type` selects a pattern from `src/template/patterns/`.
-
-| type | purpose | key props |
-|------|---------|-----------|
-| `title` | hook + headline | `eyebrow`, `headline`, `sub`, `chips[]`, `hint` |
-| `comparison` | two concepts side-by-side + VS | `left`, `right`, `vs` |
-| `process` | several boxes → one system | `apps[]`, `osLabel` |
-| `threads` | one process, many threads | `process`, `threads[]`, `shared`, `chips[]` |
-| `race` | two threads → shared data → bug | `data`, `left`, `right` |
-| `isolation` | one crashes, one keeps going | `crash`, `keep` |
-| `keypoint` | single big takeaway | `eyebrow`, `term`, `definition` |
-| `bullets` | generic list | `title`, `items[]` |
-| `code` | code editor card | `lang`, `file`, `lines[]`, `highlight` |
-| `cta` | follow + handle + hashtags | `kicker`, `line1`, `line2`, `follow` |
-| `diagram` | nodes and edges with animated arrows | `title`, `nodes[]`, `edges[]` |
-| `steps` | numbered flow | `title`, `steps[]` |
-| `stat` | one big number | `value`, `label`, `caption`, `delta` |
-| `table` | 2–4 column table | `title`, `columns[]`, `rows[]` |
-| `quiz` | question plus reveal | `prompt`, `code`, `choices[]`, `answer`, `reveal` |
-| `terminal` | typed shell lines | `title`, `lines[]` |
-| `complexity` | Big-O curve chart | `title`, `highlight`, `curves[]` |
-| `codeDiff` | before and after code | `before`, `after` |
-
-Each new pattern has a fixture under `apps/renderer/fixtures/patterns/`.
-
-Icons are referenced by name from `src/template/icons.tsx`: `spotify`, `vscode`, `chrome`, `apple`, `linux`, `windows`, `note`, `download`, `scroll`, `cpu`, `bug`, `bolt`, `check`, `x`, `shield`, `code`, `terminal`, `database`, `server`, `lock`, `globe`, `layers`, `cloud`, `box`, `alert`, `arrow`, `plus`.
-
-To add a pattern: create the TSX component, register it in `src/template/patterns/index.ts`, and add a matching line to `server/catalog.ts`. Patterns scrub a GSAP timeline with `useSceneTimeline` and can time an animation to a spoken word with `wordLocal(scene, "word")`.
-
-Visual identity lives in `src/template/theme.ts` and `src/template/fonts.ts`.
-
-### Pipeline tools
-
-- `tts(doc, jobDir)` — Kokoro, one WAV per narrated scene → `jobDir/audio/`
-- `buildTimeline(doc, jobDir, options?)` — ffprobe the WAVs, lay out scenes, write `jobDir/timeline.json`. Word times are a proportional estimate unless `options.wordTimings` is passed.
-- `music(timeline, jobDir)` — original sine-pad bed → `jobDir/audio/music.wav`
-
-`options.wordTimings` uses the faster-whisper shape: scene-local `{ word, start, end }` entries under `scenes[sceneId].words`. The builder offsets those times onto the reel clock. A scene with no timings keeps the proportional estimate. The server also reads `doc.wordTimings` or `jobDir/word-timings.json` when present. `tools/align-words.mjs` can shell out to a local Whisper CLI, but that script is optional.
-
-`meta.theme` is `light` (default, the current look) or `dark`. `meta.hook` or `meta.thumbHook` draws a bold overlay on `thumb.png`. Brand, handle, and voice stay on `meta`.
-
-The Fastify server bundles the Remotion project once at boot and calls `@remotion/renderer` `renderMedia`. The thumbnail is a still of the title scene, with the hook overlay when one is set.
-
-### Layout QA
+Open **Copilot** in the studio header, or press Ctrl+K and jump to a page. The copilot can create a project, generate a pack, and schedule an asset. The same tools are exposed over MCP:
 
 ```bash
-cd apps/renderer
-bash scripts/qa-layout.sh
-bash scripts/inspect.sh out/stills/f-0070.png
+cd apps/api && uv run python -m kural.mcp.server
 ```
 
-The checker converts a still to raw RGB and reports where non-background pixels sit, including the caption band.
+## Backup and restore
+
+```bash
+make backup
+make restore ARCHIVE=backup/kural-<timestamp>.tgz
+```
+
+`scripts/backup.sh` dumps Postgres, then archives `kural-data` (excluding `/data/backups` and `/data/cache`), `pgdata`, and `browser-profile`. Restore reverses that archive. Never run `docker.exe compose down -v` on the `kural` project unless you intend to wipe those volumes.
+
+## Troubleshooting
+
+- **`docker` vs `docker.exe`.** Inside WSL, `docker` is a stub. Use `docker.exe` and `docker.exe compose`.
+- **Bind mounts.** Docker Desktop cannot bind-mount the WSL filesystem for these images. Code is copied into images; data lives in named volumes.
+- **VRAM out of memory.** The GPU manager evicts the least-recently-used engine and retries once at a smaller batch or resolution, then fails the job with a clear error. Close other CUDA apps if FLUX and Chatterbox cannot share the 12 GB card.
+- **X selector drift.** All X and LinkedIn selectors live in one `SELECTORS` dict. If a live extract returns empty, update that dict. Fixture HTML keeps unit tests green.
+- **Alembic.** `make migrate` runs `alembic upgrade head`. Revisions `0002_studio` and `0003_copilot` chain from `0001_m6_pipeline`.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  web[Web_Studio_UI] -->|REST and SSE| api[FastAPI_api]
+  api --> pg[(Postgres_pgvector)]
+  api --> redis[(Redis)]
+  redis --> worker[Worker_arq]
+  worker --> searx[SearXNG]
+  worker --> connectors[Connectors]
+  worker -->|"CDP 9223"| browser[Browser_Chromium_noVNC]
+  worker --> deepseek[DeepSeek_API]
+  worker -->|"HTTP 7000"| gpu[GPU_Worker]
+  worker -->|"HTTP 3100"| renderer[Renderer]
+  gpu --> data[(kural_data)]
+  renderer --> data
+  worker --> social[IG_YT_X_LinkedIn_APIs]
+  social -->|fetch signed media| tunnel[Cloudflared_tunnel]
+  tunnel --> pubmedia[Public_media_8090]
+  pubmedia --> data
+  web -->|"iframe 6080"| browser
+```
+
+Services: `api`, `worker`, `renderer`, `gpu-worker`, `browser`, `web`, `postgres`, `redis`, `searxng`, plus optional `public-media`, `tunnel`, and `ollama`. Volumes: `pgdata`, `kural-data`, `hf-cache`, `browser-profile`, `ollama-models`.

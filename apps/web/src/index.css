@@ -9,3 +9,9 @@ body,
 body {
   font-family: ui-sans-serif, system-ui, sans-serif;
 }
+
+/* Keep muted labels at WCAG AA contrast on zinc-950. */
+.text-zinc-500,
+.text-zinc-600 {
+  color: #a1a1aa;
+}

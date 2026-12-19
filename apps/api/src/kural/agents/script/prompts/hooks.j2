@@ -1,5 +1,5 @@
 {#
-  inputs: topic, audience, angle, summary, key_facts
+  inputs: topic, audience, angle, summary, key_facts, perf_hints
   output: HookList { hooks: [5 x { style, text }] }
   styles: curiosity_gap, contrarian, interview_question, youre_doing_it_wrong, stat
 #}
@@ -13,6 +13,12 @@ Facts:
 {% for fact in key_facts %}
 - {{ fact }}
 {% endfor %}
+{% if perf_hints %}
+Performance hints:
+- top hooks: {{ perf_hints.top_hook_types }}
+- avoid: {{ perf_hints.avoid }}
+- pillar trends: {{ perf_hints.pillar_trends }}
+{% endif %}
 
 Use each style once:
 curiosity_gap, contrarian, interview_question, youre_doing_it_wrong, stat.

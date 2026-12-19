@@ -50,10 +50,27 @@ def _resolve(path: str) -> Path:
     raise HTTPException(404, f"audio not found: {path}")
 
 
+def _allow_whisperx_checkpoints() -> None:
+    """PyTorch 2.6 defaults torch.load to weights_only=True, which breaks pyannote VAD."""
+    import torch
+
+    if getattr(torch.load, "_kural_patched", False):
+        return
+    original = torch.load
+
+    def _load(*args: Any, **kwargs: Any) -> Any:
+        kwargs["weights_only"] = False
+        return original(*args, **kwargs)
+
+    _load._kural_patched = True  # type: ignore[attr-defined]
+    torch.load = _load  # type: ignore[assignment]
+
+
 def _load_model() -> Any:
     global _model, _model_name
     if _model is not None:
         return _model
+    _allow_whisperx_checkpoints()
     import whisperx
 
     device = "cuda"

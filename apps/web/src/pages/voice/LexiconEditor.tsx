@@ -40,6 +40,7 @@ export function LexiconEditor({
             <tr key={index}>
               <td className="py-1 pr-2">
                 <Input
+                  aria-label={`Lexicon term ${index + 1}`}
                   value={row.term}
                   onChange={(event) =>
                     setRows((prev) => prev.map((item, i) => (i === index ? { ...item, term: event.target.value } : item)))
@@ -48,6 +49,7 @@ export function LexiconEditor({
               </td>
               <td className="py-1 pr-2">
                 <Input
+                  aria-label={`Lexicon spoken form ${index + 1}`}
                   value={row.spoken}
                   onChange={(event) =>
                     setRows((prev) =>

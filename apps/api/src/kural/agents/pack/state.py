@@ -23,5 +23,6 @@ class PackState(TypedDict, total=False):
     attempts: dict[str, int]
     sources: list[dict[str, Any]]
     performance_hints: list[str]
+    perf_hints: dict[str, Any]
     rewrite: list[str]
     originality_flags: dict[str, Any]

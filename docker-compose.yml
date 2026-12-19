@@ -18,6 +18,10 @@ x-python-app: &python-app
     BROWSER_CONTROL_URL: http://browser:7100
     PUBLIC_MEDIA_SECRET: ${PUBLIC_MEDIA_SECRET:-kural-dev-public-media}
     KURAL_FAKE_LLM: ${KURAL_FAKE_LLM:-0}
+    KURAL_FAKE_GPU: ${KURAL_FAKE_GPU:-0}
+    KURAL_FAKE_BROWSER: ${KURAL_FAKE_BROWSER:-0}
+    KURAL_FAKE_SOCIAL: ${KURAL_FAKE_SOCIAL:-0}
+    PUBLISH_DRY_RUN: ${PUBLISH_DRY_RUN:-true}
   restart: unless-stopped
 
 services:
@@ -39,6 +43,7 @@ services:
 
   worker:
     <<: *python-app
+    mem_limit: 3g
     command: ["arq", "kural.worker.WorkerSettings"]
     volumes:
       - kural-data:/data
@@ -93,12 +98,14 @@ services:
       RENDERER_PORT: "3100"
       DATA_DIR: /data
       HF_HOME: /root/.cache/huggingface
+      RENDER_CONCURRENCY: "6"
     ports:
       - "127.0.0.1:3100:3100"
     volumes:
       - kural-data:/data
       - hf-cache:/root/.cache/huggingface
     shm_size: "1gb"
+    mem_limit: 6g
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
@@ -118,6 +125,8 @@ services:
     environment:
       DATA_DIR: /data
       HF_HOME: /root/.cache/huggingface
+      ENGINE_HEALTH_TIMEOUT_S: "600"
+    mem_limit: 10g
     restart: unless-stopped
     deploy:
       resources:
@@ -142,6 +151,7 @@ services:
     volumes:
       - browser-profile:/profile
     shm_size: "1gb"
+    mem_limit: 3g
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:7100/health"]

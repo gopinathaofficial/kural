@@ -38,6 +38,7 @@ KIND_FORMAT: dict[str, tuple[str, str]] = {
     "thumbnail": ("youtube", "video"),
     "story": ("instagram", "story"),
     "footage_edit": ("youtube", "video"),
+    "blog": ("linkedin", "text"),
 }
 
 

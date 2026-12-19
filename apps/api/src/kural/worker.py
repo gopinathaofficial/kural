@@ -67,6 +67,7 @@ async def resume_pipeline(ctx: dict[str, Any], run_id: str) -> str:
 
 
 async def render_script(ctx: dict[str, Any], script_id: str, render_id: str) -> str:
+    log.info("render_script", extra={"job_id": render_id, "run_id": script_id})
     settings = get_settings()
     with session_scope() as session:
         script = session.get(ScriptRow, script_id)
@@ -74,7 +75,22 @@ async def render_script(ctx: dict[str, Any], script_id: str, render_id: str) -> 
         if script is None or render is None:
             return render_id
         reel = dict(script.reel_doc)
+        from kural.agents.pipeline import PipelineDeps, _maybe_prebuilt_voice
+        from kural.brand.inject import inject_active_brand
+
+        reel = inject_active_brand(session, reel)
         ReelDoc.model_validate(reel)
+        deps = PipelineDeps(
+            settings=settings,
+            session=session,
+            checkpointer=None,
+            chat=None,
+            reasoner=None,
+            renderer=HttpRenderer(settings),
+        )
+        reel = _maybe_prebuilt_voice(deps, reel, render_id)
+        script.reel_doc = reel
+        session.add(script)
         run = session.get(Run, script.run_id)
         target = 45.0
         if run is not None:
@@ -235,6 +251,7 @@ async def generate_pack(
     from kural.jobs.service import update_job
 
     del ctx
+    log.info("generate_pack", extra={"job_id": job_id, "run_id": run_id})
     deadline = asyncio.get_running_loop().time() + 50 * 60
     while run_id and asyncio.get_running_loop().time() < deadline:
         with session_scope() as session:

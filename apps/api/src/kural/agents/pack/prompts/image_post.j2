@@ -9,3 +9,6 @@ Persona: {{ persona.tone }}
 Report: {{ report.summary }}
 Facts: {{ report.key_facts }}
 Revision notes: {{ revision_notes }}
+{% if perf_hints %}
+Performance hints: {{ perf_hints }}
+{% endif %}

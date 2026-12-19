@@ -73,6 +73,30 @@ async def sync_inbox(
             upsert_comment(session, item)
         return len(fixtures)
     cfg = settings or get_settings()
+    if cfg.fake_social:
+        fixtures = [
+            {
+                "external_id": "fake-c1",
+                "platform": "instagram",
+                "author": "ada",
+                "text": "How does chaining work?",
+            },
+            {
+                "external_id": "fake-c2",
+                "platform": "youtube",
+                "author": "lin",
+                "text": "Please cover load factor next.",
+            },
+            {
+                "external_id": "fake-c3",
+                "platform": "x",
+                "author": "sam",
+                "text": "Clear explanation, thanks.",
+            },
+        ]
+        for item in fixtures:
+            upsert_comment(session, item)
+        return len(fixtures)
     count = 0
     cutoff = datetime.now(UTC) - timedelta(days=30)
     posts = session.scalars(

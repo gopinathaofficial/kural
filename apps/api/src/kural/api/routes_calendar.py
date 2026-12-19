@@ -165,7 +165,13 @@ async def publish_now(post_id: str) -> dict[str, Any]:
                 caption=post.caption if isinstance(post.caption, dict) else None,
             )
             row = await publish_request(session, req, post=post)
-            return {"id": row.id, "status": row.status, "url": row.url, "error": row.error}
+            return {
+                "id": row.id,
+                "status": row.status,
+                "url": row.url,
+                "error": row.error,
+                "external_id": row.external_id,
+            }
         post.status = "scheduled"
         post.scheduled_at = datetime.now(IST)
         session.add(post)

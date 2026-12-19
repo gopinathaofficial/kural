@@ -150,6 +150,38 @@ async def thread(url: str) -> list[SourceDoc]:
     return thread_docs
 
 
+def extract_metrics(url: str) -> dict[str, Any]:
+    docs = parse_search_html(_fixture_html("x_search.html"), limit=30)
+    match = next((doc for doc in docs if doc.url == url or doc.external_id in url), None)
+    engagement = dict(match.engagement) if match is not None else {}
+    return {
+        "views": int(engagement.get("views") or 0),
+        "likes": int(engagement.get("likes") or 0),
+        "comments": int(engagement.get("replies") or engagement.get("comments") or 0),
+        "shares": int(engagement.get("reposts") or 0),
+        "saves": 0,
+        "reach": int(engagement.get("views") or 0),
+    }
+
+
+def extract_comments(target: str) -> list[dict[str, Any]]:
+    docs = parse_search_html(_fixture_html("x_search.html"), limit=10)
+    comments: list[dict[str, Any]] = []
+    for doc in docs:
+        comments.append(
+            {
+                "external_id": f"x-{doc.external_id}",
+                "platform": "x",
+                "author": doc.author or "unknown",
+                "text": doc.text or doc.title,
+                "url": doc.url,
+            }
+        )
+        if target and target not in {doc.url, doc.external_id} and len(comments) >= 3:
+            break
+    return comments
+
+
 def _fixture_html(name: str) -> str:
     from pathlib import Path
 

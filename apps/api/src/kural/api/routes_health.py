@@ -57,7 +57,7 @@ async def check_http(url: str, timeout_s: float) -> bool:
 
 async def fetch_gpu_detail(settings: Settings) -> GpuDetail | None:
     try:
-        async with httpx.AsyncClient(timeout=settings.health_timeout_s) as client:
+        async with httpx.AsyncClient(timeout=max(settings.health_timeout_s, 15.0)) as client:
             resp = await client.get(f"{settings.gpu_url.rstrip('/')}/health")
         if resp.status_code != 200:
             return None
@@ -82,7 +82,7 @@ def get_health_checks(settings: SettingsDep) -> dict[str, Check]:
         "redis": lambda: check_redis(settings),
         "searxng": lambda: check_http(f"{settings.searxng_url}/healthz", t),
         "renderer": lambda: check_http(f"{settings.renderer_url}/health", t),
-        "gpu": lambda: check_http(f"{settings.gpu_url.rstrip('/')}/health", t),
+        "gpu": lambda: check_http(f"{settings.gpu_url.rstrip('/')}/health", max(t, 15.0)),
         "browser": lambda: check_http(f"{settings.browser_control_url.rstrip('/')}/health", t),
     }
 

@@ -9,7 +9,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import select
 
-from kural.analytics.insights import latest_insights
+from kural.analytics.insights import generate_insights, latest_insights
 from kural.analytics.sync import sync_due
 from kural.db.models import PostFeature, PostMetric, PostRow
 from kural.db.session import session_scope
@@ -136,3 +136,10 @@ async def analytics_sync() -> dict[str, Any]:
     with session_scope() as session:
         count = await sync_due(session)
     return {"synced": count}
+
+
+@router.post("/analytics/insights")
+def analytics_insights() -> dict[str, Any]:
+    with session_scope() as session:
+        report = generate_insights(session)
+        return report.model_dump()

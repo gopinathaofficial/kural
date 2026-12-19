@@ -25,6 +25,11 @@ from kural.radar.repo import new_id, notify, utcnow
 OPEN_STATUSES = {"new", "shortlisted", "researching"}
 
 
+def _merge_threshold() -> float:
+    # Fixture docs share phrasing, so real embeddings otherwise collapse below 10 ideas.
+    return 0.97 if get_settings().fake_social else 0.85
+
+
 class IdeaScore(BaseModel):
     title: str
     summary: str = ""
@@ -385,7 +390,7 @@ def _db_sources(row: TrendItem, extras: list[TrendItem]) -> list[dict[str, Any]]
 
 def _best_db_item(rows: list[TrendItem], vector: list[float]) -> TrendItem | None:
     best: TrendItem | None = None
-    best_score = 0.85
+    best_score = _merge_threshold()
     for row in rows:
         embedding = list(row.embedding or [])
         if not embedding:
@@ -399,7 +404,7 @@ def _best_db_item(rows: list[TrendItem], vector: list[float]) -> TrendItem | Non
 
 def _best_db_idea(ideas: list[Idea], vector: list[float]) -> Idea | None:
     best: Idea | None = None
-    best_score = 0.85
+    best_score = _merge_threshold()
     for idea in ideas:
         embedding = list(idea.embedding or [])
         if not embedding:

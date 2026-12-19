@@ -190,14 +190,16 @@ class EngineManager:
             env["PYTHONPATH"] = os.pathsep.join(
                 [p for p in [env.get("PYTHONPATH", ""), src_root] if p]
             )
+            log_path = Path(self.socket_dir) / f"{name}.engine.log"
+            log_handle = log_path.open("ab")
             proc = await asyncio.create_subprocess_exec(
                 self.python_bin(name),
                 "-m",
                 str(spec["module"]),
                 "--socket",
                 sock,
-                stdout=None,
-                stderr=None,
+                stdout=log_handle,
+                stderr=log_handle,
                 env=env,
             )
             self._procs[name] = proc

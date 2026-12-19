@@ -21,6 +21,7 @@ def make_context(session: Session | None) -> Any:
         kb_context = list(state.get("kb_context") or [])
         sources = list(state.get("sources") or [])
         hints = list(state.get("performance_hints") or [])
+        perf_hints = dict(state.get("perf_hints") or {})
         project_id = str(state.get("project_id") or "")
         if session is not None and project_id:
             project = session.get(Project, project_id)
@@ -38,7 +39,7 @@ def make_context(session: Session | None) -> Any:
             persona = load_persona(session)
             topic = str(brief.get("topic") or "")
             kb_context = top_chunks_for_topic(session, topic, k=6)
-            hints = _performance_hints(session)
+            hints, perf_hints = _performance_hints(session)
         if not report:
             report = {
                 "summary": str(brief.get("topic") or "untitled"),
@@ -62,6 +63,7 @@ def make_context(session: Session | None) -> Any:
             "kb_context": kb_context,
             "sources": sources,
             "performance_hints": hints,
+            "perf_hints": perf_hints,
             "drafts": dict(state.get("drafts") or {}),
             "attempts": dict(state.get("attempts") or {}),
             "critiques": dict(state.get("critiques") or {}),
@@ -70,13 +72,17 @@ def make_context(session: Session | None) -> Any:
     return context
 
 
-def _performance_hints(session: Session) -> list[str]:
+def _performance_hints(session: Session) -> tuple[list[str], dict[str, Any]]:
     try:
         from kural.analytics.memory import performance_hints
 
         hints = performance_hints(session)
-        if isinstance(hints, list):
-            return [str(item) for item in hints]
+        payload = hints.model_dump() if hasattr(hints, "model_dump") else {}
+        lines: list[str] = []
+        if payload.get("top_hook_types"):
+            lines.append("top hooks: " + ", ".join(str(item) for item in payload["top_hook_types"]))
+        if payload.get("avoid"):
+            lines.append("avoid: " + ", ".join(str(item) for item in payload["avoid"]))
+        return lines, payload if isinstance(payload, dict) else {}
     except Exception:
-        return []
-    return []
+        return [], {}

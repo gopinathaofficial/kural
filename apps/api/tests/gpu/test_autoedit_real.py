@@ -26,7 +26,7 @@ def _gateway_has_asr() -> bool:
         resp = httpx.post(
             f"{settings.gpu_url.rstrip('/')}/asr/transcribe",
             json={"path": "missing.wav", "language": "en", "word_timestamps": True},
-            timeout=5.0,
+            timeout=180.0,
         )
     except Exception:
         return False

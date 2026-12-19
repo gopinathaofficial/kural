@@ -13,3 +13,6 @@ Report: {{ report.summary }}
 Facts: {{ report.key_facts }}
 Persona CTA: {{ persona.signature_cta }}
 Revision notes: {{ revision_notes }}
+{% if perf_hints %}
+Performance hints: {{ perf_hints }}
+{% endif %}
