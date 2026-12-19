@@ -1,0 +1,15 @@
+{# inputs: report, brief, persona, kb_context, revision_notes ; output: LinkedInPostDoc #}
+Write a LinkedIn post as JSON matching LinkedInPostDoc.
+
+Rules:
+- First line is a hook of 150 characters or fewer.
+- Short paragraphs, 3000 characters max.
+- 3 to 5 hashtags at the end.
+- At most 2 emoji.
+
+Topic: {{ brief.topic }}
+Report: {{ report.summary }}
+Facts: {{ report.key_facts }}
+Persona: {{ persona.tone }}
+CTA: {{ persona.signature_cta }}
+Revision notes: {{ revision_notes }}

@@ -27,6 +27,9 @@ dependencies = [
     "pgvector>=0.3",
     "python-ulid>=3.0",
     "itsdangerous>=2.2",
+    "pypdf>=5.0",
+    "python-docx>=1.1",
+    "python-multipart>=0.0.9",
 ]
 
 [dependency-groups]
@@ -74,5 +77,5 @@ packages = ["kural"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["trafilatura.*", "rank_bm25.*", "googleapiclient.*", "google_auth_oauthlib.*", "google.oauth2.*", "arq.*", "pgvector.*", "ulid.*", "itsdangerous.*"]
+module = ["trafilatura.*", "rank_bm25.*", "googleapiclient.*", "google_auth_oauthlib.*", "google.oauth2.*", "arq.*", "pgvector.*", "ulid.*", "itsdangerous.*", "pypdf.*", "docx.*"]
 ignore_missing_imports = true

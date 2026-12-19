@@ -1,0 +1,13 @@
+{# inputs: report, brief, persona, kb_context, revision_notes ; output: YtLongDoc #}
+Write a YouTube long-form outline as JSON matching YtLongDoc.
+
+Rules:
+- 8 to 12 minutes. Chapters start at 0:00 and then every 1-2 minutes.
+- Each section has narration and visual notes.
+- Description includes chapters and sources.
+- Title <= 100 characters. Description <= 5000. Tags total <= 500 characters.
+
+Topic: {{ brief.topic }}
+Report: {{ report.summary }}
+Facts: {{ report.key_facts }}
+Revision notes: {{ revision_notes }}

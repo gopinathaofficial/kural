@@ -20,5 +20,13 @@ RUN uv sync --no-dev --no-install-project
 COPY . .
 RUN uv sync --no-dev
 
+# --- ws:E ---
+RUN uv venv /venvs/image --python 3.11 \
+    && uv pip install --python /venvs/image/bin/python \
+        --extra-index-url https://download.pytorch.org/whl/cu124 \
+        torch \
+        -r engines/image/pyproject.toml
+# --- end ws:E ---
+
 EXPOSE 7000
 CMD ["uv", "run", "uvicorn", "kural_gpu.app:app", "--host", "0.0.0.0", "--port", "7000"]

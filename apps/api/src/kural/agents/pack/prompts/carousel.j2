@@ -1,0 +1,22 @@
+{# inputs: report, brief, persona, kb_context, revision_notes ; output: CarouselDoc #}
+Write an Instagram carousel as JSON matching CarouselDoc.
+
+Rules:
+- 3 to 10 slides. Slide 1 is a cover with a hook of 8 words or fewer.
+- The second-to-last slide is a recap. The last slide is a cta using "{{ persona.signature_cta }}" and the handle.
+- Each slide holds one idea, at most 5 bullets of 12 words or fewer.
+- Use a code slide when the topic is code-heavy, and a diagram slide for system design.
+- Title max 70 characters. Body max 280. Leave alt empty.
+
+Topic: {{ brief.topic }}
+Audience: {{ brief.audience }}
+Persona tone: {{ persona.tone }}
+Do: {{ persona.do }}
+Don't: {{ persona.dont }}
+Banned: {{ persona.banned_phrases }}
+Report summary: {{ report.summary }}
+Key facts: {{ report.key_facts }}
+Knowledge base:
+{% for chunk in kb_context %}- {{ chunk.text }}
+{% endfor %}
+Revision notes: {{ revision_notes }}

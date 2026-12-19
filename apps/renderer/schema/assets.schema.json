@@ -1,0 +1,1343 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KuralAssets",
+  "$defs": {
+    "reel": {
+      "properties": {
+        "reel": {
+          "additionalProperties": true,
+          "title": "Reel",
+          "type": "object"
+        },
+        "captions": {
+          "additionalProperties": true,
+          "title": "Captions",
+          "type": "object"
+        }
+      },
+      "required": [
+        "reel"
+      ],
+      "title": "ReelAssetDoc",
+      "type": "object"
+    },
+    "carousel": {
+      "$defs": {
+        "CarouselSlide": {
+          "properties": {
+            "kind": {
+              "enum": [
+                "cover",
+                "concept",
+                "code",
+                "diagram",
+                "list",
+                "compare",
+                "stat",
+                "quote",
+                "recap",
+                "cta"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "title": {
+              "maxLength": 70,
+              "title": "Title",
+              "type": "string"
+            },
+            "body": {
+              "anyOf": [
+                {
+                  "maxLength": 280,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Body"
+            },
+            "bullets": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 5,
+              "title": "Bullets",
+              "type": "array"
+            },
+            "code": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/CodeBlock"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "diagram": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/DiagramSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "compare": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/CompareSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "stat": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StatSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "image_prompt": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Image Prompt"
+            },
+            "image_path": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Image Path"
+            },
+            "alt": {
+              "default": "",
+              "title": "Alt",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "title"
+          ],
+          "title": "CarouselSlide",
+          "type": "object"
+        },
+        "CodeBlock": {
+          "properties": {
+            "lang": {
+              "default": "python",
+              "title": "Lang",
+              "type": "string"
+            },
+            "lines": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Lines",
+              "type": "array"
+            },
+            "highlight": {
+              "items": {
+                "type": "integer"
+              },
+              "title": "Highlight",
+              "type": "array"
+            }
+          },
+          "title": "CodeBlock",
+          "type": "object"
+        },
+        "CompareSide": {
+          "properties": {
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Items",
+              "type": "array"
+            }
+          },
+          "required": [
+            "title"
+          ],
+          "title": "CompareSide",
+          "type": "object"
+        },
+        "CompareSpec": {
+          "properties": {
+            "left": {
+              "$ref": "#/$defs/CompareSide"
+            },
+            "right": {
+              "$ref": "#/$defs/CompareSide"
+            }
+          },
+          "required": [
+            "left",
+            "right"
+          ],
+          "title": "CompareSpec",
+          "type": "object"
+        },
+        "DiagramEdge": {
+          "properties": {
+            "from": {
+              "title": "From",
+              "type": "string"
+            },
+            "to": {
+              "title": "To",
+              "type": "string"
+            },
+            "label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Label"
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ],
+          "title": "DiagramEdge",
+          "type": "object"
+        },
+        "DiagramNode": {
+          "properties": {
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "label": {
+              "title": "Label",
+              "type": "string"
+            },
+            "icon": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Icon"
+            }
+          },
+          "required": [
+            "id",
+            "label"
+          ],
+          "title": "DiagramNode",
+          "type": "object"
+        },
+        "DiagramSpec": {
+          "properties": {
+            "mermaid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Mermaid"
+            },
+            "nodes": {
+              "items": {
+                "$ref": "#/$defs/DiagramNode"
+              },
+              "title": "Nodes",
+              "type": "array"
+            },
+            "edges": {
+              "items": {
+                "$ref": "#/$defs/DiagramEdge"
+              },
+              "title": "Edges",
+              "type": "array"
+            }
+          },
+          "title": "DiagramSpec",
+          "type": "object"
+        },
+        "StatSpec": {
+          "properties": {
+            "value": {
+              "title": "Value",
+              "type": "string"
+            },
+            "label": {
+              "title": "Label",
+              "type": "string"
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Source"
+            }
+          },
+          "required": [
+            "value",
+            "label"
+          ],
+          "title": "StatSpec",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "slides": {
+          "items": {
+            "$ref": "#/$defs/CarouselSlide"
+          },
+          "maxItems": 10,
+          "minItems": 3,
+          "title": "Slides",
+          "type": "array"
+        },
+        "caption": {
+          "title": "Caption",
+          "type": "string"
+        },
+        "hashtags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Hashtags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "slides",
+        "caption"
+      ],
+      "title": "CarouselDoc",
+      "type": "object"
+    },
+    "image_post": {
+      "$defs": {
+        "CarouselSlide": {
+          "properties": {
+            "kind": {
+              "enum": [
+                "cover",
+                "concept",
+                "code",
+                "diagram",
+                "list",
+                "compare",
+                "stat",
+                "quote",
+                "recap",
+                "cta"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "title": {
+              "maxLength": 70,
+              "title": "Title",
+              "type": "string"
+            },
+            "body": {
+              "anyOf": [
+                {
+                  "maxLength": 280,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Body"
+            },
+            "bullets": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 5,
+              "title": "Bullets",
+              "type": "array"
+            },
+            "code": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/CodeBlock"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "diagram": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/DiagramSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "compare": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/CompareSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "stat": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StatSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "image_prompt": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Image Prompt"
+            },
+            "image_path": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Image Path"
+            },
+            "alt": {
+              "default": "",
+              "title": "Alt",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "title"
+          ],
+          "title": "CarouselSlide",
+          "type": "object"
+        },
+        "CodeBlock": {
+          "properties": {
+            "lang": {
+              "default": "python",
+              "title": "Lang",
+              "type": "string"
+            },
+            "lines": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Lines",
+              "type": "array"
+            },
+            "highlight": {
+              "items": {
+                "type": "integer"
+              },
+              "title": "Highlight",
+              "type": "array"
+            }
+          },
+          "title": "CodeBlock",
+          "type": "object"
+        },
+        "CompareSide": {
+          "properties": {
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Items",
+              "type": "array"
+            }
+          },
+          "required": [
+            "title"
+          ],
+          "title": "CompareSide",
+          "type": "object"
+        },
+        "CompareSpec": {
+          "properties": {
+            "left": {
+              "$ref": "#/$defs/CompareSide"
+            },
+            "right": {
+              "$ref": "#/$defs/CompareSide"
+            }
+          },
+          "required": [
+            "left",
+            "right"
+          ],
+          "title": "CompareSpec",
+          "type": "object"
+        },
+        "DiagramEdge": {
+          "properties": {
+            "from": {
+              "title": "From",
+              "type": "string"
+            },
+            "to": {
+              "title": "To",
+              "type": "string"
+            },
+            "label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Label"
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ],
+          "title": "DiagramEdge",
+          "type": "object"
+        },
+        "DiagramNode": {
+          "properties": {
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "label": {
+              "title": "Label",
+              "type": "string"
+            },
+            "icon": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Icon"
+            }
+          },
+          "required": [
+            "id",
+            "label"
+          ],
+          "title": "DiagramNode",
+          "type": "object"
+        },
+        "DiagramSpec": {
+          "properties": {
+            "mermaid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Mermaid"
+            },
+            "nodes": {
+              "items": {
+                "$ref": "#/$defs/DiagramNode"
+              },
+              "title": "Nodes",
+              "type": "array"
+            },
+            "edges": {
+              "items": {
+                "$ref": "#/$defs/DiagramEdge"
+              },
+              "title": "Edges",
+              "type": "array"
+            }
+          },
+          "title": "DiagramSpec",
+          "type": "object"
+        },
+        "StatSpec": {
+          "properties": {
+            "value": {
+              "title": "Value",
+              "type": "string"
+            },
+            "label": {
+              "title": "Label",
+              "type": "string"
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Source"
+            }
+          },
+          "required": [
+            "value",
+            "label"
+          ],
+          "title": "StatSpec",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "template": {
+          "enum": [
+            "quote",
+            "code_card",
+            "cheat_sheet",
+            "stat",
+            "diagram"
+          ],
+          "title": "Template",
+          "type": "string"
+        },
+        "slide": {
+          "$ref": "#/$defs/CarouselSlide"
+        },
+        "caption": {
+          "title": "Caption",
+          "type": "string"
+        },
+        "hashtags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Hashtags",
+          "type": "array"
+        },
+        "size": {
+          "default": "1080x1350",
+          "enum": [
+            "1080x1350",
+            "1080x1080"
+          ],
+          "title": "Size",
+          "type": "string"
+        }
+      },
+      "required": [
+        "template",
+        "slide",
+        "caption"
+      ],
+      "title": "ImagePostDoc",
+      "type": "object"
+    },
+    "thread": {
+      "$defs": {
+        "ThreadPost": {
+          "properties": {
+            "text": {
+              "maxLength": 280,
+              "title": "Text",
+              "type": "string"
+            },
+            "media": {
+              "default": "none",
+              "enum": [
+                "none",
+                "code_card",
+                "diagram",
+                "carousel_slide"
+              ],
+              "title": "Media",
+              "type": "string"
+            },
+            "slide_ref": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Slide Ref"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "title": "ThreadPost",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "posts": {
+          "items": {
+            "$ref": "#/$defs/ThreadPost"
+          },
+          "maxItems": 12,
+          "minItems": 3,
+          "title": "Posts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "posts"
+      ],
+      "title": "ThreadDoc",
+      "type": "object"
+    },
+    "linkedin": {
+      "properties": {
+        "text": {
+          "maxLength": 3000,
+          "title": "Text",
+          "type": "string"
+        },
+        "hook_line": {
+          "title": "Hook Line",
+          "type": "string"
+        },
+        "attach": {
+          "default": "none",
+          "enum": [
+            "none",
+            "image",
+            "document",
+            "video"
+          ],
+          "title": "Attach",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "hook_line"
+      ],
+      "title": "LinkedInPostDoc",
+      "type": "object"
+    },
+    "linkedin_doc": {
+      "$defs": {
+        "CarouselSlide": {
+          "properties": {
+            "kind": {
+              "enum": [
+                "cover",
+                "concept",
+                "code",
+                "diagram",
+                "list",
+                "compare",
+                "stat",
+                "quote",
+                "recap",
+                "cta"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "title": {
+              "maxLength": 70,
+              "title": "Title",
+              "type": "string"
+            },
+            "body": {
+              "anyOf": [
+                {
+                  "maxLength": 280,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Body"
+            },
+            "bullets": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 5,
+              "title": "Bullets",
+              "type": "array"
+            },
+            "code": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/CodeBlock"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "diagram": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/DiagramSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "compare": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/CompareSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "stat": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StatSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "image_prompt": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Image Prompt"
+            },
+            "image_path": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Image Path"
+            },
+            "alt": {
+              "default": "",
+              "title": "Alt",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "title"
+          ],
+          "title": "CarouselSlide",
+          "type": "object"
+        },
+        "CodeBlock": {
+          "properties": {
+            "lang": {
+              "default": "python",
+              "title": "Lang",
+              "type": "string"
+            },
+            "lines": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Lines",
+              "type": "array"
+            },
+            "highlight": {
+              "items": {
+                "type": "integer"
+              },
+              "title": "Highlight",
+              "type": "array"
+            }
+          },
+          "title": "CodeBlock",
+          "type": "object"
+        },
+        "CompareSide": {
+          "properties": {
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Items",
+              "type": "array"
+            }
+          },
+          "required": [
+            "title"
+          ],
+          "title": "CompareSide",
+          "type": "object"
+        },
+        "CompareSpec": {
+          "properties": {
+            "left": {
+              "$ref": "#/$defs/CompareSide"
+            },
+            "right": {
+              "$ref": "#/$defs/CompareSide"
+            }
+          },
+          "required": [
+            "left",
+            "right"
+          ],
+          "title": "CompareSpec",
+          "type": "object"
+        },
+        "DiagramEdge": {
+          "properties": {
+            "from": {
+              "title": "From",
+              "type": "string"
+            },
+            "to": {
+              "title": "To",
+              "type": "string"
+            },
+            "label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Label"
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ],
+          "title": "DiagramEdge",
+          "type": "object"
+        },
+        "DiagramNode": {
+          "properties": {
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "label": {
+              "title": "Label",
+              "type": "string"
+            },
+            "icon": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Icon"
+            }
+          },
+          "required": [
+            "id",
+            "label"
+          ],
+          "title": "DiagramNode",
+          "type": "object"
+        },
+        "DiagramSpec": {
+          "properties": {
+            "mermaid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Mermaid"
+            },
+            "nodes": {
+              "items": {
+                "$ref": "#/$defs/DiagramNode"
+              },
+              "title": "Nodes",
+              "type": "array"
+            },
+            "edges": {
+              "items": {
+                "$ref": "#/$defs/DiagramEdge"
+              },
+              "title": "Edges",
+              "type": "array"
+            }
+          },
+          "title": "DiagramSpec",
+          "type": "object"
+        },
+        "StatSpec": {
+          "properties": {
+            "value": {
+              "title": "Value",
+              "type": "string"
+            },
+            "label": {
+              "title": "Label",
+              "type": "string"
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Source"
+            }
+          },
+          "required": [
+            "value",
+            "label"
+          ],
+          "title": "StatSpec",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "slides": {
+          "items": {
+            "$ref": "#/$defs/CarouselSlide"
+          },
+          "title": "Slides",
+          "type": "array"
+        }
+      },
+      "required": [
+        "title",
+        "slides"
+      ],
+      "title": "LinkedInDocDoc",
+      "type": "object"
+    },
+    "yt_long": {
+      "$defs": {
+        "Chapter": {
+          "properties": {
+            "t": {
+              "title": "T",
+              "type": "string"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            }
+          },
+          "required": [
+            "t",
+            "title"
+          ],
+          "title": "Chapter",
+          "type": "object"
+        },
+        "YtSection": {
+          "properties": {
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "narration": {
+              "title": "Narration",
+              "type": "string"
+            },
+            "visual": {
+              "default": "",
+              "title": "Visual",
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "narration"
+          ],
+          "title": "YtSection",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "chapters": {
+          "items": {
+            "$ref": "#/$defs/Chapter"
+          },
+          "title": "Chapters",
+          "type": "array"
+        },
+        "script": {
+          "items": {
+            "$ref": "#/$defs/YtSection"
+          },
+          "title": "Script",
+          "type": "array"
+        },
+        "broll_notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Broll Notes",
+          "type": "array"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "title",
+        "description"
+      ],
+      "title": "YtLongDoc",
+      "type": "object"
+    },
+    "blog": {
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "slug": {
+          "title": "Slug",
+          "type": "string"
+        },
+        "markdown": {
+          "title": "Markdown",
+          "type": "string"
+        },
+        "meta_description": {
+          "title": "Meta Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "slug",
+        "markdown",
+        "meta_description"
+      ],
+      "title": "BlogDoc",
+      "type": "object"
+    },
+    "thumbnail": {
+      "$defs": {
+        "ThumbVariant": {
+          "properties": {
+            "hook_text": {
+              "title": "Hook Text",
+              "type": "string"
+            },
+            "layout": {
+              "enum": [
+                "face_left",
+                "big_text",
+                "split"
+              ],
+              "title": "Layout",
+              "type": "string"
+            },
+            "emoji": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Emoji"
+            },
+            "bg_prompt": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Bg Prompt"
+            },
+            "format": {
+              "default": "youtube",
+              "enum": [
+                "youtube",
+                "shorts"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          "required": [
+            "hook_text",
+            "layout"
+          ],
+          "title": "ThumbVariant",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "variants": {
+          "items": {
+            "$ref": "#/$defs/ThumbVariant"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Variants",
+          "type": "array"
+        },
+        "picked": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Picked"
+        }
+      },
+      "required": [
+        "variants"
+      ],
+      "title": "ThumbnailDoc",
+      "type": "object"
+    }
+  }
+}

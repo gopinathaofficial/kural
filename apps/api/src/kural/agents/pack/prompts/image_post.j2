@@ -1,0 +1,11 @@
+{# inputs: report, brief, persona, kb_context, revision_notes ; output: ImagePostDoc #}
+Write one image post as JSON matching ImagePostDoc.
+
+Pick template quote, code_card, cheat_sheet, stat, or diagram.
+Caption plus hashtags must fit Instagram. Leave alt empty.
+
+Topic: {{ brief.topic }}
+Persona: {{ persona.tone }}
+Report: {{ report.summary }}
+Facts: {{ report.key_facts }}
+Revision notes: {{ revision_notes }}
