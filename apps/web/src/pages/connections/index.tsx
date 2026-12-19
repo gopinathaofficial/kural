@@ -1,5 +1,9 @@
-import { PlaceholderPage } from "../Placeholder";
+import { BrowserSessions } from "./BrowserSessions";
 
 export function Page() {
-  return <PlaceholderPage title="Connections" detail="Accounts and browser sessions land in later workstreams." />;
+  return (
+    <div className="space-y-8">
+      <BrowserSessions />
+    </div>
+  );
 }

@@ -5,7 +5,7 @@ RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       xvfb x11vnc novnc websockify fluxbox supervisor socat curl \
     && rm -rf /var/lib/apt/lists/* \
-    && pip install --no-cache-dir --ignore-installed typing_extensions fastapi uvicorn
+    && pip install --no-cache-dir --ignore-installed typing_extensions fastapi uvicorn httpx pydantic
 
 WORKDIR /app
 COPY supervisord.conf /etc/supervisor/conf.d/kural.conf
