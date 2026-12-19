@@ -1,0 +1,1106 @@
+{
+  "$defs": {
+    "AccentApp": {
+      "properties": {
+        "icon": {
+          "enum": [
+            "spotify",
+            "vscode",
+            "chrome",
+            "apple",
+            "linux",
+            "windows",
+            "note",
+            "download",
+            "scroll",
+            "cpu",
+            "bug",
+            "bolt",
+            "check",
+            "x",
+            "shield",
+            "code",
+            "terminal",
+            "database",
+            "server",
+            "lock",
+            "globe",
+            "layers",
+            "cloud",
+            "box",
+            "alert",
+            "arrow",
+            "plus"
+          ],
+          "title": "Icon",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "enum": [
+                "primary",
+                "blue",
+                "amber",
+                "green",
+                "red",
+                "muted",
+                "ink"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accent"
+        }
+      },
+      "required": [
+        "icon",
+        "label"
+      ],
+      "title": "AccentApp",
+      "type": "object"
+    },
+    "BulletItem": {
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "icon": {
+          "anyOf": [
+            {
+              "enum": [
+                "spotify",
+                "vscode",
+                "chrome",
+                "apple",
+                "linux",
+                "windows",
+                "note",
+                "download",
+                "scroll",
+                "cpu",
+                "bug",
+                "bolt",
+                "check",
+                "x",
+                "shield",
+                "code",
+                "terminal",
+                "database",
+                "server",
+                "lock",
+                "globe",
+                "layers",
+                "cloud",
+                "box",
+                "alert",
+                "arrow",
+                "plus"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Icon"
+        }
+      },
+      "required": [
+        "label",
+        "text"
+      ],
+      "title": "BulletItem",
+      "type": "object"
+    },
+    "BulletsScene": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "type": {
+          "const": "bullets",
+          "default": "bullets",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/BulletItem"
+          },
+          "minItems": 1,
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "narration",
+        "title",
+        "items"
+      ],
+      "title": "BulletsScene",
+      "type": "object"
+    },
+    "Chip": {
+      "properties": {
+        "icon": {
+          "enum": [
+            "spotify",
+            "vscode",
+            "chrome",
+            "apple",
+            "linux",
+            "windows",
+            "note",
+            "download",
+            "scroll",
+            "cpu",
+            "bug",
+            "bolt",
+            "check",
+            "x",
+            "shield",
+            "code",
+            "terminal",
+            "database",
+            "server",
+            "lock",
+            "globe",
+            "layers",
+            "cloud",
+            "box",
+            "alert",
+            "arrow",
+            "plus"
+          ],
+          "title": "Icon",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "icon",
+        "label"
+      ],
+      "title": "Chip",
+      "type": "object"
+    },
+    "CodeScene": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "type": {
+          "const": "code",
+          "default": "code",
+          "title": "Type",
+          "type": "string"
+        },
+        "lang": {
+          "default": "text",
+          "title": "Lang",
+          "type": "string"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File"
+        },
+        "lines": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Lines",
+          "type": "array"
+        },
+        "highlight": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Highlight"
+        }
+      },
+      "required": [
+        "id",
+        "narration",
+        "lines"
+      ],
+      "title": "CodeScene",
+      "type": "object"
+    },
+    "ComparisonRow": {
+      "properties": {
+        "icon": {
+          "enum": [
+            "spotify",
+            "vscode",
+            "chrome",
+            "apple",
+            "linux",
+            "windows",
+            "note",
+            "download",
+            "scroll",
+            "cpu",
+            "bug",
+            "bolt",
+            "check",
+            "x",
+            "shield",
+            "code",
+            "terminal",
+            "database",
+            "server",
+            "lock",
+            "globe",
+            "layers",
+            "cloud",
+            "box",
+            "alert",
+            "arrow",
+            "plus"
+          ],
+          "title": "Icon",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "icon",
+        "label"
+      ],
+      "title": "ComparisonRow",
+      "type": "object"
+    },
+    "ComparisonScene": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "type": {
+          "const": "comparison",
+          "default": "comparison",
+          "title": "Type",
+          "type": "string"
+        },
+        "left": {
+          "$ref": "#/$defs/ComparisonSide"
+        },
+        "right": {
+          "$ref": "#/$defs/ComparisonSide"
+        },
+        "vs": {
+          "default": "VS",
+          "title": "Vs",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "narration",
+        "left",
+        "right"
+      ],
+      "title": "ComparisonScene",
+      "type": "object"
+    },
+    "ComparisonSide": {
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "sub": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sub"
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "enum": [
+                "primary",
+                "blue",
+                "amber",
+                "green",
+                "red",
+                "muted",
+                "ink"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accent"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/ComparisonRow"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "ComparisonSide",
+      "type": "object"
+    },
+    "CtaScene": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "type": {
+          "const": "cta",
+          "default": "cta",
+          "title": "Type",
+          "type": "string"
+        },
+        "kicker": {
+          "default": "ONE MORE THING",
+          "title": "Kicker",
+          "type": "string"
+        },
+        "line1": {
+          "title": "Line1",
+          "type": "string"
+        },
+        "line2": {
+          "title": "Line2",
+          "type": "string"
+        },
+        "follow": {
+          "default": "Follow",
+          "title": "Follow",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "narration",
+        "line1",
+        "line2"
+      ],
+      "title": "CtaScene",
+      "type": "object"
+    },
+    "IconLabel": {
+      "properties": {
+        "icon": {
+          "enum": [
+            "spotify",
+            "vscode",
+            "chrome",
+            "apple",
+            "linux",
+            "windows",
+            "note",
+            "download",
+            "scroll",
+            "cpu",
+            "bug",
+            "bolt",
+            "check",
+            "x",
+            "shield",
+            "code",
+            "terminal",
+            "database",
+            "server",
+            "lock",
+            "globe",
+            "layers",
+            "cloud",
+            "box",
+            "alert",
+            "arrow",
+            "plus"
+          ],
+          "title": "Icon",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "icon",
+        "label"
+      ],
+      "title": "IconLabel",
+      "type": "object"
+    },
+    "IsolationScene": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "type": {
+          "const": "isolation",
+          "default": "isolation",
+          "title": "Type",
+          "type": "string"
+        },
+        "crash": {
+          "$ref": "#/$defs/IconLabel"
+        },
+        "keep": {
+          "$ref": "#/$defs/IconLabel"
+        }
+      },
+      "required": [
+        "id",
+        "narration",
+        "crash",
+        "keep"
+      ],
+      "title": "IsolationScene",
+      "type": "object"
+    },
+    "KeyPointScene": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "type": {
+          "const": "keypoint",
+          "default": "keypoint",
+          "title": "Type",
+          "type": "string"
+        },
+        "eyebrow": {
+          "default": "KEY TAKEAWAY",
+          "title": "Eyebrow",
+          "type": "string"
+        },
+        "term": {
+          "title": "Term",
+          "type": "string"
+        },
+        "definition": {
+          "title": "Definition",
+          "type": "string"
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "enum": [
+                "primary",
+                "blue",
+                "amber",
+                "green",
+                "red",
+                "muted",
+                "ink"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accent"
+        }
+      },
+      "required": [
+        "id",
+        "narration",
+        "term",
+        "definition"
+      ],
+      "title": "KeyPointScene",
+      "type": "object"
+    },
+    "ProcessScene": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "type": {
+          "const": "process",
+          "default": "process",
+          "title": "Type",
+          "type": "string"
+        },
+        "apps": {
+          "items": {
+            "$ref": "#/$defs/AccentApp"
+          },
+          "minItems": 1,
+          "title": "Apps",
+          "type": "array"
+        },
+        "osLabel": {
+          "default": "Operating System",
+          "title": "Oslabel",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "narration",
+        "apps"
+      ],
+      "title": "ProcessScene",
+      "type": "object"
+    },
+    "RaceScene": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "type": {
+          "const": "race",
+          "default": "race",
+          "title": "Type",
+          "type": "string"
+        },
+        "data": {
+          "default": "count = 5",
+          "title": "Data",
+          "type": "string"
+        },
+        "left": {
+          "default": "Thread A",
+          "title": "Left",
+          "type": "string"
+        },
+        "right": {
+          "default": "Thread B",
+          "title": "Right",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "narration"
+      ],
+      "title": "RaceScene",
+      "type": "object"
+    },
+    "ReelMeta": {
+      "properties": {
+        "slug": {
+          "title": "Slug",
+          "type": "string"
+        },
+        "brand": {
+          "title": "Brand",
+          "type": "string"
+        },
+        "handle": {
+          "title": "Handle",
+          "type": "string"
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "hashtags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Hashtags",
+          "type": "array"
+        },
+        "voice": {
+          "default": "af_heart",
+          "title": "Voice",
+          "type": "string"
+        },
+        "speed": {
+          "default": 1.1,
+          "title": "Speed",
+          "type": "number"
+        }
+      },
+      "required": [
+        "slug",
+        "brand",
+        "handle",
+        "category",
+        "title",
+        "hashtags"
+      ],
+      "title": "ReelMeta",
+      "type": "object"
+    },
+    "ThreadChip": {
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "icon": {
+          "anyOf": [
+            {
+              "enum": [
+                "spotify",
+                "vscode",
+                "chrome",
+                "apple",
+                "linux",
+                "windows",
+                "note",
+                "download",
+                "scroll",
+                "cpu",
+                "bug",
+                "bolt",
+                "check",
+                "x",
+                "shield",
+                "code",
+                "terminal",
+                "database",
+                "server",
+                "lock",
+                "globe",
+                "layers",
+                "cloud",
+                "box",
+                "alert",
+                "arrow",
+                "plus"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Icon"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "ThreadChip",
+      "type": "object"
+    },
+    "ThreadsScene": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "type": {
+          "const": "threads",
+          "default": "threads",
+          "title": "Type",
+          "type": "string"
+        },
+        "process": {
+          "$ref": "#/$defs/IconLabel"
+        },
+        "threads": {
+          "items": {
+            "$ref": "#/$defs/IconLabel"
+          },
+          "minItems": 1,
+          "title": "Threads",
+          "type": "array"
+        },
+        "shared": {
+          "default": "shared memory",
+          "title": "Shared",
+          "type": "string"
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "enum": [
+                "primary",
+                "blue",
+                "amber",
+                "green",
+                "red",
+                "muted",
+                "ink"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accent"
+        },
+        "chips": {
+          "items": {
+            "$ref": "#/$defs/ThreadChip"
+          },
+          "title": "Chips",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "narration",
+        "process",
+        "threads"
+      ],
+      "title": "ThreadsScene",
+      "type": "object"
+    },
+    "TitleScene": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "type": {
+          "const": "title",
+          "default": "title",
+          "title": "Type",
+          "type": "string"
+        },
+        "eyebrow": {
+          "default": "",
+          "title": "Eyebrow",
+          "type": "string"
+        },
+        "headline": {
+          "title": "Headline",
+          "type": "string"
+        },
+        "sub": {
+          "default": "",
+          "title": "Sub",
+          "type": "string"
+        },
+        "hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hint"
+        },
+        "chips": {
+          "items": {
+            "$ref": "#/$defs/Chip"
+          },
+          "title": "Chips",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "narration",
+        "headline"
+      ],
+      "title": "TitleScene",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "meta": {
+      "$ref": "#/$defs/ReelMeta"
+    },
+    "scenes": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "bullets": "#/$defs/BulletsScene",
+            "code": "#/$defs/CodeScene",
+            "comparison": "#/$defs/ComparisonScene",
+            "cta": "#/$defs/CtaScene",
+            "isolation": "#/$defs/IsolationScene",
+            "keypoint": "#/$defs/KeyPointScene",
+            "process": "#/$defs/ProcessScene",
+            "race": "#/$defs/RaceScene",
+            "threads": "#/$defs/ThreadsScene",
+            "title": "#/$defs/TitleScene"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/TitleScene"
+          },
+          {
+            "$ref": "#/$defs/ComparisonScene"
+          },
+          {
+            "$ref": "#/$defs/ProcessScene"
+          },
+          {
+            "$ref": "#/$defs/ThreadsScene"
+          },
+          {
+            "$ref": "#/$defs/RaceScene"
+          },
+          {
+            "$ref": "#/$defs/IsolationScene"
+          },
+          {
+            "$ref": "#/$defs/KeyPointScene"
+          },
+          {
+            "$ref": "#/$defs/BulletsScene"
+          },
+          {
+            "$ref": "#/$defs/CodeScene"
+          },
+          {
+            "$ref": "#/$defs/CtaScene"
+          }
+        ]
+      },
+      "maxItems": 10,
+      "minItems": 5,
+      "title": "Scenes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "meta",
+    "scenes"
+  ],
+  "title": "ReelDoc",
+  "type": "object"
+}

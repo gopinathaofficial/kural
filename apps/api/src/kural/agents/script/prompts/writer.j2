@@ -1,0 +1,32 @@
+{#
+  inputs: topic, audience, angle, target_seconds, word_target, word_low, word_high,
+          hook, summary, key_facts, misconceptions, revision_notes
+  output: ScriptDraft { beats: [{ role, narration, caption }] }
+  roles cover hook, problem, explanation, example, gotcha, takeaway, cta.
+  Total narration words must land between word_low and word_high.
+#}
+Write the narration for a {{ target_seconds }} second reel.
+
+Topic: {{ topic }}
+Audience: {{ audience }}
+Angle: {{ angle }}
+Chosen hook: {{ hook }}
+Summary: {{ summary }}
+Facts:
+{% for fact in key_facts %}
+- {{ fact }}
+{% endfor %}
+Misconceptions:
+{% for item in misconceptions %}
+- {{ item }}
+{% endfor %}
+Revision notes: {{ revision_notes }}
+
+Structure the beats in this order: hook, problem, explanation, example, gotcha, takeaway, cta.
+You may merge or split beats, but keep 5 to 10 beats and end on the cta.
+
+Word budget: aim for {{ word_target }} words across all narration, and stay between {{ word_low }} and {{ word_high }}.
+Narration is read by TTS: spell out acronyms. Optional caption is the on-screen text.
+
+Return JSON only:
+{"beats": [{"role": "hook", "narration": "...", "caption": null}]}

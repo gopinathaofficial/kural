@@ -1,0 +1,16 @@
+{#
+  inputs: topic, audience, hooks [{ index, style, text }]
+  output: HookScores { scores: [{ index, score, reason }] }
+  score is 0 to 10.
+#}
+Score each hook for a {{ audience }} audience learning {{ topic }}.
+
+{% for hook in hooks %}
+- index {{ hook.index }} ({{ hook.style }}): {{ hook.text }}
+{% endfor %}
+
+Prefer a hook that is specific, technically honest, and easy to say aloud.
+Return one score per index, from 0 to 10.
+
+Return JSON only:
+{"scores": [{"index": 0, "score": 8, "reason": "..."}]}

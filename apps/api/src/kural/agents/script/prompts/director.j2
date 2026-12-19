@@ -1,0 +1,34 @@
+{#
+  inputs: meta, beats, catalog [{ type, purpose }], schema, icon_names, validate_errors, word_low, word_high
+  output: ReelDoc { meta, scenes } matching the JSON Schema.
+  First scene type is title. Last scene type is cta. 5 to 10 scenes.
+#}
+Turn these narration beats into a ReelDoc.
+
+Meta:
+{{ meta }}
+
+Beats:
+{% for beat in beats %}
+- {{ beat.role }}: {{ beat.narration }}
+  caption: {{ beat.caption }}
+{% endfor %}
+
+Pattern catalog:
+{% for item in catalog %}
+- {{ item.type }}: {{ item.purpose }}
+{% endfor %}
+
+Allowed icon names: {{ icon_names | join(", ") }}
+Unknown icons must be replaced with box.
+
+Word count of all narration must stay between {{ word_low }} and {{ word_high }}.
+Keep each beat's narration unless a validation error asks you to shorten or lengthen it.
+
+Previous validation errors:
+{{ validate_errors }}
+
+JSON Schema:
+{{ schema }}
+
+Return JSON only, matching ReelDoc.
