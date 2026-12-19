@@ -4,6 +4,7 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from kural.config import get_settings
+from kural.db import models as _models  # noqa: F401  # register ORM tables on Base.metadata
 from kural.db.base import Base
 
 config = context.config

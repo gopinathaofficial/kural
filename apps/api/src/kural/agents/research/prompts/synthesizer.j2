@@ -1,0 +1,31 @@
+{#
+  inputs: topic, brief, notes [{ claim, evidence_quote, source_id, confidence }], sources [{ id, url, title }]
+  output: ResearchReport {
+    summary, key_facts[{ claim, source_ids }], misconceptions[], analogies[],
+    code_examples[], numbers_and_stats[], open_gaps[]
+  }
+  Every key fact must list at least one source_id from the notes.
+#}
+Compress the research notes into a report for a {{ brief.audience }} audience.
+
+Topic: {{ topic }}
+Angle: {{ brief.angle }}
+
+Sources:
+{% for source in sources %}
+- {{ source.id }} {{ source.title }} {{ source.url }}
+{% endfor %}
+
+Notes:
+{% for note in notes %}
+- [{{ note.source_id }}] {{ note.claim }}
+  evidence: {{ note.evidence_quote }}
+{% endfor %}
+
+Write:
+- summary: 1 short paragraph
+- key_facts: each claim plus source_ids taken from the notes
+- misconceptions, analogies, code_examples, numbers_and_stats
+- open_gaps: questions still unanswered. Use an empty list if the topic is covered.
+
+Return JSON only.

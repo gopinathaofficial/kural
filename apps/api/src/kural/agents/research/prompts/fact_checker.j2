@@ -1,0 +1,26 @@
+{#
+  inputs: key_facts [{ index, claim, source_ids }], evidence [{ source_id, evidence_quote }]
+  output: FactCheckResult { verdicts: [{ index, support: supported|weak|unsupported, reason }] }
+#}
+Re-check each key fact against the stored evidence quotes.
+
+Facts:
+{% for fact in key_facts %}
+- index {{ fact.index }}: {{ fact.claim }}
+  source_ids: {{ fact.source_ids | join(", ") }}
+{% endfor %}
+
+Evidence:
+{% for item in evidence %}
+- {{ item.source_id }}: {{ item.evidence_quote }}
+{% endfor %}
+
+Mark each fact:
+- supported: a quote directly backs the claim
+- weak: related evidence exists but the claim is broader than the quote
+- unsupported: no quote supports the claim
+
+Return one verdict per fact index.
+
+Return JSON only:
+{"verdicts": [{"index": 0, "support": "supported", "reason": "..."}]}

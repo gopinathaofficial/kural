@@ -1,0 +1,18 @@
+{#
+  inputs: question, notes [{ claim, evidence_quote, source_id }]
+  output: Reflection { answered: bool, follow_up_query: str | null }
+#}
+Decide whether this sub-question is answered by the notes.
+
+Sub-question: {{ question }}
+
+Notes:
+{% for note in notes %}
+- {{ note.claim }} ({{ note.source_id }}): {{ note.evidence_quote }}
+{% endfor %}
+
+If the notes are enough for a correct short explanation, set answered to true and follow_up_query to null.
+Otherwise set answered to false and give one follow-up web query that would close the gap.
+
+Return JSON only:
+{"answered": true, "follow_up_query": null}
