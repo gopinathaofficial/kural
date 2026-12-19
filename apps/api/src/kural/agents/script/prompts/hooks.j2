@@ -1,0 +1,24 @@
+{#
+  inputs: topic, audience, angle, summary, key_facts
+  output: HookList { hooks: [5 x { style, text }] }
+  styles: curiosity_gap, contrarian, interview_question, youre_doing_it_wrong, stat
+#}
+Write exactly 5 spoken hooks for a short technical reel.
+
+Topic: {{ topic }}
+Audience: {{ audience }}
+Angle: {{ angle }}
+Summary: {{ summary }}
+Facts:
+{% for fact in key_facts %}
+- {{ fact }}
+{% endfor %}
+
+Use each style once:
+curiosity_gap, contrarian, interview_question, youre_doing_it_wrong, stat.
+
+Each hook is one or two sentences a narrator can say in about 3 seconds.
+Spell out acronyms.
+
+Return JSON only:
+{"hooks": [{"style": "curiosity_gap", "text": "..."}]}

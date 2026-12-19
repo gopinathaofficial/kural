@@ -1,0 +1,24 @@
+{#
+  inputs: question, chunks [{ source_id, url, text }]
+  output: NoteBatch { notes: [{ claim, evidence_quote, source_id, confidence }] }
+  Every note must cite a source_id from the chunks.
+#}
+Extract factual notes that answer this sub-question.
+
+Sub-question: {{ question }}
+
+Chunks:
+{% for chunk in chunks %}
+- source_id: {{ chunk.source_id }}
+  url: {{ chunk.url }}
+  text: {{ chunk.text }}
+{% endfor %}
+
+Rules:
+- Each note has claim, evidence_quote (copied from the chunk), source_id, confidence from 0 to 1.
+- Use only source_id values listed above.
+- Prefer specific mechanisms, numbers, and caveats over slogans.
+- Return at most 6 notes.
+
+Return JSON only:
+{"notes": [{"claim": "...", "evidence_quote": "...", "source_id": "...", "confidence": 0.8}]}

@@ -1,0 +1,25 @@
+{#
+  inputs: topic, brief (audience, angle, target_seconds, must_include, avoid)
+  output: Plan { sub_questions: [{ id, question, perspective, search_queries[1-3] }] }
+  Produce 4 to 7 sub-questions. Use STORM-style perspectives.
+#}
+You are planning research for a short technical reel.
+
+Topic: {{ topic }}
+Audience: {{ brief.audience }}
+Angle: {{ brief.angle }}
+Target seconds: {{ brief.target_seconds }}
+Must include: {{ brief.must_include | join(", ") }}
+Avoid: {{ brief.avoid | join(", ") }}
+
+Write 4 to 7 sub-questions. Cover these perspectives where they fit:
+beginner confusion, senior engineer nuance, interviewer, common misconception, real-world example.
+
+Each sub-question needs:
+- id: short stable id such as q1
+- question
+- perspective
+- search_queries: 2 or 3 web queries
+
+Return JSON only:
+{"sub_questions": [{"id": "q1", "question": "...", "perspective": "...", "search_queries": ["...", "..."]}]}

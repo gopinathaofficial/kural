@@ -1,0 +1,30 @@
+{#
+  inputs: audience, report summary, key_facts, reel
+  output: CriticScores {
+    hook_strength, technical_accuracy, clarity, pacing, visual_variety, cta, notes
+  }
+  Each score is an integer from 0 to 10.
+#}
+Score this reel script. Each criterion is an integer from 0 to 10.
+
+Audience: {{ audience }}
+Report summary: {{ summary }}
+Facts:
+{% for fact in key_facts %}
+- {{ fact }}
+{% endfor %}
+
+Reel JSON:
+{{ reel }}
+
+Criteria:
+- hook_strength
+- technical_accuracy against the report
+- clarity for the audience
+- pacing
+- visual_variety
+- cta
+
+If anything is weak, put specific revision notes in notes. Otherwise keep notes short.
+
+Return JSON only.

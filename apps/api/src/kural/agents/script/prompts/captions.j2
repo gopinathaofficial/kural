@@ -1,0 +1,24 @@
+{#
+  inputs: title, topic, summary, sources [{ title, url }], handle
+  output: Captions {
+    youtube: { title (max 100, must include #shorts), description },
+    instagram: { caption (max 2200), hashtags (5 to 15, each starts with #) }
+  }
+#}
+Write platform post copy for this reel.
+
+Reel title: {{ title }}
+Topic: {{ topic }}
+Handle: {{ handle }}
+Summary: {{ summary }}
+Sources:
+{% for source in sources %}
+- {{ source.title }} {{ source.url }}
+{% endfor %}
+
+YouTube title: at most 100 characters and it must include #shorts.
+YouTube description: short summary plus the source URLs.
+Instagram caption: at most 2200 characters.
+Instagram hashtags: 5 to 15 tags, each starting with #.
+
+Return JSON only.
