@@ -8,7 +8,7 @@ Everything runs locally with `docker compose`. The only external services are De
 
 ```
 docker-compose.yml  .env.example  Makefile  README.md
-infra/searxng/settings.yml      SearXNG config (JSON output enabled)
+infra/searxng/                  SearXNG config (settings.yml, JSON output enabled) + image
 apps/api/                       Python 3.12, FastAPI + LangGraph + arq (uv)
   src/kural/
     config.py                   all settings (pydantic-settings, env vars)
@@ -51,7 +51,9 @@ curl localhost:8000/api/health
 open http://localhost:5173
 ```
 
-On WSL2 this needs a Docker engine (Docker Desktop with WSL integration, or a native engine). Give it at least 8 GB of memory for rendering.
+On WSL2 this needs a Docker engine (Docker Desktop or a native engine). Give it at least 8 GB of memory for rendering.
+
+If Docker Desktop's WSL integration is off for your distro, `docker` inside WSL is only a shim and prints "could not be found in this WSL 2 distro". You can either turn on integration (Settings → Resources → WSL integration) or use the Windows client: `make up COMPOSE="docker.exe compose"`. The stack uses no host bind mounts, so both work. The SearXNG settings are baked into the `searxng` image, so run `docker compose build searxng` after editing `infra/searxng/settings.yml`.
 
 ## Development
 

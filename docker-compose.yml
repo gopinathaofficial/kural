@@ -113,14 +113,15 @@ services:
       retries: 12
 
   searxng:
-    image: searxng/searxng:latest
+    # settings.yml is baked into the image (no host bind mount; works on Docker Desktop
+    # without WSL integration). Rebuild after editing: docker compose build searxng
+    build: ./infra/searxng
+    image: kural-searxng:dev
     environment:
       SEARXNG_SECRET: ${SEARXNG_SECRET:-change-me-kural-searxng}
       SEARXNG_BASE_URL: http://searxng:8080/
     ports:
       - "8080:8080"
-    volumes:
-      - ./infra/searxng/settings.yml:/etc/searxng/settings.yml:ro
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)\""]
