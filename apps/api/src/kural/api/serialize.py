@@ -65,6 +65,8 @@ def _source(row: SourceRow) -> dict[str, Any]:
         "domain": row.domain,
         "score": row.score,
         "excerpt": row.excerpt,
+        "source_type": getattr(row, "source_type", None) or "web",
+        "engagement": getattr(row, "engagement", None) or {},
     }
 
 

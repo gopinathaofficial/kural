@@ -24,6 +24,7 @@ class SubQ(BaseModel):
     question: str
     perspective: str
     search_queries: list[str] = Field(min_length=1, max_length=3)
+    sources: list[str] = Field(default_factory=list)
 
 
 class Plan(BaseModel):
@@ -37,6 +38,8 @@ class Source(BaseModel):
     domain: str = ""
     score: float = 0.0
     excerpt: str = ""
+    source_type: str = "web"
+    engagement: dict[str, int] = Field(default_factory=dict)
 
 
 class Note(BaseModel):

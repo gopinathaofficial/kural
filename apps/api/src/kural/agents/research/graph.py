@@ -20,6 +20,7 @@ from kural.agents.research.nodes.gap_check import make_gap_check
 from kural.agents.research.nodes.intake import intake
 from kural.agents.research.nodes.planner import make_planner
 from kural.agents.research.nodes.researcher import FetchFn, make_researcher
+from kural.agents.research.nodes.source_router import make_source_router
 from kural.agents.research.nodes.synthesizer import make_synthesizer
 from kural.agents.research.state import ResearchState
 from kural.config import Settings, get_settings
@@ -42,6 +43,7 @@ def build_research_graph(
     graph = StateGraph(ResearchState)
     graph.add_node("intake", intake)
     graph.add_node("planner", cast(Any, make_planner(reasoner)))
+    graph.add_node("source_router", cast(Any, make_source_router(chat)))
     graph.add_node(
         "researcher",
         cast(Any, make_researcher(chat, search, fetch, max_parallel=cfg.max_parallel_researchers)),
@@ -52,7 +54,8 @@ def build_research_graph(
 
     graph.add_edge(START, "intake")
     graph.add_edge("intake", "planner")
-    graph.add_conditional_edges("planner", _route_after_planner)
+    graph.add_edge("planner", "source_router")
+    graph.add_conditional_edges("source_router", _route_after_planner)
     graph.add_edge("researcher", "synthesizer")
     graph.add_edge("synthesizer", "gap_check")
     graph.add_conditional_edges("gap_check", _route_after_gap)
@@ -149,8 +152,11 @@ def persist_research(session: Session, run_id: str, state: dict[str, Any]) -> No
                         score=float(source.get("score") or 0.0),
                         fetched_at=datetime.now(UTC),
                         excerpt=str(source.get("excerpt") or ""),
+                        source_type=str(source.get("source_type") or "web"),
+                        engagement=dict(source.get("engagement") or {}),
                     )
                 )
+            _persist_source_docs(session, run_id, state)
             for note in state.get("notes") or []:
                 session.add(
                     NoteRow(
@@ -167,6 +173,27 @@ def persist_research(session: Session, run_id: str, state: dict[str, Any]) -> No
                 session.merge(ReportRow(run_id=run_id, report=report))
     except Exception:
         return
+
+
+def _persist_source_docs(session: Session, run_id: str, state: dict[str, Any]) -> None:
+    from ulid import ULID
+
+    from kural.db.models import SourceDoc as SourceDocRow
+
+    for source in state.get("sources") or []:
+        session.add(
+            SourceDocRow(
+                id=str(ULID()),
+                run_id=run_id,
+                source_type=str(source.get("source_type") or "web"),
+                url=str(source.get("url") or ""),
+                title=str(source.get("title") or ""),
+                engagement=dict(source.get("engagement") or {}),
+                text=str(source.get("excerpt") or ""),
+                raw={"source_id": source.get("id")},
+                score=float(source.get("score") or 0.0),
+            )
+        )
 
 
 def _route_after_planner(state: ResearchState) -> str | list[Send]:

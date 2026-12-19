@@ -1,0 +1,41 @@
+[
+  {
+    "source_type": "hf_papers",
+    "external_id": "hf_papers-1",
+    "url": "https://huggingface.co/papers/daily1",
+    "title": "Daily paper 1 retrieval",
+    "text": "hf_papers body 1 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "upvotes": 150
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "hf_papers",
+    "external_id": "hf_papers-2",
+    "url": "https://huggingface.co/papers/daily2",
+    "title": "Daily paper 2 retrieval",
+    "text": "hf_papers body 2 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "upvotes": 150
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "hf_papers",
+    "external_id": "hf_papers-3",
+    "url": "https://huggingface.co/papers/daily3",
+    "title": "Daily paper 3 retrieval",
+    "text": "hf_papers body 3 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "upvotes": 150
+    },
+    "raw": {}
+  }
+]

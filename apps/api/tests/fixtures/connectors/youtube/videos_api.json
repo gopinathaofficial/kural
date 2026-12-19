@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "id": "abc123",
+      "snippet": {
+        "title": "Vector DBs",
+        "description": "explained",
+        "channelTitle": "Gopinath",
+        "publishedAt": "2026-12-01T00:00:00Z"
+      },
+      "statistics": {
+        "viewCount": "150000",
+        "likeCount": "3200",
+        "commentCount": "180"
+      }
+    }
+  ]
+}

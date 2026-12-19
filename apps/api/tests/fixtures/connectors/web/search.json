@@ -1,0 +1,28 @@
+[
+  {
+    "source_type": "web",
+    "external_id": "web-1",
+    "url": "https://docs.python.org/3/vector-1.html",
+    "title": "Docs vector 1",
+    "text": "web body 1 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "domain_score": 20
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "web",
+    "external_id": "web-2",
+    "url": "https://docs.python.org/3/vector-2.html",
+    "title": "Docs vector 2",
+    "text": "web body 2 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "domain_score": 20
+    },
+    "raw": {}
+  }
+]

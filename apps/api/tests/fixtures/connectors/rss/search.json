@@ -1,0 +1,13 @@
+[
+  {
+    "source_type": "rss",
+    "external_id": "rss-1",
+    "url": "https://github.blog/vector-search",
+    "title": "GitHub blog vector search",
+    "text": "rss body 1 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {},
+    "raw": {}
+  }
+]

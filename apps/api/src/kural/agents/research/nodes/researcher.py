@@ -2,15 +2,20 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Coroutine
 from typing import Any
 
 from langchain_core.messages import HumanMessage
 
 from kural.agents.research.prompts import render_prompt
 from kural.agents.research.state import Note, NoteBatch, Reflection, Source, SubQ
+from kural.config import get_settings
+from kural.connectors.base import SOCIAL_SOURCE_TYPES, SourceDoc
+from kural.connectors.registry import get_connectors
+from kural.connectors.scoring import combined_score
 from kural.llm.budget import BudgetExceeded, current_budget
 from kural.llm.client import StructuredOutputError, structured
 from kural.tools.fetch import FetchResult
@@ -55,7 +60,7 @@ def _research_one(
 
     try:
         for _inner in range(2):
-            found = _collect(subq.question, queries, search, fetch, sources)
+            found = _collect(subq, queries, search, fetch, sources)
             sources = found
             if sources and _budget_allows_llm():
                 notes.extend(_extract(chat, subq, sources))
@@ -83,8 +88,24 @@ def _budget_allows_llm() -> bool:
     return budget is None or budget.can_llm()
 
 
+def _run[T](coro: Coroutine[Any, Any, T]) -> T:
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(coro)
+    result: dict[str, Any] = {}
+
+    def _inner() -> None:
+        result["value"] = asyncio.run(coro)
+
+    thread = threading.Thread(target=_inner)
+    thread.start()
+    thread.join()
+    return result["value"]  # type: ignore[no-any-return]
+
+
 def _collect(
-    question: str,
+    subq: SubQ,
     queries: list[str],
     search: SearchProvider,
     fetch: FetchFn,
@@ -92,43 +113,89 @@ def _collect(
 ) -> list[Source]:
     budget = current_budget()
     hits: dict[str, SearchResult] = {}
-    for query in queries[:3]:
+    docs: dict[str, SourceDoc] = {}
+    settings = get_settings()
+    connectors = get_connectors(settings)
+    routed = [key for key in (subq.sources or ["web"]) if key in connectors]
+    if "web" not in routed:
+        routed.append("web")
+
+    query = queries[0] if queries else subq.question
+    for key in routed:
+        connector = connectors.get(key)
+        if connector is None:
+            continue
         if budget is not None and not budget.can_search():
             break
         try:
-            results = search.search(query, limit=8)
-        except BudgetExceeded:
-            break
-        for item in results:
-            previous = hits.get(item.url)
-            if previous is None or item.score > previous.score:
-                hits[item.url] = item
-    by_id = {source.id: source for source in existing}
-    # Fetch more than the first four when unique sources are still thin.
-    # The e2e bar is six distinct sources, and some pages extract empty.
-    take = 8 if len(by_id) < 6 else 4
-    ranked = sorted(hits.values(), key=lambda row: row.score, reverse=True)[:take]
-    for item in ranked:
-        if budget is not None and not budget.can_fetch():
+            found = _run(connector.search(query, limit=8))
+        except Exception:
+            found = []
+        for doc in found:
+            previous = docs.get(doc.url)
+            if previous is None:
+                docs[doc.url] = doc
+
+    for item_query in queries[:3]:
+        if budget is not None and not budget.can_search():
             break
         try:
-            page = fetch(item.url)
+            results = search.search(item_query, limit=8)
         except BudgetExceeded:
             break
-        if not page.text:
-            continue
-        chunks = chunk_text(page.text)
-        top = rank_chunks(question, chunks, k=6)
-        excerpt_parts = [chunk.text for chunk in top] or [page.text[:1500]]
-        excerpt = "\n\n".join(excerpt_parts)[:2000]
-        sid = source_id_for(item.url)
+        except Exception:
+            results = []
+        for item in results:
+            prior = hits.get(item.url)
+            if prior is None or item.score > prior.score:
+                hits[item.url] = item
+            if item.url not in docs:
+                docs[item.url] = SourceDoc(
+                    source_type="web",
+                    external_id=item.url,
+                    url=item.url,
+                    title=item.title,
+                    text=item.snippet,
+                    engagement={"domain_score": round(item.score * 10)},
+                    raw={"domain": item.domain},
+                )
+
+    ranked_docs = sorted(docs.values(), key=combined_score, reverse=True)
+    by_id = {source.id: source for source in existing}
+    take = 8 if len(by_id) < 6 else 4
+    for doc in ranked_docs[:take]:
+        if budget is not None and not budget.can_fetch():
+            break
+        excerpt = doc.text
+        title = doc.title
+        url = doc.url
+        if doc.source_type == "web" or not excerpt:
+            try:
+                page = fetch(url)
+            except BudgetExceeded:
+                break
+            except Exception:
+                page = None
+            if page is not None and page.text:
+                chunks = chunk_text(page.text)
+                top = rank_chunks(subq.question, chunks, k=6)
+                excerpt_parts = [chunk.text for chunk in top] or [page.text[:1500]]
+                excerpt = "\n\n".join(excerpt_parts)[:2000]
+                title = page.title or title
+        if not excerpt:
+            excerpt = title
+        if doc.source_type in SOCIAL_SOURCE_TYPES:
+            excerpt = f"[social signal] {excerpt}"[:2000]
+        sid = source_id_for(url)
         by_id[sid] = Source(
             id=sid,
-            url=item.url,
-            title=page.title or item.title,
-            domain=item.domain or domain_of(item.url),
-            score=item.score,
-            excerpt=excerpt,
+            url=url,
+            title=title,
+            domain=domain_of(url),
+            score=combined_score(doc),
+            excerpt=excerpt[:2000],
+            source_type=doc.source_type,
+            engagement=dict(doc.engagement),
         )
     return list(by_id.values())
 

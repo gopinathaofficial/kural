@@ -1,0 +1,16 @@
+{
+  "result": [
+    {
+      "id": 7,
+      "title": "Vector search on a budget",
+      "url": "https://dev.to/dana/vector-search",
+      "description": "A practical guide",
+      "public_reactions_count": 88,
+      "comments_count": 9,
+      "published_at": "2026-12-03T00:00:00Z",
+      "user": {
+        "username": "dana"
+      }
+    }
+  ]
+}

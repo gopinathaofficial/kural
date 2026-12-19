@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "question_id": 42,
+      "title": "How does HNSW work?",
+      "link": "https://stackoverflow.com/questions/42/hnsw",
+      "score": 55,
+      "answer_count": 4,
+      "view_count": 12000,
+      "creation_date": 1764547200,
+      "body": "Need an explanation of HNSW graphs.",
+      "owner": {
+        "display_name": "dana"
+      }
+    }
+  ]
+}

@@ -1,5 +1,21 @@
-"""S0 stub for the connectors workstream. Later milestones fill this file."""
+"""List available research connectors."""
 
-from kural.api.stubs import empty_list_router
+from __future__ import annotations
 
-router = empty_list_router("connectors", "/connectors")
+from typing import Any
+
+from fastapi import APIRouter
+
+from kural.config import get_settings
+from kural.connectors.registry import get_connectors
+
+router = APIRouter(tags=["connectors"])
+
+
+@router.get("/connectors")
+def list_connectors() -> list[dict[str, Any]]:
+    settings = get_settings()
+    rows: list[dict[str, Any]] = []
+    for key, connector in sorted(get_connectors(settings).items()):
+        rows.append({"source_type": key, "available": True, "class": type(connector).__name__})
+    return rows

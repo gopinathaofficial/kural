@@ -1,6 +1,9 @@
 from pathlib import Path
 
+import pytest
+
 from kural.agents.research.graph import run_research
+from kural.config import get_settings
 from kural.llm.budget import RunBudget
 from kural.llm.fake import FakeLLM
 from kural.tools.fetch import FetchResult
@@ -76,6 +79,7 @@ def _fake_llm() -> FakeLLM:
                     }
                 ]
             },
+            "source_router": {"sources": ["web", "hn", "github"]},
             "reflect": {"answered": True, "follow_up_query": None},
             "synthesizer": {
                 "summary": "Hash maps resolve collisions with chaining or probing.",
@@ -96,6 +100,14 @@ def _fake_llm() -> FakeLLM:
             },
         }
     )
+
+
+@pytest.fixture(autouse=True)
+def _fake_social(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("KURAL_FAKE_SOCIAL", "1")
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
 
 
 def test_research_graph_reaches_fact_checker_with_sourced_facts() -> None:

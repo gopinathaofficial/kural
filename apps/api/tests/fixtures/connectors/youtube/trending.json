@@ -1,0 +1,17 @@
+[
+  {
+    "source_type": "youtube",
+    "external_id": "youtube-9",
+    "url": "https://www.youtube.com/watch?v=mostpop",
+    "title": "Most popular science tech",
+    "text": "youtube body 9 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "views": 900000,
+      "likes": 20000,
+      "comments": 800
+    },
+    "raw": {}
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "source_type": "github",
+    "external_id": "github-1",
+    "url": "https://github.com/example/vectordb1",
+    "title": "example/vectordb1",
+    "text": "github body 1 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "stars": 1201,
+      "forks": 80,
+      "open_issues": 12
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "github",
+    "external_id": "github-2",
+    "url": "https://github.com/example/vectordb2",
+    "title": "example/vectordb2",
+    "text": "github body 2 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "stars": 1202,
+      "forks": 80,
+      "open_issues": 12
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "github",
+    "external_id": "github-3",
+    "url": "https://github.com/example/vectordb3",
+    "title": "example/vectordb3",
+    "text": "github body 3 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "stars": 1203,
+      "forks": 80,
+      "open_issues": 12
+    },
+    "raw": {}
+  }
+]

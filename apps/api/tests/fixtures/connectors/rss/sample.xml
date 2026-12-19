@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<rss version="2.0"><channel>
+<title>GitHub Blog</title>
+<item>
+  <title>How GitHub uses vector search</title>
+  <link>https://github.blog/vector-search</link>
+  <guid>https://github.blog/vector-search</guid>
+  <description>Engineering notes on embeddings.</description>
+  <pubDate>Mon, 01 Dec 2026 00:00:00 GMT</pubDate>
+</item>
+</channel></rss>

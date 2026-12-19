@@ -1,0 +1,24 @@
+[
+  {
+    "source_type": "arxiv",
+    "external_id": "arxiv-1",
+    "url": "https://arxiv.org/abs/2601.00001",
+    "title": "ANN indexing paper 1",
+    "text": "arxiv body 1 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {},
+    "raw": {}
+  },
+  {
+    "source_type": "arxiv",
+    "external_id": "arxiv-2",
+    "url": "https://arxiv.org/abs/2601.00002",
+    "title": "ANN indexing paper 2",
+    "text": "arxiv body 2 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {},
+    "raw": {}
+  }
+]

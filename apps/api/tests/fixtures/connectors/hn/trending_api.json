@@ -1,0 +1,13 @@
+{
+  "hits": [
+    {
+      "objectID": "200",
+      "title": "Front page systems",
+      "url": "https://example.com/fp",
+      "author": "carol",
+      "points": 800,
+      "num_comments": 210,
+      "created_at_i": 1765000000
+    }
+  ]
+}

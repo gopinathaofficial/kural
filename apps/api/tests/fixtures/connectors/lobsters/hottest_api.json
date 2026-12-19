@@ -1,0 +1,13 @@
+[
+  {
+    "short_id": "hot999",
+    "title": "Hottest systems post",
+    "url": "https://example.com/hot",
+    "score": 90,
+    "comment_count": 30,
+    "created_at": "2026-12-06T00:00:00.000Z",
+    "submitter_user": {
+      "username": "erin"
+    }
+  }
+]

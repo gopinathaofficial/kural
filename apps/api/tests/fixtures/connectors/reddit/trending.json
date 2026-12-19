@@ -1,0 +1,47 @@
+[
+  {
+    "source_type": "reddit",
+    "external_id": "reddit-1",
+    "url": "https://www.reddit.com/r/LocalLLaMA/comments/tr1/trend/",
+    "title": "pgvector vs dedicated vector databases",
+    "text": "pgvector vs dedicated vector databases for RAG in 2026",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "score": 900,
+      "comments": 120,
+      "upvote_ratio": 97
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "reddit",
+    "external_id": "reddit-2",
+    "url": "https://www.reddit.com/r/LocalLLaMA/comments/tr2/trend/",
+    "title": "Reddit trend 2",
+    "text": "pgvector vs dedicated vector databases for RAG in 2026",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "score": 900,
+      "comments": 120,
+      "upvote_ratio": 97
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "reddit",
+    "external_id": "reddit-3",
+    "url": "https://www.reddit.com/r/LocalLLaMA/comments/tr3/trend/",
+    "title": "Reddit trend 3",
+    "text": "pgvector vs dedicated vector databases for RAG in 2026",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "score": 900,
+      "comments": 120,
+      "upvote_ratio": 97
+    },
+    "raw": {}
+  }
+]

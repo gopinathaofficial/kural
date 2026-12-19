@@ -1,0 +1,47 @@
+[
+  {
+    "source_type": "github",
+    "external_id": "github-1",
+    "url": "https://github.com/trending/repo1",
+    "title": "trending/repo1",
+    "text": "github body 1 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "stars": 5000,
+      "forks": 200,
+      "open_issues": 4
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "github",
+    "external_id": "github-2",
+    "url": "https://github.com/trending/repo2",
+    "title": "trending/repo2",
+    "text": "github body 2 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "stars": 5000,
+      "forks": 200,
+      "open_issues": 4
+    },
+    "raw": {}
+  },
+  {
+    "source_type": "github",
+    "external_id": "github-3",
+    "url": "https://github.com/trending/repo3",
+    "title": "trending/repo3",
+    "text": "github body 3 about vector databases and embeddings",
+    "author": "gopinath",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "engagement": {
+      "stars": 5000,
+      "forks": 200,
+      "open_issues": 4
+    },
+    "raw": {}
+  }
+]
