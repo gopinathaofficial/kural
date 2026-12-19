@@ -1,0 +1,59 @@
+"""Single source of configuration. Every env var Kural reads is declared here."""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    # LLM (DeepSeek, OpenAI-compatible)
+    deepseek_api_key: SecretStr = SecretStr("")
+    deepseek_base_url: str = "https://api.deepseek.com"
+    model_reasoner: str = "deepseek-reasoner"
+    model_chat: str = "deepseek-chat"
+
+    # Infrastructure
+    database_url: str = "postgresql+psycopg://kural:kural@postgres:5432/kural"
+    redis_url: str = "redis://redis:6379/0"
+    searxng_url: str = "http://searxng:8080"
+    renderer_url: str = "http://renderer:3100"
+    data_dir: Path = Path("/data")
+
+    # Behaviour
+    auto_approve: bool = False
+    publish_dry_run: bool = True
+    health_timeout_s: float = 3.0
+
+    # Research / budget limits (per run)
+    max_parallel_researchers: int = 4
+    max_research_iters: int = 2
+    budget_max_llm_calls: int = 60
+    budget_max_tokens: int = 400_000
+    budget_max_searches: int = 40
+    budget_max_fetches: int = 40
+
+    # Secrets / publishing
+    fernet_key: SecretStr = SecretStr("")
+    yt_client_id: str = ""
+    yt_client_secret: SecretStr = SecretStr("")
+    yt_privacy_status: str = "private"
+    yt_redirect_uri: str = "http://localhost:8000/api/auth/youtube/callback"
+    ig_user_id: str = ""
+
+    # Branding
+    brand: str = "Kural"
+    handle: str = Field(default="@kural")
+
+    @property
+    def psycopg_dsn(self) -> str:
+        """Plain libpq DSN (no SQLAlchemy driver suffix) for psycopg / LangGraph checkpointer."""
+        return self.database_url.replace("postgresql+psycopg://", "postgresql://", 1)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

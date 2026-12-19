@@ -12,18 +12,23 @@
     "render": "remotion render src/index.ts Reel out/reel.mp4",
     "still": "remotion still src/index.ts Reel out/frame.png",
     "stills": "node scripts/stills.mjs",
-    "qa:layout": "bash scripts/qa-layout.sh"
+    "qa:layout": "bash scripts/qa-layout.sh",
+    "server": "tsx server/index.ts",
+    "typecheck:server": "tsc -p server/tsconfig.json"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.550",
     "@remotion/google-fonts": "^4.0.550",
+    "fastify": "^5.12.10",
     "gsap": "^3.15.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "remotion": "^4.0.550",
-    "simple-icons": "^16.41.0"
+    "simple-icons": "^16.41.0",
+    "tsx": "^4.23.16"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "kokoro-js": "^1.2.1",
