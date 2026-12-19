@@ -28,14 +28,20 @@ export function VoiceLab() {
 
   const profilesQuery = useQuery({
     queryKey: ["voice-profiles"],
-    queryFn: async () => (await fetch("/api/voice/profiles")).json() as Promise<Profile[]>,
+    queryFn: async () => {
+      const payload: unknown = await (await fetch("/api/voice/profiles")).json();
+      return Array.isArray(payload) ? (payload as Profile[]) : [];
+    },
   });
   const promptsQuery = useQuery({
     queryKey: ["voice-prompts"],
-    queryFn: async () => (await fetch("/api/voice/prompts")).json() as Promise<Prompt[]>,
+    queryFn: async () => {
+      const payload: unknown = await (await fetch("/api/voice/prompts")).json();
+      return Array.isArray(payload) ? (payload as Prompt[]) : [];
+    },
   });
-  const profiles = profilesQuery.data ?? [];
-  const prompts = promptsQuery.data ?? [];
+  const profiles = Array.isArray(profilesQuery.data) ? profilesQuery.data : [];
+  const prompts = Array.isArray(promptsQuery.data) ? promptsQuery.data : [];
 
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: ["voice-profiles"] });
