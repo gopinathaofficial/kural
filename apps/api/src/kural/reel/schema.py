@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, BeforeValidator, Field, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_validator
 
 # Names registered in apps/renderer/src/template/icons.tsx.
 ICON_NAMES: tuple[str, ...] = (
@@ -49,6 +49,14 @@ PATTERN_TYPES: tuple[str, ...] = (
     "bullets",
     "code",
     "cta",
+    "diagram",
+    "steps",
+    "stat",
+    "table",
+    "quiz",
+    "terminal",
+    "complexity",
+    "codeDiff",
 )
 
 PATTERN_PURPOSES: dict[str, str] = {
@@ -62,6 +70,14 @@ PATTERN_PURPOSES: dict[str, str] = {
     "bullets": "A short titled list.",
     "code": "A code editor card with an optional highlighted line.",
     "cta": "Follow prompt that closes the reel.",
+    "diagram": "Nodes and edges with animated arrows, for system design.",
+    "steps": "A numbered flow of steps.",
+    "stat": "One big number with a label.",
+    "table": "A 2-4 column comparison table.",
+    "quiz": "A question plus a reveal, such as what's the output.",
+    "terminal": "Typed shell commands and output.",
+    "complexity": "A Big-O curve chart with one highlight.",
+    "codeDiff": "Before and after code panes.",
 }
 
 AccentName = Literal["primary", "blue", "amber", "green", "red", "muted", "ink"]
@@ -129,6 +145,9 @@ class ReelMeta(BaseModel):
     hashtags: list[str]
     voice: str = "af_heart"
     speed: float = 1.1
+    theme: Literal["light", "dark"] = "light"
+    hook: str | None = None
+    thumbHook: str | None = None
 
 
 class Chip(BaseModel):
@@ -251,6 +270,90 @@ class CtaScene(SceneBase):
     follow: str = "Follow"
 
 
+class DiagramNode(BaseModel):
+    id: str
+    label: str
+    icon: OptionalIcon = None
+
+
+class DiagramEdge(BaseModel):
+    from_: str = Field(alias="from")
+    to: str
+    label: str | None = None
+
+    model_config = ConfigDict(populate_by_name=True)
+
+
+class DiagramScene(SceneBase):
+    type: Literal["diagram"] = "diagram"
+    title: str = ""
+    nodes: list[DiagramNode] = Field(min_length=1)
+    edges: list[DiagramEdge] = Field(default_factory=list)
+
+
+class StepItem(BaseModel):
+    label: str
+    text: str | None = None
+
+
+class StepsScene(SceneBase):
+    type: Literal["steps"] = "steps"
+    title: str = ""
+    steps: list[StepItem] = Field(min_length=1)
+
+
+class StatScene(SceneBase):
+    type: Literal["stat"] = "stat"
+    value: str
+    label: str
+    delta: str | None = None
+
+
+class TableScene(SceneBase):
+    type: Literal["table"] = "table"
+    title: str = ""
+    columns: list[str] = Field(min_length=2, max_length=4)
+    rows: list[list[str]] = Field(min_length=1)
+
+
+class QuizScene(SceneBase):
+    type: Literal["quiz"] = "quiz"
+    prompt: str
+    code: str = ""
+    choices: list[str] = Field(default_factory=list)
+    answer: int = 0
+    reveal: str = ""
+
+
+class TerminalLine(BaseModel):
+    text: str
+    prompt: str | None = None
+
+
+class TerminalScene(SceneBase):
+    type: Literal["terminal"] = "terminal"
+    title: str = "bash"
+    lines: list[TerminalLine] = Field(min_length=1)
+
+
+class ComplexityScene(SceneBase):
+    type: Literal["complexity"] = "complexity"
+    title: str = ""
+    highlight: str = "O(1)"
+    curves: list[str] = Field(default_factory=lambda: ["O(1)", "O(log n)", "O(n)", "O(n²)"])
+
+
+class CodeDiffSide(BaseModel):
+    label: str | None = None
+    lines: list[str] = Field(min_length=1)
+
+
+class CodeDiffScene(SceneBase):
+    type: Literal["codeDiff"] = "codeDiff"
+    before: CodeDiffSide
+    after: CodeDiffSide
+
+
 Scene = Annotated[
     TitleScene
     | ComparisonScene
@@ -261,7 +364,15 @@ Scene = Annotated[
     | KeyPointScene
     | BulletsScene
     | CodeScene
-    | CtaScene,
+    | CtaScene
+    | DiagramScene
+    | StepsScene
+    | StatScene
+    | TableScene
+    | QuizScene
+    | TerminalScene
+    | ComplexityScene
+    | CodeDiffScene,
     Field(discriminator="type"),
 ]
 
@@ -269,6 +380,7 @@ Scene = Annotated[
 class ReelDoc(BaseModel):
     meta: ReelMeta
     scenes: list[Scene] = Field(min_length=5, max_length=10)
+    wordTimings: dict[str, object] | None = None
 
     @model_validator(mode="after")
     def _scene_rules(self) -> ReelDoc:

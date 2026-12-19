@@ -224,6 +224,79 @@
       "title": "Chip",
       "type": "object"
     },
+    "CodeDiffScene": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "type": {
+          "const": "codeDiff",
+          "default": "codeDiff",
+          "title": "Type",
+          "type": "string"
+        },
+        "before": {
+          "$ref": "#/$defs/CodeDiffSide"
+        },
+        "after": {
+          "$ref": "#/$defs/CodeDiffSide"
+        }
+      },
+      "required": [
+        "id",
+        "narration",
+        "before",
+        "after"
+      ],
+      "title": "CodeDiffScene",
+      "type": "object"
+    },
+    "CodeDiffSide": {
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "lines": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Lines",
+          "type": "array"
+        }
+      },
+      "required": [
+        "lines"
+      ],
+      "title": "CodeDiffSide",
+      "type": "object"
+    },
     "CodeScene": {
       "properties": {
         "id": {
@@ -459,6 +532,59 @@
       "title": "ComparisonSide",
       "type": "object"
     },
+    "ComplexityScene": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "type": {
+          "const": "complexity",
+          "default": "complexity",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "highlight": {
+          "default": "O(1)",
+          "title": "Highlight",
+          "type": "string"
+        },
+        "curves": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Curves",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "narration"
+      ],
+      "title": "ComplexityScene",
+      "type": "object"
+    },
     "CtaScene": {
       "properties": {
         "id": {
@@ -513,6 +639,152 @@
         "line2"
       ],
       "title": "CtaScene",
+      "type": "object"
+    },
+    "DiagramEdge": {
+      "properties": {
+        "from": {
+          "title": "From",
+          "type": "string"
+        },
+        "to": {
+          "title": "To",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "title": "DiagramEdge",
+      "type": "object"
+    },
+    "DiagramNode": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "icon": {
+          "anyOf": [
+            {
+              "enum": [
+                "spotify",
+                "vscode",
+                "chrome",
+                "apple",
+                "linux",
+                "windows",
+                "note",
+                "download",
+                "scroll",
+                "cpu",
+                "bug",
+                "bolt",
+                "check",
+                "x",
+                "shield",
+                "code",
+                "terminal",
+                "database",
+                "server",
+                "lock",
+                "globe",
+                "layers",
+                "cloud",
+                "box",
+                "alert",
+                "arrow",
+                "plus"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Icon"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "title": "DiagramNode",
+      "type": "object"
+    },
+    "DiagramScene": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "type": {
+          "const": "diagram",
+          "default": "diagram",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/DiagramNode"
+          },
+          "minItems": 1,
+          "title": "Nodes",
+          "type": "array"
+        },
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/DiagramEdge"
+          },
+          "title": "Edges",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "narration",
+        "nodes"
+      ],
+      "title": "DiagramScene",
       "type": "object"
     },
     "IconLabel": {
@@ -728,6 +1000,69 @@
       "title": "ProcessScene",
       "type": "object"
     },
+    "QuizScene": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "type": {
+          "const": "quiz",
+          "default": "quiz",
+          "title": "Type",
+          "type": "string"
+        },
+        "prompt": {
+          "title": "Prompt",
+          "type": "string"
+        },
+        "code": {
+          "default": "",
+          "title": "Code",
+          "type": "string"
+        },
+        "choices": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Choices",
+          "type": "array"
+        },
+        "answer": {
+          "default": 0,
+          "title": "Answer",
+          "type": "integer"
+        },
+        "reveal": {
+          "default": "",
+          "title": "Reveal",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "narration",
+        "prompt"
+      ],
+      "title": "QuizScene",
+      "type": "object"
+    },
     "RaceScene": {
       "properties": {
         "id": {
@@ -817,6 +1152,39 @@
           "default": 1.1,
           "title": "Speed",
           "type": "number"
+        },
+        "theme": {
+          "default": "light",
+          "enum": [
+            "light",
+            "dark"
+          ],
+          "title": "Theme",
+          "type": "string"
+        },
+        "hook": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hook"
+        },
+        "thumbHook": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Thumbhook"
         }
       },
       "required": [
@@ -828,6 +1196,277 @@
         "hashtags"
       ],
       "title": "ReelMeta",
+      "type": "object"
+    },
+    "StatScene": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "type": {
+          "const": "stat",
+          "default": "stat",
+          "title": "Type",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "delta": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Delta"
+        }
+      },
+      "required": [
+        "id",
+        "narration",
+        "value",
+        "label"
+      ],
+      "title": "StatScene",
+      "type": "object"
+    },
+    "StepItem": {
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "StepItem",
+      "type": "object"
+    },
+    "StepsScene": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "type": {
+          "const": "steps",
+          "default": "steps",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/StepItem"
+          },
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "narration",
+        "steps"
+      ],
+      "title": "StepsScene",
+      "type": "object"
+    },
+    "TableScene": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "type": {
+          "const": "table",
+          "default": "table",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "columns": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 2,
+          "title": "Columns",
+          "type": "array"
+        },
+        "rows": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "minItems": 1,
+          "title": "Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "narration",
+        "columns",
+        "rows"
+      ],
+      "title": "TableScene",
+      "type": "object"
+    },
+    "TerminalLine": {
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "TerminalLine",
+      "type": "object"
+    },
+    "TerminalScene": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "type": {
+          "const": "terminal",
+          "default": "terminal",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "default": "bash",
+          "title": "Title",
+          "type": "string"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/TerminalLine"
+          },
+          "minItems": 1,
+          "title": "Lines",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "narration",
+        "lines"
+      ],
+      "title": "TerminalScene",
       "type": "object"
     },
     "ThreadChip": {
@@ -1047,12 +1686,20 @@
           "mapping": {
             "bullets": "#/$defs/BulletsScene",
             "code": "#/$defs/CodeScene",
+            "codeDiff": "#/$defs/CodeDiffScene",
             "comparison": "#/$defs/ComparisonScene",
+            "complexity": "#/$defs/ComplexityScene",
             "cta": "#/$defs/CtaScene",
+            "diagram": "#/$defs/DiagramScene",
             "isolation": "#/$defs/IsolationScene",
             "keypoint": "#/$defs/KeyPointScene",
             "process": "#/$defs/ProcessScene",
+            "quiz": "#/$defs/QuizScene",
             "race": "#/$defs/RaceScene",
+            "stat": "#/$defs/StatScene",
+            "steps": "#/$defs/StepsScene",
+            "table": "#/$defs/TableScene",
+            "terminal": "#/$defs/TerminalScene",
             "threads": "#/$defs/ThreadsScene",
             "title": "#/$defs/TitleScene"
           },
@@ -1088,6 +1735,30 @@
           },
           {
             "$ref": "#/$defs/CtaScene"
+          },
+          {
+            "$ref": "#/$defs/DiagramScene"
+          },
+          {
+            "$ref": "#/$defs/StepsScene"
+          },
+          {
+            "$ref": "#/$defs/StatScene"
+          },
+          {
+            "$ref": "#/$defs/TableScene"
+          },
+          {
+            "$ref": "#/$defs/QuizScene"
+          },
+          {
+            "$ref": "#/$defs/TerminalScene"
+          },
+          {
+            "$ref": "#/$defs/ComplexityScene"
+          },
+          {
+            "$ref": "#/$defs/CodeDiffScene"
           }
         ]
       },
@@ -1095,6 +1766,19 @@
       "minItems": 5,
       "title": "Scenes",
       "type": "array"
+    },
+    "wordTimings": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Wordtimings"
     }
   },
   "required": [

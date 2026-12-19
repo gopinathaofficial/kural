@@ -134,8 +134,10 @@ def make_scene_director(chat: Any, settings: Settings) -> Callable[[ScriptState]
             "category": (brief.domain_tags[0] if brief.domain_tags else "TECH").upper(),
             "title": brief.topic,
             "hashtags": ["#shorts", "#tech"],
-            "voice": "af_heart",
+            "voice": settings.voice,
             "speed": 1.1,
+            "theme": "light",
+            "hook": str((state.get("chosen_hook") or {}).get("text") or brief.topic),
         }
         catalog = [{"type": name, "purpose": purpose} for name, purpose in PATTERN_PURPOSES.items()]
         prompt = render_prompt(

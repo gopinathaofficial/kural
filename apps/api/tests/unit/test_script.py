@@ -222,3 +222,32 @@ def test_pattern_discriminators_match_renderer_registry() -> None:
     assert icon_block is not None
     icon_keys = set(re.findall(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*:", icon_block.group(1), re.M))
     assert set(ICON_NAMES) == icon_keys
+
+
+def test_new_pattern_scenes_validate() -> None:
+    payload = json.loads(json.dumps(FAKE_REEL))
+    payload["meta"]["theme"] = "dark"
+    payload["meta"]["hook"] = "Keys collide"
+    payload["scenes"][2] = {
+        "id": "points",
+        "type": "diagram",
+        "narration": payload["scenes"][2]["narration"],
+        "title": "Lookup path",
+        "nodes": [
+            {"id": "key", "label": "Key", "icon": "code"},
+            {"id": "bucket", "label": "Bucket", "icon": "database"},
+        ],
+        "edges": [{"from": "key", "to": "bucket", "label": "hash"}],
+    }
+    payload["scenes"][3] = {
+        "id": "code",
+        "type": "table",
+        "narration": payload["scenes"][3]["narration"],
+        "title": "Lookup cost",
+        "columns": ["Op", "Hash map", "Tree"],
+        "rows": [["get", "O(1)", "O(log n)"]],
+    }
+    doc = ReelDoc.model_validate(payload)
+    assert doc.meta.theme == "dark"
+    assert doc.scenes[2].type == "diagram"
+    assert doc.scenes[3].type == "table"

@@ -3,12 +3,17 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        populate_by_name=True,
+    )
 
     # LLM (DeepSeek, OpenAI-compatible)
     deepseek_api_key: SecretStr = SecretStr("")
@@ -27,6 +32,10 @@ class Settings(BaseSettings):
     auto_approve: bool = False
     publish_dry_run: bool = True
     health_timeout_s: float = 3.0
+    fake_llm: bool = Field(
+        default=False,
+        validation_alias=AliasChoices("KURAL_FAKE_LLM", "FAKE_LLM", "fake_llm"),
+    )
 
     # Research / budget limits (per run)
     max_parallel_researchers: int = 4
@@ -77,6 +86,7 @@ class Settings(BaseSettings):
     # Branding
     brand: str = "Kural"
     handle: str = Field(default="@kural")
+    voice: str = "af_heart"
 
     @property
     def psycopg_dsn(self) -> str:
