@@ -1,0 +1,1 @@
+"""kural-mcp stdio server."""

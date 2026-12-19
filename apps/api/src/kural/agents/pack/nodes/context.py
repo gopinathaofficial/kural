@@ -72,7 +72,7 @@ def make_context(session: Session | None) -> Any:
 
 def _performance_hints(session: Session) -> list[str]:
     try:
-        from kural.analytics.memory import performance_hints  # type: ignore[import-not-found]
+        from kural.analytics.memory import performance_hints
 
         hints = performance_hints(session)
         if isinstance(hints, list):

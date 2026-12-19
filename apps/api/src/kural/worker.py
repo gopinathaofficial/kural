@@ -109,8 +109,47 @@ async def render_script(ctx: dict[str, Any], script_id: str, render_id: str) -> 
 
 
 async def publish_scheduled(ctx: dict[str, Any]) -> int:
+    # --- ws:F ---
     with session_scope() as session:
         return await publish_due(session)
+    # --- ws:F end ---
+
+
+async def analytics_sync_cron(ctx: dict[str, Any]) -> int:
+    # --- ws:F ---
+    from kural.analytics.sync import sync_due
+
+    with session_scope() as session:
+        return await sync_due(session)
+    # --- ws:F end ---
+
+
+async def inbox_sync_cron(ctx: dict[str, Any]) -> int:
+    # --- ws:F ---
+    from kural.inbox.sync import sync_inbox
+
+    with session_scope() as session:
+        return await sync_inbox(session)
+    # --- ws:F end ---
+
+
+async def weekly_insights_cron(ctx: dict[str, Any]) -> str:
+    # --- ws:F ---
+    from kural.analytics.insights import generate_insights
+
+    with session_scope() as session:
+        report = generate_insights(session)
+        return report.summary
+    # --- ws:F end ---
+
+
+async def instagram_refresh_cron(ctx: dict[str, Any]) -> None:
+    # --- ws:F ---
+    from kural.publish.accounts import refresh_instagram
+
+    with session_scope() as session:
+        await refresh_instagram(session)
+    # --- ws:F end ---
 
 
 # --- ws:B ---
@@ -352,12 +391,24 @@ class WorkerSettings:
         generate_pack,
         regenerate_asset,
         render_asset,
+        # --- ws:F ---
+        analytics_sync_cron,
+        inbox_sync_cron,
+        weekly_insights_cron,
+        instagram_refresh_cron,
+        # --- ws:F end ---
     ]
     cron_jobs: ClassVar[list[Any]] = [
         cron(publish_scheduled, second={0, 30}),
         # --- ws:B ---
         cron(radar_scan, hour={0, 6, 12, 18}, minute=5),
         cron(release_watch, minute={0, 30}),
+        # --- ws:F ---
+        cron(analytics_sync_cron, hour={0, 3, 6, 9, 12, 15, 18, 21}, minute=0),
+        cron(inbox_sync_cron, minute={0, 30}),
+        cron(weekly_insights_cron, weekday=0, hour=3, minute=30),
+        cron(instagram_refresh_cron, hour=4, minute=0),
+        # --- ws:F end ---
     ]
     on_startup = startup
     redis_settings = RedisSettings.from_dsn(get_settings().redis_url)

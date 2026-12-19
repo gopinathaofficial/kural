@@ -37,6 +37,8 @@ dependencies = [
     "browser-use==1.0.12",
     "pypdf>=5.0",
     "python-docx>=1.1",
+    "dateparser>=1.2",
+    "mcp>=1.9",
 ]
 
 [dependency-groups]
@@ -85,5 +87,5 @@ packages = ["kural"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["trafilatura.*", "rank_bm25.*", "googleapiclient.*", "google_auth_oauthlib.*", "google.oauth2.*", "arq.*", "pgvector.*", "ulid.*", "itsdangerous.*", "jiwer.*", "asyncpraw.*", "selectolax.*", "feedparser.*", "youtube_transcript_api.*", "playwright.*", "browser_use.*", "fastembed.*", "pypdf.*", "docx.*"]
+module = ["trafilatura.*", "rank_bm25.*", "googleapiclient.*", "google_auth_oauthlib.*", "google.oauth2.*", "arq.*", "pgvector.*", "ulid.*", "itsdangerous.*", "jiwer.*", "asyncpraw.*", "selectolax.*", "feedparser.*", "youtube_transcript_api.*", "playwright.*", "browser_use.*", "fastembed.*", "pypdf.*", "docx.*", "dateparser.*", "mcp.*"]
 ignore_missing_imports = true
