@@ -1,5 +1,10 @@
-import { PlaceholderPage } from "../Placeholder";
+import { AccountsPanel } from "./Accounts";
 
 export function Page() {
-  return <PlaceholderPage title="Connections" detail="Accounts and browser sessions land in later workstreams." />;
+  return (
+    <div>
+      <h1 className="mb-3 text-lg font-semibold">Connections</h1>
+      <AccountsPanel />
+    </div>
+  );
 }

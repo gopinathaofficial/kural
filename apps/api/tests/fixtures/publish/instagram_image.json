@@ -1,0 +1,5 @@
+[
+  {"method": "POST", "path": "/v21.0/ig-user/media"},
+  {"method": "GET", "path": "/v21.0/container-1"},
+  {"method": "POST", "path": "/v21.0/ig-user/media_publish"}
+]
