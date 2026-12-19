@@ -74,18 +74,25 @@ class FakeSession:
     def commit(self) -> None:
         return None
 
-    def scalars(self, _stmt: object) -> Any:
+    def scalars(self, stmt: object) -> Any:
+        entity = None
+        descriptions = getattr(stmt, "column_descriptions", None)
+        if descriptions:
+            entity = descriptions[0].get("entity")
+
         class _Result:
-            def __init__(self, row: BrandKit) -> None:
+            def __init__(self, row: BrandKit | None) -> None:
                 self.row = row
 
-            def first(self) -> BrandKit:
+            def first(self) -> BrandKit | None:
                 return self.row
 
             def all(self) -> list[BrandKit]:
-                return [self.row]
+                return [self.row] if self.row is not None else []
 
-        return _Result(self.kit)
+        if entity is BrandKit:
+            return _Result(self.kit)
+        return _Result(None)
 
 
 def test_update_bumps_version() -> None:

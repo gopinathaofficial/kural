@@ -149,6 +149,26 @@
           "default": null,
           "title": "Caption"
         },
+        "emotion": {
+          "anyOf": [
+            {
+              "enum": [
+                "neutral",
+                "excited",
+                "curious",
+                "serious",
+                "playful",
+                "emphatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emotion"
+        },
         "type": {
           "const": "bullets",
           "default": "bullets",
@@ -246,6 +266,26 @@
           "default": null,
           "title": "Caption"
         },
+        "emotion": {
+          "anyOf": [
+            {
+              "enum": [
+                "neutral",
+                "excited",
+                "curious",
+                "serious",
+                "playful",
+                "emphatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emotion"
+        },
         "type": {
           "const": "codeDiff",
           "default": "codeDiff",
@@ -318,6 +358,26 @@
           ],
           "default": null,
           "title": "Caption"
+        },
+        "emotion": {
+          "anyOf": [
+            {
+              "enum": [
+                "neutral",
+                "excited",
+                "curious",
+                "serious",
+                "playful",
+                "emphatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emotion"
         },
         "type": {
           "const": "code",
@@ -440,6 +500,26 @@
           "default": null,
           "title": "Caption"
         },
+        "emotion": {
+          "anyOf": [
+            {
+              "enum": [
+                "neutral",
+                "excited",
+                "curious",
+                "serious",
+                "playful",
+                "emphatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emotion"
+        },
         "type": {
           "const": "comparison",
           "default": "comparison",
@@ -554,6 +634,26 @@
           "default": null,
           "title": "Caption"
         },
+        "emotion": {
+          "anyOf": [
+            {
+              "enum": [
+                "neutral",
+                "excited",
+                "curious",
+                "serious",
+                "playful",
+                "emphatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emotion"
+        },
         "type": {
           "const": "complexity",
           "default": "complexity",
@@ -606,6 +706,26 @@
           ],
           "default": null,
           "title": "Caption"
+        },
+        "emotion": {
+          "anyOf": [
+            {
+              "enum": [
+                "neutral",
+                "excited",
+                "curious",
+                "serious",
+                "playful",
+                "emphatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emotion"
         },
         "type": {
           "const": "cta",
@@ -752,6 +872,26 @@
           "default": null,
           "title": "Caption"
         },
+        "emotion": {
+          "anyOf": [
+            {
+              "enum": [
+                "neutral",
+                "excited",
+                "curious",
+                "serious",
+                "playful",
+                "emphatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emotion"
+        },
         "type": {
           "const": "diagram",
           "default": "diagram",
@@ -856,6 +996,26 @@
           "default": null,
           "title": "Caption"
         },
+        "emotion": {
+          "anyOf": [
+            {
+              "enum": [
+                "neutral",
+                "excited",
+                "curious",
+                "serious",
+                "playful",
+                "emphatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emotion"
+        },
         "type": {
           "const": "isolation",
           "default": "isolation",
@@ -899,6 +1059,26 @@
           ],
           "default": null,
           "title": "Caption"
+        },
+        "emotion": {
+          "anyOf": [
+            {
+              "enum": [
+                "neutral",
+                "excited",
+                "curious",
+                "serious",
+                "playful",
+                "emphatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emotion"
         },
         "type": {
           "const": "keypoint",
@@ -972,6 +1152,26 @@
           "default": null,
           "title": "Caption"
         },
+        "emotion": {
+          "anyOf": [
+            {
+              "enum": [
+                "neutral",
+                "excited",
+                "curious",
+                "serious",
+                "playful",
+                "emphatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emotion"
+        },
         "type": {
           "const": "process",
           "default": "process",
@@ -1021,6 +1221,26 @@
           ],
           "default": null,
           "title": "Caption"
+        },
+        "emotion": {
+          "anyOf": [
+            {
+              "enum": [
+                "neutral",
+                "excited",
+                "curious",
+                "serious",
+                "playful",
+                "emphatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emotion"
         },
         "type": {
           "const": "quiz",
@@ -1084,6 +1304,26 @@
           ],
           "default": null,
           "title": "Caption"
+        },
+        "emotion": {
+          "anyOf": [
+            {
+              "enum": [
+                "neutral",
+                "excited",
+                "curious",
+                "serious",
+                "playful",
+                "emphatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emotion"
         },
         "type": {
           "const": "race",
@@ -1205,6 +1445,22 @@
           ],
           "default": null,
           "title": "Brandversion"
+        },
+        "audioMode": {
+          "anyOf": [
+            {
+              "enum": [
+                "tts",
+                "prebuilt"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Audiomode"
         }
       },
       "required": [
@@ -1239,6 +1495,26 @@
           ],
           "default": null,
           "title": "Caption"
+        },
+        "emotion": {
+          "anyOf": [
+            {
+              "enum": [
+                "neutral",
+                "excited",
+                "curious",
+                "serious",
+                "playful",
+                "emphatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emotion"
         },
         "type": {
           "const": "stat",
@@ -1323,6 +1599,26 @@
           "default": null,
           "title": "Caption"
         },
+        "emotion": {
+          "anyOf": [
+            {
+              "enum": [
+                "neutral",
+                "excited",
+                "curious",
+                "serious",
+                "playful",
+                "emphatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emotion"
+        },
         "type": {
           "const": "steps",
           "default": "steps",
@@ -1372,6 +1668,26 @@
           ],
           "default": null,
           "title": "Caption"
+        },
+        "emotion": {
+          "anyOf": [
+            {
+              "enum": [
+                "neutral",
+                "excited",
+                "curious",
+                "serious",
+                "playful",
+                "emphatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emotion"
         },
         "type": {
           "const": "table",
@@ -1460,6 +1776,26 @@
           ],
           "default": null,
           "title": "Caption"
+        },
+        "emotion": {
+          "anyOf": [
+            {
+              "enum": [
+                "neutral",
+                "excited",
+                "curious",
+                "serious",
+                "playful",
+                "emphatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emotion"
         },
         "type": {
           "const": "terminal",
@@ -1565,6 +1901,26 @@
           "default": null,
           "title": "Caption"
         },
+        "emotion": {
+          "anyOf": [
+            {
+              "enum": [
+                "neutral",
+                "excited",
+                "curious",
+                "serious",
+                "playful",
+                "emphatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emotion"
+        },
         "type": {
           "const": "threads",
           "default": "threads",
@@ -1646,6 +2002,26 @@
           ],
           "default": null,
           "title": "Caption"
+        },
+        "emotion": {
+          "anyOf": [
+            {
+              "enum": [
+                "neutral",
+                "excited",
+                "curious",
+                "serious",
+                "playful",
+                "emphatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emotion"
         },
         "type": {
           "const": "title",

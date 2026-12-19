@@ -1,15 +1,32 @@
-"""GPU gateway. S0 exposes health and status only; engines land in later workstreams."""
+"""GPU gateway: health, status, queued engine proxy, and job polling."""
 
 from __future__ import annotations
 
 import json
 import subprocess
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-app = FastAPI(title="Kural GPU", version="0.1.0")
+from kural_gpu.manager import EngineManager
+from kural_gpu.protocol import (
+    AlignRequest,
+    DenoiseRequest,
+    EmbedRequest,
+    EnrollRequest,
+    FacesRequest,
+    GenerateImageRequest,
+    SimilarityRequest,
+    SynthesizeRequest,
+    TranscribeRequest,
+)
+from kural_gpu.queue import JobQueue
+
+manager = EngineManager()
+jobs = JobQueue()
 
 _PROBE = """
 import json
@@ -29,11 +46,6 @@ class HealthResponse(BaseModel):
     cuda: bool
     device: str
     vram_total_mb: int
-
-
-class StatusResponse(BaseModel):
-    loaded: None = None
-    queue: list[Any]
 
 
 def _system_python() -> str:
@@ -65,6 +77,40 @@ def probe_cuda() -> dict[str, Any]:
     return {"cuda": False, "device": "", "vram_total_mb": 0}
 
 
+def gpu_memory() -> dict[str, int]:
+    try:
+        raw = subprocess.check_output(
+            [
+                "nvidia-smi",
+                "--query-gpu=memory.used,memory.total",
+                "--format=csv,noheader,nounits",
+            ],
+            timeout=10,
+            stderr=subprocess.DEVNULL,
+        )
+        line = raw.decode().strip().splitlines()[0]
+        used, total = [int(float(part.strip())) for part in line.split(",")[:2]]
+        return {"used_mb": used, "total_mb": total}
+    except Exception:
+        probed = probe_cuda()
+        return {"used_mb": 0, "total_mb": int(probed.get("vram_total_mb") or 0)}
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    jobs.start()
+    manager.start_reaper()
+    try:
+        yield
+    finally:
+        await jobs.stop()
+        await manager.stop_reaper()
+        await manager.stop_all()
+
+
+app = FastAPI(title="Kural GPU", version="0.1.0", lifespan=lifespan)
+
+
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     probed = probe_cuda()
@@ -76,6 +122,101 @@ def health() -> HealthResponse:
     )
 
 
-@app.get("/status", response_model=StatusResponse)
-def status() -> StatusResponse:
-    return StatusResponse(loaded=None, queue=[])
+@app.get("/status")
+def status() -> dict[str, Any]:
+    return {
+        "engines": manager.status_engines(),
+        "gpu": gpu_memory(),
+        "queue": jobs.snapshot(),
+        "loaded": None,
+    }
+
+
+@app.get("/jobs/{job_id}")
+def job_status(job_id: str) -> dict[str, Any]:
+    record = jobs.get(job_id)
+    if record is None:
+        raise HTTPException(404, "job not found")
+    return record
+
+
+async def _enqueue(
+    kind: str, priority: int, fn: Callable[[], Awaitable[dict[str, Any]]]
+) -> dict[str, Any]:
+    try:
+        return await jobs.submit(kind, priority, fn)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(500, str(exc)) from exc
+
+
+@app.post("/voice/enroll")
+async def voice_enroll(body: EnrollRequest) -> dict[str, Any]:
+    payload = body.model_dump()
+    return await _enqueue(
+        "voice.enroll", 1, lambda: manager.call("voice", "/voice/enroll", payload)
+    )
+
+
+@app.post("/voice/synthesize")
+async def voice_synthesize(body: SynthesizeRequest) -> dict[str, Any]:
+    return await _enqueue(
+        "voice.synthesize",
+        int(body.priority),
+        lambda: manager.call("voice", "/voice/synthesize", body.model_dump()),
+    )
+
+
+@app.post("/audio/denoise")
+async def audio_denoise(body: DenoiseRequest) -> dict[str, Any]:
+    payload = body.model_dump()
+    return await _enqueue(
+        "audio.denoise", 1, lambda: manager.call("voice", "/audio/denoise", payload)
+    )
+
+
+@app.post("/speaker/similarity")
+async def speaker_similarity(body: SimilarityRequest) -> dict[str, Any]:
+    return await _enqueue(
+        "speaker.similarity",
+        1,
+        lambda: manager.call("voice", "/speaker/similarity", body.model_dump()),
+    )
+
+
+@app.post("/embed")
+async def embed(body: EmbedRequest) -> dict[str, Any]:
+    return await _enqueue("embed", 2, lambda: manager.call("embed", "/embed", body.model_dump()))
+
+
+@app.post("/asr/transcribe")
+async def asr_transcribe(body: TranscribeRequest) -> dict[str, Any]:
+    return await _enqueue(
+        "asr.transcribe",
+        1,
+        lambda: manager.call("asr", "/asr/transcribe", body.model_dump()),
+    )
+
+
+@app.post("/asr/align")
+async def asr_align(body: AlignRequest) -> dict[str, Any]:
+    payload = body.model_dump()
+    return await _enqueue("asr.align", 1, lambda: manager.call("asr", "/asr/align", payload))
+
+
+@app.post("/vision/faces")
+async def vision_faces(body: FacesRequest) -> dict[str, Any]:
+    return await _enqueue(
+        "vision.faces",
+        2,
+        lambda: manager.call("vision", "/vision/faces", body.model_dump()),
+    )
+
+
+@app.post("/image/generate")
+async def image_generate(body: GenerateImageRequest) -> dict[str, Any]:
+    payload = body.model_dump()
+    return await _enqueue(
+        "image.generate", 2, lambda: manager.call("image", "/image/generate", payload)
+    )
