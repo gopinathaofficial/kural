@@ -49,6 +49,8 @@ asyncio_default_fixture_loop_scope = "function"
 addopts = "-m 'not network'"
 markers = [
     "network: test hits the real network (deselected by default)",
+    "db: needs compose Postgres",
+    "e2e: runs against a live docker compose stack",
 ]
 
 [tool.ruff]
@@ -67,5 +69,5 @@ packages = ["kural"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["trafilatura.*", "rank_bm25.*", "googleapiclient.*", "google_auth_oauthlib.*", "arq.*"]
+module = ["trafilatura.*", "rank_bm25.*", "googleapiclient.*", "google_auth_oauthlib.*", "google.oauth2.*", "arq.*"]
 ignore_missing_imports = true

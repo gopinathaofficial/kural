@@ -36,6 +36,7 @@ def build_research_graph(
     search: SearchProvider,
     fetch: FetchFn,
     settings: Settings | None = None,
+    checkpointer: Any | None = None,
 ) -> Any:
     cfg = settings or get_settings()
     graph = StateGraph(ResearchState)
@@ -56,7 +57,7 @@ def build_research_graph(
     graph.add_edge("synthesizer", "gap_check")
     graph.add_conditional_edges("gap_check", _route_after_gap)
     graph.add_edge("fact_checker", END)
-    return graph.compile()
+    return graph.compile(checkpointer=checkpointer)
 
 
 def run_research(
@@ -73,6 +74,8 @@ def run_research(
     fetch: Callable[[str], FetchResult] | None = None,
     budget: RunBudget | None = None,
     settings: Settings | None = None,
+    checkpointer: Any | None = None,
+    thread_id: str | None = None,
 ) -> dict[str, Any]:
     """Run the research subgraph and return the final state, including ``report``."""
     cfg = settings or get_settings()
@@ -89,6 +92,7 @@ def run_research(
         search=search_provider or SearxngSearch(settings=cfg),
         fetch=fetch or (lambda url: fetch_url(url, data_dir=cfg.data_dir)),
         settings=cfg,
+        checkpointer=checkpointer,
     )
     initial: ResearchState = {
         "topic": topic,
@@ -105,8 +109,18 @@ def run_research(
     if target_seconds is not None:
         initial["target_seconds"] = target_seconds
 
+    config = {"configurable": {"thread_id": thread_id or f"{rid}:research"}}
     with budget_scope(active_budget):
-        final = graph.invoke(initial)
+        if checkpointer is None:
+            final = graph.invoke(initial)
+        else:
+            snapshot = graph.get_state(config)
+            if snapshot.next:
+                final = graph.invoke(None, config)
+            elif snapshot.values and snapshot.values.get("report"):
+                final = snapshot.values
+            else:
+                final = graph.invoke(initial, config)
     state = dict(final)
     state["run_id"] = rid
     state["budget_used"] = active_budget.snapshot()

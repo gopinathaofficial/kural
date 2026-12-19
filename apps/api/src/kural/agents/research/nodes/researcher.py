@@ -103,9 +103,11 @@ def _collect(
             previous = hits.get(item.url)
             if previous is None or item.score > previous.score:
                 hits[item.url] = item
-    ranked = sorted(hits.values(), key=lambda row: row.score, reverse=True)[:4]
-
     by_id = {source.id: source for source in existing}
+    # Fetch more than the first four when unique sources are still thin.
+    # The e2e bar is six distinct sources, and some pages extract empty.
+    take = 8 if len(by_id) < 6 else 4
+    ranked = sorted(hits.values(), key=lambda row: row.score, reverse=True)[:take]
     for item in ranked:
         if budget is not None and not budget.can_fetch():
             break

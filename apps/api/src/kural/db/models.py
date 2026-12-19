@@ -1,11 +1,51 @@
-"""ORM models. Tables are created by Alembic migrations (M6)."""
+"""ORM models. Tables are created by Alembic migrations."""
 
 from datetime import datetime
 
-from sqlalchemy import JSON, DateTime, Float, Integer, String, Text
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    Float,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from kural.db.base import Base
+
+RUN_STATUSES = (
+    "queued",
+    "researching",
+    "scripting",
+    "awaiting_script_approval",
+    "rendering",
+    "qa",
+    "awaiting_publish_approval",
+    "publishing",
+    "done",
+    "failed",
+)
+TERMINAL_STATUSES = frozenset({"done", "failed"})
+
+
+class Run(Base):
+    __tablename__ = "runs"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    topic: Mapped[str] = mapped_column(Text)
+    brief: Mapped[dict[str, object]] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(64), default="queued", index=True)
+    thread_id: Mapped[str] = mapped_column(String(64), default="")
+    cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    auto_approve: Mapped[bool] = mapped_column(Boolean, default=False)
+    resume_payload: Mapped[dict[str, object] | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class LlmCall(Base):
@@ -59,3 +99,52 @@ class ReportRow(Base):
 
     run_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     report: Mapped[dict[str, object]] = mapped_column(JSON)
+
+
+class ScriptRow(Base):
+    __tablename__ = "scripts"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    run_id: Mapped[str] = mapped_column(String(64), index=True)
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    reel_doc: Mapped[dict[str, object]] = mapped_column(JSON)
+    critic: Mapped[dict[str, object] | None] = mapped_column(JSON, nullable=True)
+    captions: Mapped[dict[str, object] | None] = mapped_column(JSON, nullable=True)
+    approved: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class RenderRow(Base):
+    __tablename__ = "renders"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    script_id: Mapped[str] = mapped_column(String(64), index=True)
+    status: Mapped[str] = mapped_column(String(32), default="queued")
+    progress: Mapped[float] = mapped_column(Float, default=0.0)
+    mp4_path: Mapped[str | None] = mapped_column(Text, nullable=True)
+    thumb_path: Mapped[str | None] = mapped_column(Text, nullable=True)
+    qa: Mapped[dict[str, object] | None] = mapped_column(JSON, nullable=True)
+
+
+class PostRow(Base):
+    __tablename__ = "posts"
+    __table_args__ = (UniqueConstraint("render_id", "platform", name="uq_posts_render_platform"),)
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    render_id: Mapped[str] = mapped_column(String(64), index=True)
+    platform: Mapped[str] = mapped_column(String(32))
+    status: Mapped[str] = mapped_column(String(32), default="pending")
+    external_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    scheduled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    captions: Mapped[dict[str, object] | None] = mapped_column(JSON, nullable=True)
+
+
+class OAuthToken(Base):
+    __tablename__ = "oauth_tokens"
+
+    platform: Mapped[str] = mapped_column(String(32), primary_key=True)
+    blob: Mapped[bytes] = mapped_column(LargeBinary)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )

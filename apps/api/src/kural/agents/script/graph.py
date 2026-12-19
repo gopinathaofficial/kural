@@ -29,6 +29,7 @@ def build_script_graph(
     chat: Any,
     reasoner: Any,
     settings: Settings | None = None,
+    checkpointer: Any | None = None,
 ) -> Any:
     cfg = settings or get_settings()
     graph = StateGraph(ScriptState)
@@ -46,7 +47,7 @@ def build_script_graph(
     graph.add_conditional_edges("validate", _after_validate)
     graph.add_conditional_edges("critic", _after_critic)
     graph.add_edge("caption_writer", END)
-    return graph.compile()
+    return graph.compile(checkpointer=checkpointer)
 
 
 def run_script(
@@ -58,6 +59,8 @@ def run_script(
     reasoner: Any | None = None,
     budget: RunBudget | None = None,
     settings: Settings | None = None,
+    checkpointer: Any | None = None,
+    thread_id: str | None = None,
 ) -> dict[str, Any]:
     """Run the script subgraph and return state containing ``reel`` and ``captions``."""
     cfg = settings or get_settings()
@@ -76,6 +79,7 @@ def run_script(
         chat=chat or get_llm("chat"),
         reasoner=reasoner or get_llm("reasoner"),
         settings=cfg,
+        checkpointer=checkpointer,
     )
     initial: ScriptState = {
         "report": report_model.model_dump(),
@@ -85,8 +89,18 @@ def run_script(
         "sources": sources or [],
         "visited": [],
     }
+    config = {"configurable": {"thread_id": thread_id or "script"}}
     with budget_scope(active_budget):
-        final = graph.invoke(initial)
+        if checkpointer is None:
+            final = graph.invoke(initial)
+        else:
+            snapshot = graph.get_state(config)
+            if snapshot.next:
+                final = graph.invoke(None, config)
+            elif snapshot.values and snapshot.values.get("reel"):
+                final = snapshot.values
+            else:
+                final = graph.invoke(initial, config)
     state = dict(final)
     state["budget_used"] = active_budget.snapshot()
     return state
