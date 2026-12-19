@@ -1,0 +1,11 @@
+[project]
+name = "kural-gpu-embed"
+version = "0.1.0"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "sentence-transformers>=3.0",
+    "torch==2.6.0",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pydantic>=2.8",
+]

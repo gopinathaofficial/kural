@@ -1,1 +1,1 @@
-"""Engine slot. Workstreams C, D, and E add voice, asr, vision, and image engines here."""
+"""Engine servers. C owns voice, speaker, denoise, and embed; D and E add asr, vision, and image."""
