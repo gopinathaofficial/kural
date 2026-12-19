@@ -1,0 +1,61 @@
+{
+  "meta": {
+    "slug": "codeDiff",
+    "brand": "C/",
+    "handle": "@yourhandle",
+    "category": "PATTERNS",
+    "title": "Lock the counter",
+    "hashtags": [
+      "#kural"
+    ],
+    "voice": "af_heart",
+    "speed": 1.1,
+    "theme": "light"
+  },
+  "scenes": [
+    {
+      "id": "title",
+      "type": "title",
+      "narration": "Lock the counter.",
+      "eyebrow": "PATTERN",
+      "headline": "Lock the counter",
+      "sub": "codeDiff"
+    },
+    {
+      "id": "diff",
+      "type": "codeDiff",
+      "narration": "Wrap the shared update in a lock.",
+      "before": {
+        "label": "before",
+        "lines": [
+          "count += 1"
+        ]
+      },
+      "after": {
+        "label": "after",
+        "lines": [
+          "lock()",
+          "count += 1",
+          "unlock()"
+        ]
+      }
+    },
+    {
+      "id": "takeaway",
+      "type": "keypoint",
+      "narration": "That is the pattern.",
+      "eyebrow": "TAKEAWAY",
+      "term": "Lock the counter",
+      "definition": "fixture still"
+    },
+    {
+      "id": "cta",
+      "type": "cta",
+      "narration": "Follow for more simple tech recipes.",
+      "kicker": "DONE",
+      "line1": "Pattern",
+      "line2": "ok.",
+      "follow": "Follow"
+    }
+  ]
+}

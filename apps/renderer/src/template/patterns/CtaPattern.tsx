@@ -3,14 +3,15 @@ import { useSceneTimeline } from "../gsapScrub";
 import { F } from "../fonts";
 import { C, E, R } from "../theme";
 import { Eyebrow } from "../primitives/Card";
-import { TL, wordLocal, type SceneT } from "../timeline";
+import { wordLocal, type SceneT } from "../timeline";
+import { useTimeline } from "../timeline-context";
 
 type Props = { kicker?: string; line1?: string; line2?: string; follow?: string };
 
 export const CtaPattern: React.FC<{ scene: SceneT }> = ({ scene }) => {
   const p = scene as unknown as Props;
   const scope = useRef<HTMLDivElement>(null);
-  const { handle, hashtags, brand } = TL.meta;
+  const { handle, hashtags, brand } = useTimeline().meta;
 
   const followT = wordLocal(scene, "Follow").start;
   const moreT = wordLocal(scene, "more").start;

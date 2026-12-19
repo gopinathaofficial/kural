@@ -9,8 +9,7 @@ type Node = { icon: string; label: string };
 type Props = { crash?: Node; keep?: Node };
 
 const CARD_W = 460;
-const CARD_H = 560;
-const CARD_TOP = 420;
+const CARD_TOP = 430;
 
 export const IsolationPattern: React.FC<{ scene: SceneT }> = ({ scene }) => {
   const p = scene as unknown as Props;
@@ -31,28 +30,26 @@ export const IsolationPattern: React.FC<{ scene: SceneT }> = ({ scene }) => {
   return (
     <div ref={scope} style={{ position: "absolute", inset: 0 }}>
       {/* crashing process */}
-      <div data-anim="crashCard" style={{ position: "absolute", left: 60, top: CARD_TOP, width: CARD_W, height: CARD_H, borderRadius: R.xl, background: C.card, border: `2px solid ${C.red}`, boxShadow: C.shadowLg, display: "flex", flexDirection: "column", alignItems: "center", padding: "46px 30px 30px", boxSizing: "border-box", opacity: 0 }}>
+      <div data-anim="crashCard" style={{ position: "absolute", left: 60, top: CARD_TOP, width: CARD_W, borderRadius: R.xl, background: C.card, border: `2px solid ${C.red}`, boxShadow: C.shadowLg, display: "flex", flexDirection: "column", alignItems: "center", padding: "46px 30px 36px", boxSizing: "border-box", opacity: 0 }}>
         <div style={{ width: 108, height: 108, borderRadius: 30, background: C.redSoft, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <Icon name={p.crash?.icon ?? "box"} size={64} />
         </div>
         <div style={{ marginTop: 20, fontFamily: F.sans, fontWeight: 700, fontSize: 36, color: C.ink }}>{p.crash?.label}</div>
         <div style={{ marginTop: 8, fontFamily: F.mono, fontSize: 20, color: C.muted }}>own memory</div>
-        <div style={{ flex: 1 }} />
-        <div style={{ background: C.redSoft, border: `1.5px solid ${C.red}`, color: C.red, borderRadius: R.pill, padding: "12px 26px", fontFamily: F.mono, fontWeight: 700, fontSize: 24, letterSpacing: 1 }}>CRASHED</div>
+        <div style={{ marginTop: 36, background: C.redSoft, border: `1.5px solid ${C.red}`, color: C.red, borderRadius: R.pill, padding: "12px 26px", fontFamily: F.mono, fontWeight: 700, fontSize: 24, letterSpacing: 1 }}>CRASHED</div>
         <div data-anim="xMark" style={{ position: "absolute", top: 140, right: 36, opacity: 0 }}>
           <Icon name="x" size={96} color={C.red} />
         </div>
       </div>
 
       {/* surviving process */}
-      <div data-anim="keepCard" style={{ position: "absolute", left: 600, top: CARD_TOP, width: CARD_W, height: CARD_H, borderRadius: R.xl, background: C.card, border: `2px solid ${C.green}`, boxShadow: C.shadowLg, display: "flex", flexDirection: "column", alignItems: "center", padding: "46px 30px 30px", boxSizing: "border-box", opacity: 0 }}>
+      <div data-anim="keepCard" style={{ position: "absolute", left: 600, top: CARD_TOP, width: CARD_W, borderRadius: R.xl, background: C.card, border: `2px solid ${C.green}`, boxShadow: C.shadowLg, display: "flex", flexDirection: "column", alignItems: "center", padding: "46px 30px 36px", boxSizing: "border-box", opacity: 0 }}>
         <div style={{ width: 108, height: 108, borderRadius: 30, background: C.greenSoft, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <Icon name={p.keep?.icon ?? "note"} size={64} />
         </div>
         <div style={{ marginTop: 20, fontFamily: F.sans, fontWeight: 700, fontSize: 36, color: C.ink }}>{p.keep?.label}</div>
         <div style={{ marginTop: 8, fontFamily: F.mono, fontSize: 20, color: C.muted }}>own memory</div>
-        <div style={{ flex: 1 }} />
-        <div style={{ background: C.greenSoft, border: `1.5px solid ${C.green}`, color: C.green, borderRadius: R.pill, padding: "12px 26px", fontFamily: F.mono, fontWeight: 700, fontSize: 24, letterSpacing: 1 }}>KEEPS PLAYING</div>
+        <div style={{ marginTop: 36, background: C.greenSoft, border: `1.5px solid ${C.green}`, color: C.green, borderRadius: R.pill, padding: "12px 26px", fontFamily: F.mono, fontWeight: 700, fontSize: 24, letterSpacing: 1 }}>KEEPS PLAYING</div>
         <div data-anim="checkMark" style={{ position: "absolute", top: 140, right: 36, opacity: 0 }}>
           <Icon name="check" size={96} color={C.green} />
         </div>

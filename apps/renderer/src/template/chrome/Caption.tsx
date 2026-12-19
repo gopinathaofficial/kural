@@ -2,7 +2,7 @@ import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { F } from "../fonts";
 import { C } from "../theme";
-import { TL } from "../timeline";
+import { useTimeline } from "../timeline-context";
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
@@ -11,8 +11,9 @@ export const Caption: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
+  const timeline = useTimeline();
 
-  const chunk = TL.chunks.find((c) => t >= c.start && t < c.end);
+  const chunk = timeline.chunks.find((c) => t >= c.start && t < c.end);
   if (!chunk) return null;
 
   return (

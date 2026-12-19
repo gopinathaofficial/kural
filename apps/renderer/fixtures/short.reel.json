@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "slug": "short",
+    "brand": "C/",
+    "handle": "@yourhandle",
+    "category": "OS BASICS",
+    "title": "Short pipeline check",
+    "hashtags": ["#kural"],
+    "voice": "af_heart",
+    "speed": 1.1
+  },
+  "scenes": [
+    {
+      "id": "title",
+      "type": "title",
+      "narration": "A short check of the render pipeline.",
+      "eyebrow": "PIPELINE",
+      "headline": "Short check",
+      "sub": "two scenes only",
+      "hint": "USED FOR QUEUE TESTS"
+    },
+    {
+      "id": "cta",
+      "type": "cta",
+      "narration": "Follow for more simple tech recipes.",
+      "kicker": "DONE",
+      "line1": "Pipeline",
+      "line2": "ok.",
+      "follow": "Follow"
+    }
+  ]
+}

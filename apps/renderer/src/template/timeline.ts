@@ -1,5 +1,3 @@
-import raw from "./timeline.generated.json";
-
 export type WordT = { w: string; start: number; end: number };
 export type Chunk = { text: string; start: number; end: number; words: WordT[] };
 
@@ -11,6 +9,9 @@ export type SceneT = {
   duration: number;
   fromFrame: number;
   durationInFrames: number;
+  /** Absolute URL or Remotion static path of the scene voiceover. */
+  audioFile?: string;
+  /** Legacy studio timelines stored the voiceover path here. Code scenes also use `file` as a filename. */
   file?: string;
   narration?: string;
   words: WordT[];
@@ -27,6 +28,11 @@ export type MetaT = {
   music: string;
   voice?: string;
   speed?: number;
+  /** light (default) or dark. */
+  theme?: "light" | "dark";
+  /** Optional bold hook text drawn on the thumbnail. */
+  hook?: string;
+  thumbHook?: string;
 };
 
 export type TimelineT = {
@@ -40,10 +46,12 @@ export type TimelineT = {
   chunks: Chunk[];
 };
 
-export const TL = raw as unknown as TimelineT;
+export type ReelProps = {
+  timeline: TimelineT;
+};
 
-export const sceneById = (id: string): SceneT => {
-  const sc = TL.scenes.find((s) => s.id === id);
+export const sceneById = (timeline: TimelineT, id: string): SceneT => {
+  const sc = timeline.scenes.find((s) => s.id === id);
   if (!sc) throw new Error(`Unknown scene: ${id}`);
   return sc;
 };
@@ -69,3 +77,15 @@ export const wordLocal = (
     end: Math.max(0, hit.end - scene.start),
   };
 };
+
+/** Voiceover path: prefer audioFile, else a legacy wav `file`. */
+export const sceneAudioSrc = (scene: SceneT): string | undefined => {
+  if (typeof scene.audioFile === "string" && scene.audioFile) return scene.audioFile;
+  if (typeof scene.file === "string" && (scene.file.startsWith("http") || scene.file.endsWith(".wav"))) {
+    return scene.file;
+  }
+  return undefined;
+};
+
+export const isRemoteSrc = (src: string): boolean =>
+  src.startsWith("http://") || src.startsWith("https://") || src.startsWith("/");

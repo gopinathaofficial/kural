@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "slug": "table",
+    "brand": "C/",
+    "handle": "@yourhandle",
+    "category": "PATTERNS",
+    "title": "Lookup cost",
+    "hashtags": [
+      "#kural"
+    ],
+    "voice": "af_heart",
+    "speed": 1.1,
+    "theme": "light"
+  },
+  "scenes": [
+    {
+      "id": "title",
+      "type": "title",
+      "narration": "Lookup cost.",
+      "eyebrow": "PATTERN",
+      "headline": "Lookup cost",
+      "sub": "table"
+    },
+    {
+      "id": "table",
+      "type": "table",
+      "narration": "A hash map looks up in constant time. A tree does not.",
+      "title": "Lookup cost",
+      "columns": [
+        "Op",
+        "Hash map",
+        "Tree"
+      ],
+      "rows": [
+        [
+          "get",
+          "O(1)",
+          "O(log n)"
+        ],
+        [
+          "put",
+          "O(1)",
+          "O(log n)"
+        ],
+        [
+          "scan",
+          "O(n)",
+          "O(n)"
+        ]
+      ]
+    },
+    {
+      "id": "takeaway",
+      "type": "keypoint",
+      "narration": "That is the pattern.",
+      "eyebrow": "TAKEAWAY",
+      "term": "Lookup cost",
+      "definition": "fixture still"
+    },
+    {
+      "id": "cta",
+      "type": "cta",
+      "narration": "Follow for more simple tech recipes.",
+      "kicker": "DONE",
+      "line1": "Pattern",
+      "line2": "ok.",
+      "follow": "Follow"
+    }
+  ]
+}

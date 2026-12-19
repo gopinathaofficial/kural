@@ -21,6 +21,8 @@ RUN npx remotion browser ensure
 
 ENV NODE_ENV=production \
     RENDERER_PORT=3100 \
+    RENDERER_ORIGIN=http://127.0.0.1:3100 \
+    RENDER_CONCURRENCY=2 \
     DATA_DIR=/data \
     HF_HOME=/root/.cache/huggingface
 

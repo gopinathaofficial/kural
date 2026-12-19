@@ -25,7 +25,7 @@ export const KeyPointPattern: React.FC<{ scene: SceneT }> = ({ scene }) => {
       <div style={{ position: "absolute", top: 360, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
         <div data-anim="eyebrow" style={{ opacity: 0 }}><Eyebrow accent={accent}>{p.eyebrow ?? "KEY TAKEAWAY"}</Eyebrow></div>
       </div>
-      <div data-anim="card" style={{ position: "absolute", left: 140, right: 140, top: 470, borderRadius: R.xl, background: C.card, border: `2px solid ${accent}`, boxShadow: C.shadowLg, padding: "70px 40px", display: "flex", flexDirection: "column", alignItems: "center", opacity: 0 }}>
+      <div data-anim="card" style={{ position: "absolute", left: 140, right: 140, top: 470, borderRadius: R.xl, background: C.card, border: `2px solid ${accent}`, boxShadow: C.shadowLg, padding: "48px 40px", display: "flex", flexDirection: "column", alignItems: "center", opacity: 0 }}>
         <div data-anim="term" style={{ fontFamily: F.display, fontWeight: 700, fontSize: 84, letterSpacing: -1.5, color: C.ink, textAlign: "center", lineHeight: 1.05, opacity: 0 }}>{p.term}</div>
         <div style={{ width: 120, height: 4, borderRadius: 2, background: accent, margin: "30px 0 26px" }} />
         <div data-anim="def" style={{ fontFamily: F.sans, fontWeight: 600, fontSize: 36, color: C.muted, textAlign: "center", lineHeight: 1.3, opacity: 0 }}>{p.definition}</div>

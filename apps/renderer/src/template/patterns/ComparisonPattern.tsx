@@ -12,8 +12,7 @@ type Side = { title: string; sub?: string; accent?: string; rows?: Row[]; note?:
 type Props = { left?: Side; right?: Side; vs?: string };
 
 const CARD_W = 460;
-const CARD_H = 620;
-const CARD_TOP = 360;
+const CARD_TOP = 380;
 
 const SideCard: React.FC<{ side: Side }> = ({ side }) => {
   const accent = accentOf(side.accent);
@@ -21,7 +20,6 @@ const SideCard: React.FC<{ side: Side }> = ({ side }) => {
     <div
       style={{
         width: CARD_W,
-        height: CARD_H,
         borderRadius: R.xl,
         background: C.card,
         border: `2px solid ${accent}`,
@@ -36,7 +34,7 @@ const SideCard: React.FC<{ side: Side }> = ({ side }) => {
       <div style={{ fontFamily: F.display, fontWeight: 700, fontSize: 44, letterSpacing: -0.5, color: accent, textAlign: "center", lineHeight: 1.05 }}>{side.title}</div>
       {side.sub && <div style={{ marginTop: 6, fontFamily: F.mono, fontSize: 19, color: C.muted, letterSpacing: 0.3 }}>{side.sub}</div>}
 
-      <div style={{ flex: 1, width: "100%", display: "flex", flexDirection: "column", justifyContent: "center", gap: 18, marginTop: 20 }}>
+      <div style={{ width: "100%", display: "flex", flexDirection: "column", justifyContent: "center", gap: 18, marginTop: 22 }}>
         {side.rows?.map((r, i) => (
           <div key={i} data-anim="row" style={{ display: "flex", alignItems: "center", gap: 16, opacity: 0 }}>
             <NodeIcon icon={<Icon name={r.icon} size={34} color={accent} />} size={64} radius={18} accent={accent} />
@@ -80,7 +78,7 @@ export const ComparisonPattern: React.FC<{ scene: SceneT }> = ({ scene }) => {
         style={{
           position: "absolute",
           left: 540 - 48,
-          top: CARD_TOP + CARD_H / 2 - 48,
+          top: CARD_TOP + 168,
           width: 96,
           height: 96,
           borderRadius: "50%",
