@@ -48,12 +48,62 @@ cp .env.example .env          # fill in DEEPSEEK_API_KEY, FERNET_KEY, ...
 make up                       # docker compose up -d --build
 curl localhost:8000/api/health
 # {"status":"ok","db":true,"redis":true,"searxng":true,"renderer":true}
-open http://localhost:5173
 ```
+
+Open the UI at [http://localhost:5173](http://localhost:5173). Create a run from **New Run**, then follow Live, Research, Script, Video, and Publish.
 
 On WSL2 this needs a Docker engine (Docker Desktop or a native engine). Give it at least 8 GB of memory for rendering.
 
-If Docker Desktop's WSL integration is off for your distro, `docker` inside WSL is only a shim and prints "could not be found in this WSL 2 distro". You can either turn on integration (Settings → Resources → WSL integration) or use the Windows client: `make up COMPOSE="docker.exe compose"`. The stack uses no host bind mounts, so both work. The SearXNG settings are baked into the `searxng` image, so run `docker compose build searxng` after editing `infra/searxng/settings.yml`.
+If Docker Desktop's WSL integration is off for your distro, `docker` inside WSL is only a shim and prints "could not be found in this WSL 2 distro". Use the Windows client:
+
+```bash
+make up COMPOSE="docker.exe compose"
+# or
+docker.exe compose up -d --build
+```
+
+`docker.exe` and `docker.exe compose` talk to Docker Desktop. The Linux `docker` binary in this WSL distro is a stub. The stack uses named volumes, so both clients work once the engine is up. The SearXNG settings are baked into the `searxng` image, so run `docker compose build searxng` after editing `infra/searxng/settings.yml`.
+
+Postgres is published on `localhost:5432` and Redis on `localhost:6379` so host-side tests can reach the compose services.
+
+### DeepSeek
+
+Put a key from [platform.deepseek.com](https://platform.deepseek.com) in `.env`:
+
+```
+DEEPSEEK_API_KEY=sk-...
+```
+
+If the key is empty, a run fails with a clear error unless `KURAL_FAKE_LLM=1`. Fake mode uses canned research and script JSON so the UI and e2e can run without DeepSeek. Search, fetch, render, and QA still run for real.
+
+### Google app (YouTube Shorts)
+
+1. Create a Google Cloud project and enable **YouTube Data API v3**.
+2. Configure the OAuth consent screen (External, add yourself as a test user).
+3. Create an OAuth client of type **Web application**.
+4. Add authorized redirect URI `http://localhost:8000/api/auth/youtube/callback`.
+5. Put `YT_CLIENT_ID` and `YT_CLIENT_SECRET` in `.env`.
+6. In the UI Settings page, click Connect YouTube. Uploads default to `YT_PRIVACY_STATUS=private`.
+
+### Meta app (Instagram Reels)
+
+1. Use an Instagram Business or Creator account linked to a Facebook Page.
+2. Create a Meta app and add the Instagram Graph API with `instagram_business_content_publish`.
+3. Generate a long-lived user token and paste it in Settings. Set `IG_USER_ID` to the Instagram professional account id.
+4. Tokens are stored encrypted with `FERNET_KEY`. Refresh the token before day 50.
+
+Leave `PUBLISH_DRY_RUN=true` until those credentials exist. Dry-run records two posts and makes no YouTube or Instagram calls.
+
+### Data backup
+
+Named volume `kural-data` holds `/data` (renders, cache, settings). Volume `pgdata` holds Postgres. To back up:
+
+```bash
+docker.exe run --rm -v kural_kural-data:/data -v "$PWD/backup:/backup" alpine tar czf /backup/kural-data.tgz -C /data .
+docker.exe exec kural-postgres-1 pg_dump -U kural kural > backup/kural.sql
+```
+
+`make e2e` runs the full loop against a live stack. It needs `DEEPSEEK_API_KEY` or `KURAL_FAKE_LLM=1`. The timeout is 30 minutes.
 
 ## Development
 
@@ -71,7 +121,7 @@ cd apps/renderer && npm install
 | `make down`    | Stop services                                                         |
 | `make logs`    | Follow service logs                                                   |
 | `make test`    | API unit tests (pytest), web and renderer type checks                 |
-| `make e2e`     | Tests against a running stack (`tests/e2e`)                           |
+| `make e2e`     | Full loop against a live stack (`tests/e2e`, 30 min timeout)          |
 | `make schema`  | Export the ReelDoc JSON Schema to `apps/renderer/schema/`             |
 | `make migrate` | `alembic upgrade head` inside the `api` container                     |
 | `make fmt`     | ruff fix + format, eslint `--fix`                                     |
@@ -85,9 +135,9 @@ All configuration goes through `apps/api/src/kural/config.py` (`Settings`, read 
 
 - **LLM**: `DEEPSEEK_API_KEY`, `DEEPSEEK_BASE_URL`, `MODEL_REASONER`, `MODEL_CHAT`
 - **Infrastructure**: `DATABASE_URL` (SQLAlchemy form, `postgresql+psycopg://...`; use `Settings.psycopg_dsn` for raw psycopg or LangGraph), `REDIS_URL`, `SEARXNG_URL`, `RENDERER_URL`, `DATA_DIR`
-- **Behaviour**: `AUTO_APPROVE`, `PUBLISH_DRY_RUN` (default `true`)
-- **Secrets and publishing**: `FERNET_KEY`, `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `IG_USER_ID`
-- **Branding**: `BRAND`, `HANDLE`
+- **Behaviour**: `AUTO_APPROVE`, `PUBLISH_DRY_RUN` (default `true`), `KURAL_FAKE_LLM`
+- **Secrets and publishing**: `FERNET_KEY`, `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_PRIVACY_STATUS`, `IG_USER_ID`
+- **Branding**: `BRAND`, `HANDLE`, `VOICE`
 - **Optional**: `SEARXNG_SECRET`
 
 ## Conventions

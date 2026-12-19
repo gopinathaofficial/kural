@@ -21,7 +21,7 @@ test:
 	cd $(WEB) && npm run typecheck
 	cd $(RENDERER) && npx tsc --noEmit && npm run typecheck:server
 
-# Runs against a live `make up` stack.
+# Runs against a live `make up` stack. Needs DEEPSEEK_API_KEY or KURAL_FAKE_LLM=1.
 e2e:
 	cd $(API) && $(UV) run pytest ../../tests/e2e -m e2e -p no:cacheprovider
 
