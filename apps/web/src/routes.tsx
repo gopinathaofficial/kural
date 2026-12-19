@@ -12,6 +12,7 @@ import { Page as ResearchPage } from "./pages/research";
 import { Page as CalendarPage } from "./pages/calendar";
 import { Page as CreatePage } from "./pages/create";
 import { Page as ProjectsPage } from "./pages/projects";
+import { ProjectDetail } from "./pages/projects/ProjectDetail";
 import { Page as EditorPage } from "./pages/editor";
 import { Page as AutoeditPage } from "./pages/autoedit";
 import { Page as PostsPage } from "./pages/posts";
@@ -51,6 +52,7 @@ export const router = createBrowserRouter([
   { path: "/calendar", element: <Shell><CalendarPage /></Shell> },
   { path: "/create", element: <Shell><CreatePage /></Shell> },
   { path: "/projects", element: <Shell><ProjectsPage /></Shell> },
+  { path: "/projects/:id", element: <Shell><ProjectDetail /></Shell> },
   { path: "/editor/:assetId?", element: <Shell><EditorPage /></Shell> },
   { path: "/autoedit/:mediaId?", element: <Shell><AutoeditPage /></Shell> },
   { path: "/posts/:assetId?", element: <Shell><PostsPage /></Shell> },

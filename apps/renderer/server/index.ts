@@ -12,6 +12,9 @@ import {
 } from "./jobs";
 import { enqueue, ensureBundle, getBundleState, renderJobStill, runRenderJob } from "./pipeline";
 import { validateReelDoc, type ReelDoc } from "./schema";
+// --- ws:E ---
+import { assemblePdf, renderStillBatch, type StillItem } from "./posts";
+// --- end ws:E ---
 
 const PORT = Number(process.env.RENDERER_PORT ?? 3100);
 const HOST = process.env.RENDERER_HOST ?? "0.0.0.0";
@@ -94,6 +97,27 @@ app.post("/still", async (req) => {
   const cfg = { root: ROOT, dataDir: DATA_DIR, origin: ORIGIN, concurrency: CONCURRENCY };
   return enqueue(() => renderJobStill(cfg, body.jobId as string, body.frame as number, app.log));
 });
+
+// --- ws:E ---
+app.post("/still/batch", async (req) => {
+  const body = (req.body ?? {}) as { jobId?: string; composition?: string; items?: StillItem[] };
+  if (!body.jobId || typeof body.jobId !== "string") throw httpError(400, "jobId is required");
+  assertJobId(body.jobId);
+  const composition = body.composition || "Slide";
+  const items = Array.isArray(body.items) ? body.items : [];
+  if (!items.length) throw httpError(400, "items is required");
+  const files = await renderStillBatch(ROOT, composition, items, app.log);
+  return { files };
+});
+
+app.post("/pdf", async (req) => {
+  const body = (req.body ?? {}) as { jobId?: string; pages?: string[]; out?: string };
+  if (!body.jobId || typeof body.jobId !== "string") throw httpError(400, "jobId is required");
+  if (!Array.isArray(body.pages) || !body.pages.length) throw httpError(400, "pages is required");
+  if (!body.out || typeof body.out !== "string") throw httpError(400, "out is required");
+  return assemblePdf(body.pages, body.out);
+});
+// --- end ws:E ---
 
 app.get("/files/jobs/:jobId/*", async (req, reply) => {
   const { jobId } = req.params as { jobId: string; "*": string };
