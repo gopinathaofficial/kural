@@ -1,0 +1,15 @@
+{# inputs: sentences ; output: ClipsOut #}
+Find up to 5 self-contained short clips from this transcript.
+
+Rules:
+- each clip is 15 to 60 seconds
+- start and end on sentence boundaries
+- the first sentence must be a strong hook
+- clips must not overlap
+
+Return JSON clips: [{start, end, title, hook, score}].
+
+Sentences:
+{% for s in sentences %}
+{{ s.index }}. [{{ s.start }}-{{ s.end }}] {{ s.text }}
+{% endfor %}

@@ -20,13 +20,25 @@ MAX_CAPTION_GAP_S = 0.6
 def run_qa(
     mp4_path: Path,
     *,
-    target_seconds: float,
+    target_seconds: float | None,
     timeline_path: Path | None = None,
     stills: list[Path] | None = None,
+    footage: bool = False,
+    output: str = "9x16",
+    shorts: bool = False,
 ) -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
     probe = _probe(mp4_path)
-    checks.extend(_probe_checks(probe, mp4_path, target_seconds))
+    checks.extend(
+        _probe_checks(
+            probe,
+            mp4_path,
+            target_seconds,
+            footage=footage,
+            output=output,
+            shorts=shorts,
+        )
+    )
 
     loudness = _loudness(mp4_path)
     loud_ok = _loudness_ok(loudness)
@@ -53,8 +65,14 @@ def run_qa(
     )
 
     timeline = _load_timeline(timeline_path or mp4_path.with_name("timeline.json"))
-    checks.append(_caption_check(timeline))
-    checks.append(_layout_check(mp4_path, stills))
+    if footage and timeline is None:
+        checks.append({"name": "captions", "passed": True, "detail": "footage captions optional"})
+    else:
+        checks.append(_caption_check(timeline))
+    if footage:
+        checks.append({"name": "layout", "passed": True, "detail": "footage layout skipped"})
+    else:
+        checks.append(_layout_check(mp4_path, stills))
 
     passed = all(bool(item["passed"]) for item in checks)
     return {"passed": passed, "checks": checks, "probe": probe, "loudness": loudness}
@@ -110,16 +128,39 @@ def _fps(value: str) -> float:
         return 0.0
 
 
-def _probe_checks(probe: dict[str, Any], path: Path, target_seconds: float) -> list[dict[str, Any]]:
+def _expected_size(output: str) -> tuple[int, int]:
+    if output == "16x9":
+        return 1920, 1080
+    if output == "1x1":
+        return 1080, 1080
+    return 1080, 1920
+
+
+def _probe_checks(
+    probe: dict[str, Any],
+    path: Path,
+    target_seconds: float | None,
+    *,
+    footage: bool = False,
+    output: str = "9x16",
+    shorts: bool = False,
+) -> list[dict[str, Any]]:
     if probe.get("error"):
         return [{"name": "ffprobe", "passed": False, "detail": str(probe["error"])}]
-    width_ok = probe.get("width") == 1080 and probe.get("height") == 1920
+    expect_w, expect_h = _expected_size(output if footage else "9x16")
+    width_ok = probe.get("width") == expect_w and probe.get("height") == expect_h
     fps_ok = abs(float(probe.get("fps") or 0) - 30.0) < 0.2
     codec_ok = probe.get("vcodec") == "h264" and probe.get("acodec") == "aac"
     duration = float(probe.get("duration") or 0)
-    low = target_seconds * 0.75
-    high = min(90.0, target_seconds * 1.25)
-    duration_ok = low <= duration <= high and duration <= 90.0
+    if target_seconds is None:
+        cap = 90.0 if (footage and output == "9x16" and shorts) else None
+        duration_ok = duration > 0 and (cap is None or duration <= cap)
+        detail = f"{duration:.2f}s footage" + (f" cap {cap:.0f}s" if cap else "")
+    else:
+        low = target_seconds * 0.75
+        high = min(90.0, target_seconds * 1.25)
+        duration_ok = low <= duration <= high and duration <= 90.0
+        detail = f"{duration:.2f}s target {target_seconds}s band {low:.2f}-{high:.2f}"
     size_ok = path.is_file() and path.stat().st_size < MAX_BYTES
     return [
         {
@@ -136,7 +177,7 @@ def _probe_checks(probe: dict[str, Any], path: Path, target_seconds: float) -> l
         {
             "name": "duration",
             "passed": duration_ok,
-            "detail": f"{duration:.2f}s target {target_seconds}s band {low:.2f}-{high:.2f}",
+            "detail": detail,
         },
         {
             "name": "size",

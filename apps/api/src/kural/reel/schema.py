@@ -194,6 +194,9 @@ class SceneBase(BaseModel):
     id: str
     narration: str
     caption: str | None = None
+    tail_s: float = 0.5
+    duration: float | None = None
+    emotion: str = "neutral"
 
 
 class TitleScene(SceneBase):

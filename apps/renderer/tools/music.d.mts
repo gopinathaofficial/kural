@@ -1,1 +1,1 @@
-export function music(timeline: unknown, jobDir: string): Promise<string>;
+export function music(timeline: unknown, jobDir: string, options?: { mood?: string }): Promise<string>;

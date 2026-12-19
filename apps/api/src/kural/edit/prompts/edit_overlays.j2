@@ -1,0 +1,16 @@
+{# inputs: sentences, catalog, duration, brand_name, brand_handle ; output: OverlayPlan #}
+Propose up to 4 pattern overlays for a {{ duration }}s talking-head edit.
+
+Use only these pattern types from the catalog:
+{% for p in catalog %}
+- {{ p.type }}: {{ p.purpose }}
+{% endfor %}
+
+Each overlay needs kind "pattern", start/end in output seconds, and a scene object with id, type, narration, and the pattern props.
+
+Also include one lower_third from 1.0 to 4.0 showing "{{ brand_name }}" and "{{ brand_handle }}".
+
+Sentences:
+{% for s in sentences %}
+{{ s.index }}. [{{ s.start }}-{{ s.end }}] {{ s.text }}
+{% endfor %}

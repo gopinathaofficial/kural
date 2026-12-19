@@ -9,23 +9,52 @@ const SR = 44100;
 
 const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
 // Am9 / Fmaj7 / Cmaj7 / Gadd9 (soft, cinematic)
-const CHORDS = [
-  { root: 45, notes: [57, 64, 67, 71, 72] },
-  { root: 41, notes: [53, 60, 64, 67, 69] },
-  { root: 48, notes: [55, 64, 67, 71, 72] },
-  { root: 43, notes: [55, 62, 64, 69, 71] },
-];
-const CHORD_DUR = 7.5;
-const ARP_STEP = 0.375;
+const MOODS = {
+  calm: {
+    chords: [
+      { root: 45, notes: [57, 64, 67, 71, 72] },
+      { root: 41, notes: [53, 60, 64, 67, 69] },
+      { root: 48, notes: [55, 64, 67, 71, 72] },
+      { root: 43, notes: [55, 62, 64, 69, 71] },
+    ],
+    chordDur: 7.5,
+    arpStep: 0.375,
+  },
+  focus: {
+    chords: [
+      { root: 48, notes: [55, 60, 64, 67, 71] },
+      { root: 43, notes: [50, 55, 59, 62, 67] },
+      { root: 45, notes: [52, 57, 60, 64, 69] },
+      { root: 41, notes: [48, 53, 57, 60, 65] },
+    ],
+    chordDur: 6.0,
+    arpStep: 0.3,
+  },
+  upbeat: {
+    chords: [
+      { root: 48, notes: [60, 64, 67, 72, 76] },
+      { root: 53, notes: [57, 60, 65, 69, 72] },
+      { root: 55, notes: [59, 62, 67, 71, 74] },
+      { root: 50, notes: [57, 62, 65, 69, 74] },
+    ],
+    chordDur: 4.0,
+    arpStep: 0.22,
+  },
+};
 const TAU = Math.PI * 2;
 
-function chordAt(t) {
-  return CHORDS[Math.floor(t / CHORD_DUR) % CHORDS.length];
+function moodOf(timeline, options = {}) {
+  const name = String(options.mood || timeline?.meta?.musicMood || timeline?.meta?.music || "calm");
+  return MOODS[name] || MOODS.calm;
 }
-function chordFade(t) {
-  const local = t % CHORD_DUR;
+
+function chordAt(t, mood) {
+  return mood.chords[Math.floor(t / mood.chordDur) % mood.chords.length];
+}
+function chordFade(t, mood) {
+  const local = t % mood.chordDur;
   const a = Math.min(1, local / 1.6);
-  const r = Math.min(1, (CHORD_DUR - local) / 1.8);
+  const r = Math.min(1, (mood.chordDur - local) / 1.8);
   return Math.max(0, Math.min(a, r));
 }
 
@@ -36,7 +65,8 @@ function yieldLoop() {
 /**
  * Synthesize the music bed for a timeline and write jobDir/audio/music.wav.
  */
-export async function music(timeline, jobDir) {
+export async function music(timeline, jobDir, options = {}) {
+  const mood = moodOf(timeline, options);
   const lengthSec = Math.ceil((timeline?.totalSeconds ?? 75) + 2);
   const OUT = path.join(jobDir, "audio", "music.wav");
   const N = Math.ceil(SR * lengthSec);
@@ -47,8 +77,8 @@ export async function music(timeline, jobDir) {
   const CHUNK = SR; // 1 second of samples between yields
   for (let i = 0; i < N; i++) {
     const t = i / SR;
-    const ch = chordAt(t);
-    const fade = chordFade(t);
+    const ch = chordAt(t, mood);
+    const fade = chordFade(t, mood);
     const lfo = 0.82 + 0.18 * Math.sin(TAU * 0.11 * t);
     let l = 0;
     let r = 0;
@@ -65,8 +95,8 @@ export async function music(timeline, jobDir) {
       r += amp * (Math.sin(TAU * f * t + k + 0.35) + 0.55 * Math.sin(TAU * f * (2 - det) * t + k * 1.3));
     });
 
-    const step = Math.floor(t / ARP_STEP);
-    const local = t - step * ARP_STEP;
+    const step = Math.floor(t / mood.arpStep);
+    const local = t - step * mood.arpStep;
     const env = Math.exp(-local * 6.5) * Math.min(1, local * 90);
     const arpNote = ch.notes[(step * 2 + Math.floor(step / 3)) % ch.notes.length] + 12;
     const fa = midi(arpNote);
