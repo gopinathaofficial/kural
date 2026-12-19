@@ -2,11 +2,13 @@
 
 from datetime import datetime
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     JSON,
     Boolean,
     DateTime,
     Float,
+    ForeignKey,
     Integer,
     LargeBinary,
     String,
@@ -14,6 +16,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from kural.db.base import Base
@@ -45,6 +48,7 @@ class Run(Base):
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
     auto_approve: Mapped[bool] = mapped_column(Boolean, default=False)
     resume_payload: Mapped[dict[str, object] | None] = mapped_column(JSON, nullable=True)
+    project_id: Mapped[str | None] = mapped_column(String(26), nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -76,6 +80,8 @@ class SourceRow(Base):
     score: Mapped[float] = mapped_column(Float, default=0.0)
     fetched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     excerpt: Mapped[str] = mapped_column(Text, default="")
+    source_type: Mapped[str] = mapped_column(String(32), default="web")
+    engagement: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
 
 
 class NoteRow(Base):
@@ -138,6 +144,12 @@ class PostRow(Base):
     scheduled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
     captions: Mapped[dict[str, object] | None] = mapped_column(JSON, nullable=True)
+    asset_id: Mapped[str | None] = mapped_column(String(26), nullable=True, index=True)
+    asset_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    format: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    caption: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    external_ids: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
 
 
 class OAuthToken(Base):
@@ -148,3 +160,371 @@ class OAuthToken(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+class BrandKit(Base):
+    __tablename__ = "brand_kits"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    name: Mapped[str] = mapped_column(String(128), default="Gopinath")
+    handle: Mapped[str] = mapped_column(String(64), default="@gopinath")
+    mark: Mapped[str] = mapped_column(String(8), default="G/")
+    colors: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    fonts: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    logo_path: Mapped[str | None] = mapped_column(Text, nullable=True)
+    caption_style: Mapped[str] = mapped_column(String(32), default="karaoke")
+    watermark: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    intro: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    outro: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    pillars: Mapped[list[object]] = mapped_column(JSONB, default=list)
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Template(Base):
+    __tablename__ = "templates"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(32), index=True)
+    name: Mapped[str] = mapped_column(String(128))
+    spec: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    preview_path: Mapped[str | None] = mapped_column(Text, nullable=True)
+    brand_kit_id: Mapped[str | None] = mapped_column(
+        String(26), ForeignKey("brand_kits.id"), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Idea(Base):
+    __tablename__ = "ideas"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    title: Mapped[str] = mapped_column(Text)
+    summary: Mapped[str] = mapped_column(Text, default="")
+    pillar: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    status: Mapped[str] = mapped_column(String(32), default="new", index=True)
+    score: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    sources: Mapped[list[object]] = mapped_column(JSONB, default=list)
+    kind: Mapped[str] = mapped_column(String(32), default="manual")
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
+    detected_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Project(Base):
+    __tablename__ = "projects"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    title: Mapped[str] = mapped_column(Text)
+    pillar: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    idea_id: Mapped[str | None] = mapped_column(String(26), ForeignKey("ideas.id"), nullable=True)
+    status: Mapped[str] = mapped_column(String(32), default="draft", index=True)
+    series_id: Mapped[str | None] = mapped_column(String(26), nullable=True)
+    brief: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class TrendItem(Base):
+    __tablename__ = "trend_items"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    source_type: Mapped[str] = mapped_column(String(32), index=True)
+    external_id: Mapped[str] = mapped_column(String(255), default="")
+    url: Mapped[str] = mapped_column(Text, unique=True)
+    title: Mapped[str] = mapped_column(Text, default="")
+    text: Mapped[str] = mapped_column(Text, default="")
+    author: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    engagement: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    pillar_guess: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
+    idea_id: Mapped[str | None] = mapped_column(String(26), ForeignKey("ideas.id"), nullable=True)
+    seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class SourceDoc(Base):
+    __tablename__ = "source_docs"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    run_id: Mapped[str] = mapped_column(String(64), index=True)
+    source_type: Mapped[str] = mapped_column(String(32), default="web")
+    url: Mapped[str] = mapped_column(Text)
+    title: Mapped[str] = mapped_column(Text, default="")
+    author: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    engagement: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    text: Mapped[str] = mapped_column(Text, default="")
+    raw: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    score: Mapped[float] = mapped_column(Float, default=0.0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Asset(Base):
+    __tablename__ = "assets"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    project_id: Mapped[str] = mapped_column(String(26), ForeignKey("projects.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(32), index=True)
+    status: Mapped[str] = mapped_column(String(32), default="draft")
+    current_version: Mapped[int] = mapped_column(Integer, default=1)
+    title: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AssetVersion(Base):
+    __tablename__ = "asset_versions"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    asset_id: Mapped[str] = mapped_column(String(26), ForeignKey("assets.id"), index=True)
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    doc: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    files: Mapped[list[object]] = mapped_column(JSONB, default=list)
+    critic: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    validation: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    created_by: Mapped[str] = mapped_column(String(16), default="agent")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Media(Base):
+    __tablename__ = "media"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(16), index=True)
+    filename: Mapped[str] = mapped_column(Text)
+    path: Mapped[str] = mapped_column(Text)
+    size_bytes: Mapped[int] = mapped_column(Integer, default=0)
+    probe: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    proxy_path: Mapped[str | None] = mapped_column(Text, nullable=True)
+    transcript: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    faces_path: Mapped[str | None] = mapped_column(Text, nullable=True)
+    duration_s: Mapped[float | None] = mapped_column(Float, nullable=True)
+    tags: Mapped[list[str] | None] = mapped_column(ARRAY(Text), nullable=True)
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Edit(Base):
+    __tablename__ = "edits"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    media_id: Mapped[str] = mapped_column(String(26), ForeignKey("media.id"), index=True)
+    asset_id: Mapped[str | None] = mapped_column(String(26), ForeignKey("assets.id"), nullable=True)
+    edl: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    crop_plan: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    output_path: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String(32), default="draft")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class VoiceProfile(Base):
+    __tablename__ = "voice_profiles"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    name: Mapped[str] = mapped_column(String(128))
+    engine: Mapped[str] = mapped_column(String(32), default="kokoro")
+    base_voice: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    default_emotion: Mapped[str] = mapped_column(String(32), default="neutral")
+    emotion_params: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    lexicon: Mapped[list[object]] = mapped_column(JSONB, default=list)
+    consent: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    is_default: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class VoiceSample(Base):
+    __tablename__ = "voice_samples"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    profile_id: Mapped[str] = mapped_column(String(26), ForeignKey("voice_profiles.id"), index=True)
+    emotion: Mapped[str] = mapped_column(String(32), default="neutral")
+    path: Mapped[str] = mapped_column(Text)
+    duration_s: Mapped[float | None] = mapped_column(Float, nullable=True)
+    snr_db: Mapped[float | None] = mapped_column(Float, nullable=True)
+    peak_dbfs: Mapped[float | None] = mapped_column(Float, nullable=True)
+    transcript: Mapped[str | None] = mapped_column(Text, nullable=True)
+    prompt_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    qa: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(192), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class PlatformAccount(Base):
+    __tablename__ = "platform_accounts"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    platform: Mapped[str] = mapped_column(String(32), index=True)
+    account_id: Mapped[str] = mapped_column(String(128), default="")
+    display_name: Mapped[str] = mapped_column(String(255), default="")
+    scopes: Mapped[list[str] | None] = mapped_column(ARRAY(Text), nullable=True)
+    token_enc: Mapped[str | None] = mapped_column(Text, nullable=True)
+    refresh_enc: Mapped[str | None] = mapped_column(Text, nullable=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    meta: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class PostMetric(Base):
+    __tablename__ = "post_metrics"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    post_id: Mapped[str] = mapped_column(String(64), ForeignKey("posts.id"), index=True)
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    views: Mapped[int] = mapped_column(Integer, default=0)
+    reach: Mapped[int] = mapped_column(Integer, default=0)
+    likes: Mapped[int] = mapped_column(Integer, default=0)
+    comments: Mapped[int] = mapped_column(Integer, default=0)
+    shares: Mapped[int] = mapped_column(Integer, default=0)
+    saves: Mapped[int] = mapped_column(Integer, default=0)
+    avg_view_s: Mapped[float | None] = mapped_column(Float, nullable=True)
+    watch_time_s: Mapped[float | None] = mapped_column(Float, nullable=True)
+    retention: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    raw: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class PostFeature(Base):
+    __tablename__ = "post_features"
+
+    post_id: Mapped[str] = mapped_column(String(64), ForeignKey("posts.id"), primary_key=True)
+    hook_type: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    pillar: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    format: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    duration_s: Mapped[float | None] = mapped_column(Float, nullable=True)
+    weekday: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    hour: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    caption_len: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    hashtags: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Comment(Base):
+    __tablename__ = "comments"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    platform: Mapped[str] = mapped_column(String(32), index=True)
+    post_id: Mapped[str | None] = mapped_column(String(64), ForeignKey("posts.id"), nullable=True)
+    external_id: Mapped[str] = mapped_column(String(255), unique=True)
+    parent_external_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    author: Mapped[str] = mapped_column(String(255), default="")
+    text: Mapped[str] = mapped_column(Text, default="")
+    ts: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    like_count: Mapped[int] = mapped_column(Integer, default=0)
+    reply_draft: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reply_status: Mapped[str] = mapped_column(String(32), default="none")
+    sent_external_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class KbDocument(Base):
+    __tablename__ = "kb_documents"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(16), default="file")
+    title: Mapped[str] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(Text, default="")
+    path: Mapped[str | None] = mapped_column(Text, nullable=True)
+    meta: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class KbChunk(Base):
+    __tablename__ = "kb_chunks"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    doc_id: Mapped[str] = mapped_column(String(26), ForeignKey("kb_documents.id"), index=True)
+    ord: Mapped[int] = mapped_column(Integer, default=0)
+    text: Mapped[str] = mapped_column(Text)
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Persona(Base):
+    __tablename__ = "persona"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    tone: Mapped[str] = mapped_column(Text, default="")
+    audience: Mapped[str] = mapped_column(Text, default="")
+    do: Mapped[list[object]] = mapped_column("do", JSONB, default=list)
+    dont: Mapped[list[object]] = mapped_column(JSONB, default=list)
+    banned_phrases: Mapped[list[object]] = mapped_column(JSONB, default=list)
+    sample_posts: Mapped[list[object]] = mapped_column(JSONB, default=list)
+    signature_cta: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Job(Base):
+    __tablename__ = "jobs"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(64), index=True)
+    status: Mapped[str] = mapped_column(String(32), default="queued", index=True)
+    progress: Mapped[float] = mapped_column(Float, default=0.0)
+    payload: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    result: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    parent_id: Mapped[str | None] = mapped_column(String(26), nullable=True)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class BrowserSession(Base):
+    __tablename__ = "browser_sessions"
+
+    site: Mapped[str] = mapped_column(String(32), primary_key=True)
+    logged_in: Mapped[bool] = mapped_column(Boolean, default=False)
+    account_label: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class BrowserAudit(Base):
+    __tablename__ = "browser_audit"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    site: Mapped[str] = mapped_column(String(32), index=True)
+    action: Mapped[str] = mapped_column(String(64))
+    url: Mapped[str] = mapped_column(Text, default="")
+    ok: Mapped[bool] = mapped_column(Boolean, default=True)
+    ms: Mapped[int] = mapped_column(Integer, default=0)
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    level: Mapped[str] = mapped_column(String(16), default="info")
+    title: Mapped[str] = mapped_column(Text)
+    body: Mapped[str] = mapped_column(Text, default="")
+    link: Mapped[str | None] = mapped_column(Text, nullable=True)
+    read: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

@@ -36,6 +36,48 @@ class Settings(BaseSettings):
         default=False,
         validation_alias=AliasChoices("KURAL_FAKE_LLM", "FAKE_LLM", "fake_llm"),
     )
+    fake_gpu: bool = Field(
+        default=False,
+        validation_alias=AliasChoices("KURAL_FAKE_GPU", "FAKE_GPU", "fake_gpu"),
+    )
+    fake_browser: bool = Field(
+        default=False,
+        validation_alias=AliasChoices("KURAL_FAKE_BROWSER", "FAKE_BROWSER", "fake_browser"),
+    )
+    fake_social: bool = Field(
+        default=False,
+        validation_alias=AliasChoices("KURAL_FAKE_SOCIAL", "FAKE_SOCIAL", "fake_social"),
+    )
+
+    # Studio services
+    gpu_url: str = "http://gpu-worker:7000"
+    browser_cdp_url: str = "http://browser:9223"
+    browser_control_url: str = "http://browser:7100"
+    browser_max_pages_per_min: int = 20
+    browser_allow_posting: bool = False
+    public_media_secret: SecretStr = SecretStr("")
+    timezone: str = "Asia/Kolkata"
+    embed_model: str = "BAAI/bge-small-en-v1.5"
+    llm_route_default: str = "deepseek"
+    ollama_url: str = "http://ollama:11434"
+    ollama_model: str = "qwen3:8b"
+
+    # Connector / publisher credentials (workstreams B and F)
+    reddit_client_id: str = ""
+    reddit_client_secret: SecretStr = SecretStr("")
+    reddit_user_agent: str = "kural/0.2 by gopinath"
+    github_token: SecretStr = SecretStr("")
+    yt_api_key: SecretStr = SecretStr("")
+    stackexchange_key: SecretStr = SecretStr("")
+    x_client_id: str = ""
+    x_client_secret: SecretStr = SecretStr("")
+    x_redirect_uri: str = "http://localhost:8000/api/auth/x/callback"
+    linkedin_client_id: str = ""
+    linkedin_client_secret: SecretStr = SecretStr("")
+    linkedin_redirect_uri: str = "http://localhost:8000/api/auth/linkedin/callback"
+    linkedin_api_version: str = "202511"
+    ig_app_id: str = ""
+    ig_app_secret: SecretStr = SecretStr("")
 
     # Research / budget limits (per run)
     max_parallel_researchers: int = 4
@@ -84,9 +126,9 @@ class Settings(BaseSettings):
     ig_user_id: str = ""
 
     # Branding
-    brand: str = "Kural"
-    handle: str = Field(default="@kural")
-    voice: str = "af_heart"
+    brand: str = "Gopinath"
+    handle: str = Field(default="@gopinath")
+    voice: str = "am_michael"
 
     @property
     def psycopg_dsn(self) -> str:

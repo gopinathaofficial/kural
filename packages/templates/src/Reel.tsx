@@ -1,14 +1,14 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile, useVideoConfig } from "remotion";
-import "./template/fonts";
-import { isRemoteSrc, sceneAudioSrc, type ReelProps } from "./template/timeline";
-import { TimelineProvider, useTimeline } from "./template/timeline-context";
-import { applyTheme, C } from "./template/theme";
-import { GridBg } from "./template/chrome/GridBg";
-import { HeaderBar } from "./template/chrome/HeaderBar";
-import { Caption } from "./template/chrome/Caption";
-import { ProgressBar } from "./template/chrome/ProgressBar";
-import { PATTERNS } from "./template/patterns";
+import "./fonts";
+import { isRemoteSrc, sceneAudioSrc, type ReelProps } from "./timeline";
+import { TimelineProvider, useTimeline } from "./timeline-context";
+import { applyTheme, C } from "./theme";
+import { GridBg } from "./chrome/GridBg";
+import { HeaderBar } from "./chrome/HeaderBar";
+import { Caption } from "./chrome/Caption";
+import { ProgressBar } from "./chrome/ProgressBar";
+import { PATTERNS } from "./patterns";
 
 function audioSrc(file: string): string {
   return isRemoteSrc(file) ? file : staticFile(file);

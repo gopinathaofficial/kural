@@ -8,7 +8,7 @@ export type PatternCatalogEntry = {
 };
 
 /**
- * Hand-maintained catalog. Keys MUST match `PATTERNS` in src/template/patterns/index.ts.
+ * Hand-maintained catalog. Keys MUST match `PATTERNS` in packages/templates/src/patterns/index.ts.
  * The server checks that equality at boot.
  */
 export const PATTERN_CATALOG: PatternCatalogEntry[] = [
@@ -33,7 +33,10 @@ export const PATTERN_CATALOG: PatternCatalogEntry[] = [
 ];
 
 export function registeredPatternNames(root: string): string[] {
-  const src = fs.readFileSync(path.join(root, "src", "template", "patterns", "index.ts"), "utf8");
+  const src = fs.readFileSync(
+    path.join(root, "..", "..", "packages", "templates", "src", "patterns", "index.ts"),
+    "utf8",
+  );
   const block = src.split("export const PATTERNS")[1] ?? "";
   const body = block.split("};")[0] ?? "";
   return [...body.matchAll(/^\s+([A-Za-z][A-Za-z0-9]*):\s/gm)].map((m) => m[1]);

@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_validator
 
-# Names registered in apps/renderer/src/template/icons.tsx.
+# Names registered in packages/templates/src/icons.tsx.
 ICON_NAMES: tuple[str, ...] = (
     "spotify",
     "vscode",
@@ -143,7 +143,7 @@ class ReelMeta(BaseModel):
     category: str
     title: str
     hashtags: list[str]
-    voice: str = "af_heart"
+    voice: str = "am_michael"
     speed: float = 1.1
     theme: Literal["light", "dark"] = "light"
     hook: str | None = None

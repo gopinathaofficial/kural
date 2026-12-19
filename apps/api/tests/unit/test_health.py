@@ -34,22 +34,33 @@ def _override(client: TestClient, checks: dict[str, Check]) -> None:
 
 
 def test_health_all_ok(client: TestClient) -> None:
-    _override(client, {n: _const(True) for n in ("db", "redis", "searxng", "renderer")})
+    _override(
+        client,
+        {n: _const(True) for n in ("db", "redis", "searxng", "renderer", "gpu", "browser")},
+    )
     resp = client.get("/api/health")
     assert resp.status_code == 200
-    assert resp.json() == {
-        "status": "ok",
-        "db": True,
-        "redis": True,
-        "searxng": True,
-        "renderer": True,
-    }
+    body = resp.json()
+    assert body["status"] == "ok"
+    assert body["db"] is True
+    assert body["redis"] is True
+    assert body["searxng"] is True
+    assert body["renderer"] is True
+    assert body["gpu"] is True
+    assert body["browser"] is True
 
 
 def test_health_degraded_when_a_check_fails_or_raises(client: TestClient) -> None:
     _override(
         client,
-        {"db": _const(True), "redis": _boom(), "searxng": _const(False), "renderer": _const(True)},
+        {
+            "db": _const(True),
+            "redis": _boom(),
+            "searxng": _const(False),
+            "renderer": _const(True),
+            "gpu": _const(True),
+            "browser": _const(True),
+        },
     )
     body = client.get("/api/health").json()
     assert body["status"] == "degraded"

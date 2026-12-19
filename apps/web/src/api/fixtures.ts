@@ -66,9 +66,9 @@ const settings = {
   renderer: true,
   youtube: false,
   instagram: false,
-  brand: "C/",
-  handle: "@kural",
-  voice: "af_heart",
+  brand: "Gopinath",
+  handle: "@gopinath",
+  voice: "am_michael",
 };
 
 function now(): string {
@@ -501,5 +501,38 @@ export function createFixtureClient(): KuralClient {
       if (!token.trim()) throw new ApiError(422, "token is required");
       settings.instagram = true;
     },
+  };
+}
+
+const STUDIO_LIST_PATHS = [
+  "/api/jobs",
+  "/api/notifications",
+  "/api/brand",
+  "/api/ideas",
+  "/api/connectors",
+  "/api/browser",
+  "/api/voice",
+  "/api/media",
+  "/api/edits",
+  "/api/projects",
+  "/api/assets",
+  "/api/posts",
+  "/api/kb",
+  "/api/calendar",
+  "/api/accounts",
+  "/api/analytics",
+  "/api/inbox",
+  "/api/copilot",
+];
+
+export function installFixtureFetch(): void {
+  const original = window.fetch.bind(window);
+  window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    const path = url.startsWith("http") ? new URL(url).pathname : url.split("?")[0];
+    if (STUDIO_LIST_PATHS.includes(path)) {
+      return new Response("[]", { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    return original(input, init);
   };
 }

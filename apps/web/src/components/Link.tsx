@@ -1,23 +1,16 @@
-import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from "react";
-import { navigate } from "../lib/router";
+import type { ReactNode } from "react";
+import { Link as RouterLink, type LinkProps } from "react-router";
 
-type Props = AnchorHTMLAttributes<HTMLAnchorElement> & {
+type Props = Omit<LinkProps, "to"> & {
   to: string;
   children: ReactNode;
+  className?: string;
 };
 
-export function Link({ to, children, onClick, ...props }: Props) {
-  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    onClick?.(event);
-    if (event.defaultPrevented) return;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    event.preventDefault();
-    navigate(to);
-  };
-
+export function Link({ to, children, ...props }: Props) {
   return (
-    <a href={to} onClick={handleClick} {...props}>
+    <RouterLink to={to} {...props}>
       {children}
-    </a>
+    </RouterLink>
   );
 }

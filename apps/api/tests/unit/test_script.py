@@ -7,8 +7,8 @@ from kural.llm.fake import FakeLLM
 from kural.reel.schema import ICON_NAMES, ReelDoc, narration_word_count, within_word_budget
 
 REPO = Path(__file__).resolve().parents[4]
-PATTERNS_TS = REPO / "apps" / "renderer" / "src" / "template" / "patterns" / "index.ts"
-ICONS_TS = REPO / "apps" / "renderer" / "src" / "template" / "icons.tsx"
+PATTERNS_TS = REPO / "packages" / "templates" / "src" / "patterns" / "index.ts"
+ICONS_TS = REPO / "packages" / "templates" / "src" / "icons.tsx"
 
 # 45s * 2.6 = 117 words, allowed band 105.3 to 128.7.
 FAKE_REEL = {

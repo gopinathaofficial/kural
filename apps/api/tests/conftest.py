@@ -43,7 +43,9 @@ def db_url() -> str:
 @pytest.fixture
 def db_session(db_url: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[Session]:
     monkeypatch.setenv("DATABASE_URL", db_url)
-    monkeypatch.setenv("REDIS_URL", os.environ.get("KURAL_TEST_REDIS_URL", "redis://127.0.0.1:6379/0"))
+    monkeypatch.setenv(
+        "REDIS_URL", os.environ.get("KURAL_TEST_REDIS_URL", "redis://127.0.0.1:6379/0")
+    )
     monkeypatch.setenv("KURAL_FAKE_LLM", "1")
     from kural.config import get_settings
     from kural.db.session import reset_engine

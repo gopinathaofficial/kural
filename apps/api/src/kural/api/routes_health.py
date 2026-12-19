@@ -1,6 +1,6 @@
 import asyncio
 from collections.abc import Awaitable, Callable
-from typing import Annotated
+from typing import Annotated, Any
 
 import httpx
 import psycopg
@@ -16,12 +16,21 @@ Check = Callable[[], Awaitable[bool]]
 router = APIRouter(tags=["health"])
 
 
+class GpuDetail(BaseModel):
+    cuda: bool | None = None
+    device: str | None = None
+    vram_total_mb: int | None = None
+
+
 class HealthStatus(BaseModel):
     status: str
     db: bool
     redis: bool
     searxng: bool
     renderer: bool
+    gpu: bool
+    browser: bool
+    gpu_detail: GpuDetail | None = None
 
 
 async def check_db(settings: Settings) -> bool:
@@ -46,6 +55,26 @@ async def check_http(url: str, timeout_s: float) -> bool:
     return resp.status_code == 200
 
 
+async def fetch_gpu_detail(settings: Settings) -> GpuDetail | None:
+    try:
+        async with httpx.AsyncClient(timeout=settings.health_timeout_s) as client:
+            resp = await client.get(f"{settings.gpu_url.rstrip('/')}/health")
+        if resp.status_code != 200:
+            return None
+        payload = resp.json()
+        if not isinstance(payload, dict):
+            return None
+        return GpuDetail(
+            cuda=payload.get("cuda") if isinstance(payload.get("cuda"), bool) else None,
+            device=str(payload["device"]) if payload.get("device") is not None else None,
+            vram_total_mb=int(payload["vram_total_mb"])
+            if isinstance(payload.get("vram_total_mb"), int)
+            else None,
+        )
+    except Exception:
+        return None
+
+
 def get_health_checks(settings: SettingsDep) -> dict[str, Check]:
     t = settings.health_timeout_s
     return {
@@ -53,6 +82,8 @@ def get_health_checks(settings: SettingsDep) -> dict[str, Check]:
         "redis": lambda: check_redis(settings),
         "searxng": lambda: check_http(f"{settings.searxng_url}/healthz", t),
         "renderer": lambda: check_http(f"{settings.renderer_url}/health", t),
+        "gpu": lambda: check_http(f"{settings.gpu_url.rstrip('/')}/health", t),
+        "browser": lambda: check_http(f"{settings.browser_control_url.rstrip('/')}/health", t),
     }
 
 
@@ -73,8 +104,20 @@ async def health(
     results = await asyncio.gather(
         *(_safe(checks[n], settings.health_timeout_s + 1) for n in names)
     )
-    flags = dict(zip(names, results, strict=True))
-    return HealthStatus(status="ok" if all(results) else "degraded", **flags)
+    flags: dict[str, Any] = dict(zip(names, results, strict=True))
+    gpu_detail = await fetch_gpu_detail(settings) if flags.get("gpu") else None
+    required = ("db", "redis", "searxng", "renderer", "gpu", "browser")
+    ok = all(flags.get(name, False) for name in required if name in flags) and all(results)
+    return HealthStatus(
+        status="ok" if ok else "degraded",
+        db=bool(flags.get("db")),
+        redis=bool(flags.get("redis")),
+        searxng=bool(flags.get("searxng")),
+        renderer=bool(flags.get("renderer")),
+        gpu=bool(flags.get("gpu")),
+        browser=bool(flags.get("browser")),
+        gpu_detail=gpu_detail,
+    )
 
 
 @router.get("/health/live")

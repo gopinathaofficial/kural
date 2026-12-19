@@ -14,9 +14,14 @@ RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq 
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+COPY packages/templates/package.json packages/templates/package.json
+COPY apps/renderer/package.json apps/renderer/package.json
+COPY apps/web/package.json apps/web/package.json
+RUN npm ci -w apps/renderer -w packages/templates --no-audit --no-fund
 
-COPY . .
+COPY packages/templates packages/templates
+COPY apps/renderer apps/renderer
+WORKDIR /app/apps/renderer
 RUN npx remotion browser ensure
 
 ENV NODE_ENV=production \
@@ -24,7 +29,8 @@ ENV NODE_ENV=production \
     RENDERER_ORIGIN=http://127.0.0.1:3100 \
     RENDER_CONCURRENCY=2 \
     DATA_DIR=/data \
-    HF_HOME=/root/.cache/huggingface
+    HF_HOME=/root/.cache/huggingface \
+    RENDERER_ROOT=/app/apps/renderer
 
 EXPOSE 3100
 CMD ["npx", "tsx", "server/index.ts"]

@@ -1,8 +1,7 @@
 import React from "react";
 import { Composition } from "remotion";
-import { Reel } from "./Reel";
-import type { ReelProps, TimelineT } from "./template/timeline";
-import defaultTimeline from "./template/timeline.generated.json";
+import { Reel, type ReelProps, type TimelineT } from "@kural/templates";
+import defaultTimeline from "./timeline.generated.json";
 
 // Studio default. Live renders pass `timeline` through inputProps, which overrides this.
 const studioTimeline = defaultTimeline as unknown as TimelineT;
@@ -17,7 +16,7 @@ export const RemotionRoot: React.FC = () => {
       width={studioTimeline.width}
       height={studioTimeline.height}
       defaultProps={{ timeline: studioTimeline } satisfies ReelProps}
-      calculateMetadata={({ props }) => {
+      calculateMetadata={({ props }: { props: ReelProps }) => {
         const tl = props.timeline;
         return {
           durationInFrames: Math.max(1, tl?.totalFrames ?? studioTimeline.totalFrames),

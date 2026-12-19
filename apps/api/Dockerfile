@@ -23,4 +23,4 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
 
 EXPOSE 8000
-CMD ["sh", "-c", "alembic upgrade head && uvicorn kural.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "alembic upgrade head && python -c 'from kural.seed import seed; seed()' && uvicorn kural.main:app --host 0.0.0.0 --port 8000"]

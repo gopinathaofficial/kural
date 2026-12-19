@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router";
 import { getClient } from "../api/client";
 import type { Audience } from "../api/types";
 import { Button, Field, Input, Select } from "../components/ui";
-import { navigate } from "../lib/router";
 
 export function NewRun() {
+  const navigate = useNavigate();
   const [topic, setTopic] = useState("");
   const [audience, setAudience] = useState<Audience>("intermediate");
   const [angle, setAngle] = useState("");

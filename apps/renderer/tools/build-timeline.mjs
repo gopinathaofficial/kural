@@ -237,7 +237,7 @@ if (isDirectRun(import.meta.url)) {
       const content = validateContent(raw);
       const jobDir = studioJobDir(slug);
       const timeline = buildTimeline(content, jobDir, { audioPathPrefix: `studio/${slug}` });
-      const generated = path.join(ROOT, "src", "template", "timeline.generated.json");
+      const generated = path.join(ROOT, "src", "timeline.generated.json");
       fs.mkdirSync(path.dirname(generated), { recursive: true });
       fs.writeFileSync(generated, JSON.stringify(timeline, null, 2));
       console.log(`Wrote ${path.relative(ROOT, path.join(jobDir, "timeline.json"))}`);

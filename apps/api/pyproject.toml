@@ -24,6 +24,9 @@ dependencies = [
     "cryptography>=43",
     "google-api-python-client>=2.140",
     "google-auth-oauthlib>=1.2",
+    "pgvector>=0.3",
+    "python-ulid>=3.0",
+    "itsdangerous>=2.2",
 ]
 
 [dependency-groups]
@@ -33,6 +36,7 @@ dev = [
     "respx>=0.21",
     "ruff>=0.6",
     "mypy>=1.11",
+    "freezegun>=1.5",
 ]
 
 [build-system]
@@ -46,11 +50,12 @@ packages = ["src/kural"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-addopts = "-m 'not network'"
+addopts = "-m 'not network and not gpu'"
 markers = [
     "network: test hits the real network (deselected by default)",
     "db: needs compose Postgres",
     "e2e: runs against a live docker compose stack",
+    "gpu: needs a real CUDA GPU (deselected by default)",
 ]
 
 [tool.ruff]
@@ -69,5 +74,5 @@ packages = ["kural"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["trafilatura.*", "rank_bm25.*", "googleapiclient.*", "google_auth_oauthlib.*", "google.oauth2.*", "arq.*"]
+module = ["trafilatura.*", "rank_bm25.*", "googleapiclient.*", "google_auth_oauthlib.*", "google.oauth2.*", "arq.*", "pgvector.*", "ulid.*", "itsdangerous.*"]
 ignore_missing_imports = true

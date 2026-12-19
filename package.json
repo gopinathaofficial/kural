@@ -1,0 +1,4 @@
+{
+  "private": true,
+  "workspaces": ["apps/web", "apps/renderer", "packages/templates"]
+}
