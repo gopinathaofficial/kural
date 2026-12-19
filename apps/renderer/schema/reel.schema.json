@@ -1121,8 +1121,16 @@
           "type": "string"
         },
         "brand": {
-          "title": "Brand",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": true,
+              "type": "object"
+            }
+          ],
+          "title": "Brand"
         },
         "handle": {
           "title": "Handle",
@@ -1144,7 +1152,7 @@
           "type": "array"
         },
         "voice": {
-          "default": "af_heart",
+          "default": "am_michael",
           "title": "Voice",
           "type": "string"
         },
@@ -1185,6 +1193,18 @@
           ],
           "default": null,
           "title": "Thumbhook"
+        },
+        "brandVersion": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Brandversion"
         }
       },
       "required": [

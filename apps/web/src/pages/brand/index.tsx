@@ -1,5 +1,14 @@
-import { PlaceholderPage } from "../Placeholder";
+import { BrandPage } from "./BrandPage";
+import { TemplatesGallery } from "./TemplatesGallery";
 
 export function Page() {
-  return <PlaceholderPage title="Brand" detail="The brand kit editor lands in the brand workstream." />;
+  return (
+    <div className="space-y-10">
+      <BrandPage />
+      <TemplatesGallery />
+    </div>
+  );
 }
+
+export { BrandPage };
+export { TemplatesGallery };

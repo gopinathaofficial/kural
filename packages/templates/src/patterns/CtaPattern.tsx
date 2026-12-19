@@ -14,7 +14,6 @@ export const CtaPattern: React.FC<{ scene: SceneT }> = ({ scene }) => {
   const { handle, hashtags, brand } = useTimeline().meta;
 
   const followT = wordLocal(scene, "Follow").start;
-  const moreT = wordLocal(scene, "more").start;
   const simpleT = wordLocal(scene, "simple").start;
   const recipesT = wordLocal(scene, "recipes").start;
 
