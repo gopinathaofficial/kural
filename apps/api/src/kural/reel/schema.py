@@ -148,6 +148,7 @@ class ReelMeta(BaseModel):
     theme: Literal["light", "dark"] = "light"
     hook: str | None = None
     thumbHook: str | None = None
+    audioMode: Literal["tts", "prebuilt"] | None = None
 
 
 class Chip(BaseModel):
@@ -190,10 +191,14 @@ class BulletItem(BaseModel):
     icon: OptionalIcon = None
 
 
+EmotionName = Literal["neutral", "excited", "curious", "serious", "playful", "emphatic"]
+
+
 class SceneBase(BaseModel):
     id: str
     narration: str
     caption: str | None = None
+    emotion: EmotionName | None = None
 
 
 class TitleScene(SceneBase):

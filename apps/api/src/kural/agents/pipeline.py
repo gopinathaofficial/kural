@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from kural.agents.research.graph import persist_research, run_research
 from kural.agents.script.graph import run_script
 from kural.config import Settings, get_settings
-from kural.db.models import RenderRow, Run, ScriptRow
+from kural.db.models import RenderRow, Run, ScriptRow, VoiceProfile, VoiceSample
 from kural.db.repo import latest_script, run_cost, set_status
 from kural.events import publish_event
 from kural.llm.budget import RunBudget
@@ -264,6 +264,51 @@ def _save_reel(deps: PipelineDeps, script_id: str | None, reel: dict[str, Any]) 
     deps.session.commit()
 
 
+def _maybe_prebuilt_voice(
+    deps: PipelineDeps, reel: dict[str, Any], render_id: str
+) -> dict[str, Any]:
+    from sqlalchemy import select
+
+    from kural.voice.synth import synthesize_reel
+
+    profile = deps.session.scalars(
+        select(VoiceProfile).where(VoiceProfile.is_default.is_(True))
+    ).first()
+    if profile is None or profile.engine == "kokoro":
+        return reel
+    samples = deps.session.scalars(
+        select(VoiceSample).where(VoiceSample.profile_id == profile.id)
+    ).all()
+    job_dir = Path(deps.settings.data_dir) / "jobs" / render_id
+    job_dir.mkdir(parents=True, exist_ok=True)
+    profile_dict = {
+        "id": profile.id,
+        "engine": profile.engine,
+        "default_emotion": profile.default_emotion,
+        "emotion_params": profile.emotion_params,
+        "lexicon": profile.lexicon,
+    }
+    sample_rows = [
+        {"path": sample.path, "emotion": sample.emotion, "qa": sample.qa} for sample in samples
+    ]
+
+    async def _run() -> None:
+        await synthesize_reel(profile_dict, reel, job_dir, samples=sample_rows)
+
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        asyncio.run(_run())
+    else:
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            pool.submit(lambda: asyncio.run(_run())).result()
+    meta = dict(reel.get("meta") or {})
+    meta["audioMode"] = "prebuilt"
+    updated = dict(reel)
+    updated["meta"] = meta
+    return updated
+
+
 def _render(state: PipelineState, deps: PipelineDeps) -> dict[str, Any]:
     run_id = state["run_id"]
     _mark(deps, run_id, "rendering", "render", "Render started")
@@ -280,6 +325,9 @@ def _render(state: PipelineState, deps: PipelineDeps) -> dict[str, Any]:
     row = RenderRow(id=render_id, script_id=script.id, status="running", progress=0.0)
     deps.session.add(row)
     deps.session.commit()
+    # --- ws:C ---
+    reel = _maybe_prebuilt_voice(deps, reel, render_id)
+    # --- end ws:C ---
     result = deps.renderer.render(render_id, reel)
     row.status = result.status
     row.progress = result.progress
