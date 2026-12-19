@@ -1,0 +1,17 @@
+{#
+  inputs: items [{ title, text, source_type, pillar_guess }]
+  output: IdeaScores { items: [{ title, summary, pillar, novelty, pillar_fit, hook, evergreen, total }] }
+#}
+Score each candidate idea for a tech creator brand. All scores are 0 to 10.
+total is the mean of novelty, pillar_fit, hook and evergreen.
+
+Items:
+{% for item in items %}
+- title: {{ item.title }}
+  source: {{ item.source_type }}
+  pillar_guess: {{ item.pillar_guess }}
+  text: {{ item.text }}
+{% endfor %}
+
+Return JSON only:
+{"items": [{"title": "...", "summary": "...", "pillar": "ai_ml", "novelty": 7, "pillar_fit": 8, "hook": 7, "evergreen": 6, "total": 7.0}]}

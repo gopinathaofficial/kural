@@ -1,5 +1,5 @@
-import { Dashboard } from "../Dashboard";
+import { ResearchList } from "./ResearchList";
 
 export function Page() {
-  return <Dashboard />;
+  return <ResearchList />;
 }

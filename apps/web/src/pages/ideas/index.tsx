@@ -1,5 +1,5 @@
-import { PlaceholderPage } from "../Placeholder";
+import { IdeasBoard } from "./IdeasBoard";
 
 export function Page() {
-  return <PlaceholderPage title="Ideas" detail="The idea inbox lands in the research workstream." />;
+  return <IdeasBoard />;
 }

@@ -10,6 +10,14 @@ export function ResearchTab({ run }: { run: RunDetail }) {
     return <EmptyState title="No research yet" detail="The report, sources, and fact checks appear after research finishes." />;
   }
 
+  const grouped = new Map<string, typeof run.sources>();
+  for (const source of run.sources) {
+    const key = source.sourceType || "web";
+    const bucket = grouped.get(key) ?? [];
+    bucket.push(source);
+    grouped.set(key, bucket);
+  }
+
   return (
     <div className="space-y-6">
       <section>
@@ -33,24 +41,42 @@ export function ResearchTab({ run }: { run: RunDetail }) {
             <EmptyState title="No sources" detail="This run has no source rows yet." />
           </div>
         ) : (
-          <ul className="mt-2 divide-y divide-zinc-800 rounded-lg border border-zinc-800">
-            {run.sources.map((source) => (
-              <li key={source.id} className="px-3 py-2">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <a href={source.url || undefined} className="text-sm text-sky-300 hover:text-sky-200" target="_blank" rel="noreferrer">
-                      {source.title}
-                    </a>
-                    <p className="font-mono text-[11px] text-zinc-500">{source.domain}</p>
-                    {source.excerpt ? <p className="mt-1 text-xs text-zinc-400">{source.excerpt}</p> : null}
-                  </div>
-                  <span className="font-mono text-xs text-zinc-300">
-                    {source.score == null ? "—" : source.score.toFixed(2)}
-                  </span>
-                </div>
-              </li>
+          <div className="mt-2 space-y-4">
+            {[...grouped.entries()].map(([kind, sources]) => (
+              <div key={kind}>
+                <h3 className="mb-1 flex items-center gap-2 text-xs uppercase tracking-wide text-zinc-500">
+                  <span aria-hidden="true">{iconFor(kind)}</span>
+                  {kind}
+                  <span className="font-mono text-[11px] text-zinc-600">{sources.length}</span>
+                </h3>
+                <ul className="divide-y divide-zinc-800 rounded-lg border border-zinc-800">
+                  {sources.map((source) => (
+                    <li key={source.id} className="px-3 py-2">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <a href={source.url || undefined} className="text-sm text-sky-300 hover:text-sky-200" target="_blank" rel="noreferrer">
+                            {source.title}
+                          </a>
+                          <p className="font-mono text-[11px] text-zinc-500">{source.domain}</p>
+                          {source.engagement ? (
+                            <p className="mt-1 font-mono text-[11px] text-zinc-500">
+                              {Object.entries(source.engagement)
+                                .map(([key, value]) => `${key} ${value}`)
+                                .join(" · ")}
+                            </p>
+                          ) : null}
+                          {source.excerpt ? <p className="mt-1 text-xs text-zinc-400">{source.excerpt}</p> : null}
+                        </div>
+                        <span className="font-mono text-xs text-zinc-300">
+                          {source.score == null ? "—" : source.score.toFixed(2)}
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         )}
       </section>
 
@@ -78,6 +104,25 @@ export function ResearchTab({ run }: { run: RunDetail }) {
       </section>
     </div>
   );
+}
+
+function iconFor(kind: string): string {
+  const icons: Record<string, string> = {
+    web: "🌐",
+    reddit: "👽",
+    github: "💻",
+    hn: "Y",
+    youtube: "▶",
+    stackoverflow: "SO",
+    devto: "DEV",
+    arxiv: "χ",
+    hf_papers: "HF",
+    lobsters: "🦞",
+    rss: "RSS",
+    x: "𝕏",
+    linkedin: "in",
+  };
+  return icons[kind] ?? "•";
 }
 
 function ListBlock({ title, items }: { title: string; items: string[] }) {
