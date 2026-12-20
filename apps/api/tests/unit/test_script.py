@@ -3,8 +3,15 @@ import re
 from pathlib import Path
 
 from kural.agents.script.graph import run_script
+from kural.agents.script.nodes import make_validate
 from kural.llm.fake import FakeLLM
-from kural.reel.schema import ICON_NAMES, ReelDoc, narration_word_count, within_word_budget
+from kural.reel.schema import (
+    ICON_NAMES,
+    ReelDoc,
+    narration_word_count,
+    require_valid_reel,
+    within_word_budget,
+)
 
 REPO = Path(__file__).resolve().parents[4]
 PATTERNS_TS = REPO / "packages" / "templates" / "src" / "patterns" / "index.ts"
@@ -251,3 +258,43 @@ def test_new_pattern_scenes_validate() -> None:
     assert doc.meta.theme == "dark"
     assert doc.scenes[2].type == "diagram"
     assert doc.scenes[3].type == "table"
+
+
+def _metaphor_reel(*, elements: list[dict] | None = None) -> dict:
+    payload = json.loads(json.dumps(FAKE_REEL))
+    payload["scenes"][2] = {
+        "id": "points",
+        "type": "metaphor",
+        "narration": payload["scenes"][2]["narration"],
+        "title": "Metaphor",
+        "elements": elements
+        if elements is not None
+        else [{"id": "label", "kind": "label", "x": 140, "y": 520, "text": "Add a metaphor"}],
+        "moves": [{"target": "label", "to": {"opacity": 1}, "dur": 0.4, "at": 0.2}],
+    }
+    return payload
+
+
+def test_metaphor_scene_validates() -> None:
+    doc = ReelDoc.model_validate(_metaphor_reel())
+    assert doc.scenes[2].type == "metaphor"
+
+
+def test_metaphor_scene_requires_elements() -> None:
+    try:
+        require_valid_reel(_metaphor_reel(elements=[]))
+    except ValueError as exc:
+        assert "elements" in str(exc)
+    else:
+        raise AssertionError("expected ValueError for empty metaphor elements")
+
+
+def test_validate_rejects_generated_metaphor() -> None:
+    result = make_validate()(
+        {
+            "brief": {"topic": "hash map collisions", "audience": "intermediate", "target_seconds": 45},
+            "reel": _metaphor_reel(),
+        }
+    )
+    assert result["reel_valid"] is False
+    assert any("metaphor" in err for err in result["validate_errors"])

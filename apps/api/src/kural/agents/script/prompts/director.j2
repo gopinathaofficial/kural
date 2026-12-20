@@ -18,6 +18,7 @@ Pattern catalog:
 {% for item in catalog %}
 - {{ item.type }}: {{ item.purpose }}
 {% endfor %}
+Do not emit type metaphor. That pattern is edited by hand.
 
 Allowed icon names: {{ icon_names | join(", ") }}
 Unknown icons must be replaced with box.

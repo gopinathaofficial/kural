@@ -1283,6 +1283,102 @@
       "title": "KeyPointScene",
       "type": "object"
     },
+    "MetaphorScene": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "emotion": {
+          "anyOf": [
+            {
+              "enum": [
+                "neutral",
+                "excited",
+                "curious",
+                "serious",
+                "playful",
+                "emphatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emotion"
+        },
+        "tail_s": {
+          "default": 0.5,
+          "title": "Tail S",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
+        },
+        "type": {
+          "const": "metaphor",
+          "default": "metaphor",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "elements": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "minItems": 1,
+          "title": "Elements",
+          "type": "array"
+        },
+        "moves": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Moves",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "narration",
+        "elements"
+      ],
+      "title": "MetaphorScene",
+      "type": "object"
+    },
     "ProcessScene": {
       "properties": {
         "id": {
@@ -2395,6 +2491,7 @@
             "diagram": "#/$defs/DiagramScene",
             "isolation": "#/$defs/IsolationScene",
             "keypoint": "#/$defs/KeyPointScene",
+            "metaphor": "#/$defs/MetaphorScene",
             "process": "#/$defs/ProcessScene",
             "quiz": "#/$defs/QuizScene",
             "race": "#/$defs/RaceScene",
@@ -2461,6 +2558,9 @@
           },
           {
             "$ref": "#/$defs/CodeDiffScene"
+          },
+          {
+            "$ref": "#/$defs/MetaphorScene"
           }
         ]
       },

@@ -57,6 +57,7 @@ const STYLE_FIELDS: Record<string, Record<string, FieldSchema>> = {
   },
   complexity: { title: TEXT, highlight: TEXT, curves: { type: "array" } },
   codeDiff: { before: { type: "object" }, after: { type: "object" } },
+  metaphor: { title: TEXT, elements: { type: "array" }, moves: { type: "array" } },
 };
 
 const REQUIRED: Record<string, string[]> = {
@@ -76,6 +77,7 @@ const REQUIRED: Record<string, string[]> = {
   quiz: ["prompt"],
   terminal: ["lines"],
   codeDiff: ["before", "after"],
+  metaphor: ["elements"],
 };
 
 function missing(value: unknown): boolean {
@@ -134,6 +136,13 @@ export function blankScene(type: string, id: string): Scene {
       return { ...base, title: "", highlight: "O(1)", curves: ["O(1)", "O(log n)", "O(n)", "O(n²)"] };
     case "codeDiff":
       return { ...base, before: { lines: ["before"] }, after: { lines: ["after"] } };
+    case "metaphor":
+      return {
+        ...base,
+        title: "Metaphor",
+        elements: [{ id: "label", kind: "label", x: 140, y: 520, text: "Add a metaphor" }],
+        moves: [{ target: "label", to: { opacity: 1 }, dur: 0.4, at: 0.2 }],
+      };
     default:
       return base;
   }

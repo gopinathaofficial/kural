@@ -261,7 +261,7 @@ npm run build          # Kokoro TTS → timeline → music for the fixture
 npm run studio         # Remotion studio, driven by the fixture timeline
 ```
 
-`npm run build` writes `public/studio/<slug>/` and updates `src/template/timeline.generated.json`, which studio uses as default props. Live `POST /render` jobs pass their own timeline through `inputProps`, so concurrent jobs do not share one generated file.
+`npm run build` writes `public/studio/<slug>/` and updates `apps/renderer/src/timeline.generated.json`, which studio uses as default props. Live `POST /render` jobs pass their own timeline through `inputProps`, so concurrent jobs do not share one generated file.
 
 `REEL=short npm run build` builds another fixture. `*.reel.json` is preferred; `content/*.reel.mjs` still works.
 
@@ -287,7 +287,7 @@ npm run studio         # Remotion studio, driven by the fixture timeline
 }
 ```
 
-`narration` is what Kokoro reads. Spell out acronyms (`"V S Code"`). Optional `caption` overrides the on-screen text. `type` selects a pattern from `src/template/patterns/`.
+`narration` is what Kokoro reads. Spell out acronyms (`"V S Code"`). Optional `caption` overrides the on-screen text. `type` selects a pattern from `packages/templates/src/patterns/`.
 
 | type | purpose | key props |
 |------|---------|-----------|
@@ -309,14 +309,15 @@ npm run studio         # Remotion studio, driven by the fixture timeline
 | `terminal` | typed shell lines | `title`, `lines[]` |
 | `complexity` | Big-O curve chart | `title`, `highlight`, `curves[]` |
 | `codeDiff` | before and after code | `before`, `after` |
+| metaphor | procedural diagram from primitives | title, elements[], moves[] |
 
 Each new pattern has a fixture under `apps/renderer/fixtures/patterns/`.
 
-Icons are referenced by name from `src/template/icons.tsx`: `spotify`, `vscode`, `chrome`, `apple`, `linux`, `windows`, `note`, `download`, `scroll`, `cpu`, `bug`, `bolt`, `check`, `x`, `shield`, `code`, `terminal`, `database`, `server`, `lock`, `globe`, `layers`, `cloud`, `box`, `alert`, `arrow`, `plus`.
+Icons are referenced by name from `packages/templates/src/icons.tsx`: `spotify`, `vscode`, `chrome`, `apple`, `linux`, `windows`, `note`, `download`, `scroll`, `cpu`, `bug`, `bolt`, `check`, `x`, `shield`, `code`, `terminal`, `database`, `server`, `lock`, `globe`, `layers`, `cloud`, `box`, `alert`, `arrow`, `plus`.
 
-To add a pattern: create the TSX component, register it in `src/template/patterns/index.ts`, and add a matching line to `server/catalog.ts`. Patterns scrub a GSAP timeline with `useSceneTimeline` and can time an animation to a spoken word with `wordLocal(scene, "word")`.
+To add a pattern: create the TSX component, register it in `packages/templates/src/patterns/index.ts`, and add a matching line to `apps/renderer/server/catalog.ts`. Patterns scrub a GSAP timeline with `useSceneTimeline` and can time an animation to a spoken word with `wordLocal(scene, "word")`.
 
-Visual identity lives in `src/template/theme.ts` and `src/template/fonts.ts`.
+Visual identity lives in `packages/templates/src/theme.ts` and `packages/templates/src/fonts.ts`.
 
 ### Pipeline tools
 

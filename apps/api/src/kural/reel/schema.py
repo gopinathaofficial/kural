@@ -57,6 +57,7 @@ PATTERN_TYPES: tuple[str, ...] = (
     "terminal",
     "complexity",
     "codeDiff",
+    "metaphor",
 )
 
 PATTERN_PURPOSES: dict[str, str] = {
@@ -362,6 +363,13 @@ class CodeDiffScene(SceneBase):
     after: CodeDiffSide
 
 
+class MetaphorScene(SceneBase):
+    type: Literal["metaphor"] = "metaphor"
+    title: str = ""
+    elements: list[dict[str, Any]] = Field(min_length=1)
+    moves: list[dict[str, Any]] = Field(default_factory=list)
+
+
 Scene = Annotated[
     TitleScene
     | ComparisonScene
@@ -380,7 +388,8 @@ Scene = Annotated[
     | QuizScene
     | TerminalScene
     | ComplexityScene
-    | CodeDiffScene,
+    | CodeDiffScene
+    | MetaphorScene,
     Field(discriminator="type"),
 ]
 

@@ -1,4 +1,3 @@
-import gsap from "gsap";
 import React, { useRef } from "react";
 import { F } from "../fonts";
 import { useSceneTimeline } from "../gsapScrub";
@@ -70,7 +69,7 @@ function easeOf(name: unknown): string {
 }
 
 function tweenCounter(
-  tl: gsap.core.Timeline,
+  tl: GSAPTimeline,
   el: HTMLElement,
   from: number,
   to: number,
@@ -141,10 +140,10 @@ export const MetaphorPattern: React.FC<{ scene: SceneT }> = ({ scene }) => {
         );
         continue;
       }
-      const vars: gsap.TweenVars = { ...(move.to ?? {}), duration: dur, ease };
+      const vars: GSAPTweenVars = { ...(move.to ?? {}), duration: dur, ease };
       if (stagger != null) vars.stagger = stagger;
       if (move.from) {
-        tl.fromTo(targets, move.from as gsap.TweenVars, vars, at);
+        tl.fromTo(targets, move.from as GSAPTweenVars, vars, at);
       } else {
         tl.to(targets, vars, at);
       }

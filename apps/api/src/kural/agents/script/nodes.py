@@ -183,6 +183,8 @@ def make_validate() -> Callable[[ScriptState], dict[str, Any]]:
             errors.append(str(exc))
             doc = None
         if doc is not None:
+            if any(scene.type == "metaphor" for scene in doc.scenes):
+                errors.append("metaphor scenes are not generated automatically; pick a catalog pattern")
             if not within_word_budget(doc, brief.target_seconds):
                 _target, low, high = word_budget_bounds(brief.target_seconds)
                 errors.append(
