@@ -28,6 +28,8 @@ async def send_reply(
     text = comment.reply_draft or ""
     if not text:
         raise RuntimeError("no reply draft")
+    if comment.owner_post_id and comment.post_id and comment.owner_post_id != comment.post_id:
+        raise RuntimeError("comment does not belong to the selected post")
     cfg = settings or get_settings()
     if cfg.publish_dry_run or cfg.fake_social:
         comment.reply_status = "sent"

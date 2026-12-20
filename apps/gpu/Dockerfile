@@ -44,7 +44,13 @@ RUN uv venv /venvs/embed --python 3.11 \
 # --- ws:D ---
 RUN uv venv /venvs/asr --python 3.11 \
     && uv pip install --python /venvs/asr/bin/python -r engines/asr/pyproject.toml \
-        --extra-index-url https://download.pytorch.org/whl/cu124
+        --extra-index-url https://download.pytorch.org/whl/cu124 \
+        --index-strategy unsafe-best-match \
+    && uv pip install --python /venvs/asr/bin/python \
+        --extra-index-url https://pypi.org/simple \
+        nvidia-cuda-runtime-cu11==11.8.89 \
+        nvidia-cublas-cu11==11.11.3.6 \
+        nvidia-cudnn-cu11==8.9.6.50
 RUN uv venv /venvs/vision --python 3.11 \
     && uv pip install --python /venvs/vision/bin/python -r engines/vision/pyproject.toml
 # --- end ws:D ---

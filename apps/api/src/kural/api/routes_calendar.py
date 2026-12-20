@@ -8,11 +8,12 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 
+from kural.api.contracts import CalendarOut, DeliveryOut, UnscheduleOut
 from kural.calendar.balance import pillar_counts
 from kural.calendar.service import (
     IST,
-    autofill,
     calendar_range,
+    delivery_out,
     queue_list,
     reschedule,
     schedule,
@@ -20,9 +21,9 @@ from kural.calendar.service import (
     unschedule,
     unscheduled_approved,
 )
+from kural.config import get_settings
 from kural.db.models import PostRow
 from kural.db.session import session_scope
-from kural.publish.service import publish_due, publish_request, request_for_asset
 
 router = APIRouter(tags=["calendar"])
 
@@ -33,6 +34,7 @@ class ScheduleBody(BaseModel):
     format: str
     at: datetime
     caption_variant: dict[str, Any] | None = None
+    account_id: str | None = None
 
 
 class MoveBody(BaseModel):
@@ -52,59 +54,51 @@ def _parse(value: str | None, fallback: datetime) -> datetime:
     return parsed
 
 
-@router.get("/calendar")
+@router.get("/calendar", response_model=CalendarOut)
 def get_calendar(
-    from_: str | None = Query(None, alias="from"), to: str | None = None
+    from_: str | None = Query(None, alias="from"),
+    to: str | None = None,
+    account_id: str | None = None,
+    mode: str | None = None,
 ) -> dict[str, Any]:
     now = datetime.now(IST)
     start = _parse(from_, now.replace(day=1, hour=0, minute=0, second=0, microsecond=0))
     end = _parse(to, now)
+    settings = get_settings()
     with session_scope() as session:
+        posts = calendar_range(session, start, end)
+        if account_id:
+            posts = [row for row in posts if row.get("account_id") == account_id]
+        if mode:
+            posts = [row for row in posts if row.get("mode") == mode]
         return {
-            "posts": calendar_range(session, start, end),
+            "posts": posts,
             "unscheduled": unscheduled_approved(session),
             "balance": pillar_counts(session, start),
             "timezone": "Asia/Kolkata",
+            "publish_dry_run": settings.publish_dry_run,
         }
 
 
-@router.post("/calendar")
+@router.post("/calendar", response_model=DeliveryOut)
 def post_calendar(body: ScheduleBody) -> dict[str, Any]:
+    settings = get_settings()
     with session_scope() as session:
         try:
             row = schedule(
-                session, body.asset_id, body.platform, body.format, body.at, body.caption_variant
+                session,
+                body.asset_id,
+                body.platform,
+                body.format,
+                body.at,
+                body.caption_variant,
+                body.account_id,
             )
         except RuntimeError as exc:
             raise HTTPException(400, str(exc)) from exc
-        return {
-            "id": row.id,
-            "status": row.status,
-            "scheduled_at": row.scheduled_at.isoformat() if row.scheduled_at else None,
-        }
-
-
-@router.patch("/calendar/{post_id}")
-def patch_calendar(post_id: str, body: MoveBody) -> dict[str, Any]:
-    with session_scope() as session:
-        try:
-            row = reschedule(session, post_id, body.at)
-        except RuntimeError as exc:
-            raise HTTPException(404, str(exc)) from exc
-        return {
-            "id": row.id,
-            "scheduled_at": row.scheduled_at.isoformat() if row.scheduled_at else None,
-        }
-
-
-@router.delete("/calendar/{post_id}")
-def delete_calendar(post_id: str) -> dict[str, str]:
-    with session_scope() as session:
-        try:
-            unschedule(session, post_id)
-        except RuntimeError as exc:
-            raise HTTPException(404, str(exc)) from exc
-    return {"status": "unscheduled", "id": post_id}
+        payload = delivery_out(session, row)
+        payload["publish_dry_run"] = settings.publish_dry_run
+        return payload
 
 
 @router.get("/calendar/suggest")
@@ -118,62 +112,51 @@ def get_suggest(platform: str = "instagram") -> dict[str, Any]:
     }
 
 
+@router.get("/calendar/{post_id}", response_model=DeliveryOut)
+def get_calendar_post(post_id: str) -> dict[str, Any]:
+    with session_scope() as session:
+        row = session.get(PostRow, post_id)
+        if row is None:
+            raise HTTPException(404, "post not found")
+        return delivery_out(session, row)
+
+
+@router.patch("/calendar/{post_id}", response_model=DeliveryOut)
+def patch_calendar(post_id: str, body: MoveBody) -> dict[str, Any]:
+    with session_scope() as session:
+        try:
+            row = reschedule(session, post_id, body.at)
+        except RuntimeError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        return delivery_out(session, row)
+
+
+@router.delete("/calendar/{post_id}", response_model=UnscheduleOut)
+def delete_calendar(post_id: str) -> dict[str, str]:
+    with session_scope() as session:
+        try:
+            unschedule(session, post_id)
+        except RuntimeError as exc:
+            raise HTTPException(404, str(exc)) from exc
+    return {"status": "unscheduled", "id": post_id}
+
+
 @router.post("/calendar/autofill")
 def post_autofill(body: AutofillBody) -> dict[str, Any]:
-    with session_scope() as session:
-        rows = autofill(session, body.week_start)
-        return {"scheduled": [row.id for row in rows]}
+    raise HTTPException(409, "Review each draft and delivery time before scheduling.")
 
 
-@router.get("/queue")
+@router.get("/queue", response_model=list[DeliveryOut])
 def get_queue(status: str | None = None) -> list[dict[str, Any]]:
     with session_scope() as session:
         return queue_list(session, status)
 
 
 @router.post("/posts/{post_id}/retry")
+@router.post("/posts/{post_id}/publish-now")
 async def retry_post(post_id: str) -> dict[str, Any]:
     with session_scope() as session:
         post = session.get(PostRow, post_id)
         if post is None:
             raise HTTPException(404, "post not found")
-        post.status = "scheduled"
-        post.attempts = 0
-        session.add(post)
-        session.flush()
-        await publish_due(session)
-        return {"id": post.id, "status": post.status, "error": post.error}
-
-
-@router.post("/posts/{post_id}/publish-now")
-async def publish_now(post_id: str) -> dict[str, Any]:
-    from kural.db.models import Asset
-
-    with session_scope() as session:
-        post = session.get(PostRow, post_id)
-        if post is None:
-            raise HTTPException(404, "post not found")
-        if post.asset_id:
-            asset = session.get(Asset, post.asset_id)
-            if asset is None:
-                raise HTTPException(400, "asset missing")
-            req = request_for_asset(
-                session,
-                asset,
-                post.platform,
-                post.format or "image",
-                caption=post.caption if isinstance(post.caption, dict) else None,
-            )
-            row = await publish_request(session, req, post=post)
-            return {
-                "id": row.id,
-                "status": row.status,
-                "url": row.url,
-                "error": row.error,
-                "external_id": row.external_id,
-            }
-        post.status = "scheduled"
-        post.scheduled_at = datetime.now(IST)
-        session.add(post)
-        await publish_due(session)
-        return {"id": post.id, "status": post.status}
+        raise HTTPException(409, "This delivery lacks a reviewed snapshot. No post was sent.")

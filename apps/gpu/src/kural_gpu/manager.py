@@ -14,6 +14,8 @@ from typing import Any
 
 import httpx
 
+from kural_gpu.asr_runtime import apply_asr_library_path, probe_asr_runtime
+
 VRAM_BUDGET_MB = int(os.environ.get("VRAM_BUDGET_MB", "10500"))
 ENGINE_IDLE_S = float(os.environ.get("ENGINE_IDLE_S", "300"))
 HEALTH_TIMEOUT_S = float(os.environ.get("ENGINE_HEALTH_TIMEOUT_S", "180"))
@@ -75,6 +77,8 @@ class EngineManager:
         self._last_used: dict[str, float] = {}
         self._locks: dict[str, asyncio.Lock] = {name: asyncio.Lock() for name in self.engines}
         self._reaper: asyncio.Task[None] | None = None
+        self._engine_errors: dict[str, str] = {}
+        self._log_handles: dict[str, Any] = {}
 
     def _default_python(self, name: str) -> str:
         spec = self.engines[name]
@@ -136,6 +140,10 @@ class EngineManager:
                     proc.kill()
                 await proc.wait()
         self._procs.pop(name, None)
+        handle = self._log_handles.pop(name, None)
+        if handle is not None:
+            with contextlib.suppress(Exception):
+                handle.close()
         sock = Path(self.socket_path(name))
         if sock.exists():
             sock.unlink(missing_ok=True)
@@ -185,13 +193,10 @@ class EngineManager:
                     await self.stop(victim)
             sock = self.socket_path(name)
             Path(sock).unlink(missing_ok=True)
-            env = os.environ.copy()
-            src_root = str(Path(__file__).resolve().parents[1])
-            env["PYTHONPATH"] = os.pathsep.join(
-                [p for p in [env.get("PYTHONPATH", ""), src_root] if p]
-            )
+            env = self.engine_env(name)
             log_path = Path(self.socket_dir) / f"{name}.engine.log"
             log_handle = log_path.open("ab")
+            self._log_handles[name] = log_handle
             proc = await asyncio.create_subprocess_exec(
                 self.python_bin(name),
                 "-m",
@@ -205,10 +210,48 @@ class EngineManager:
             self._procs[name] = proc
             try:
                 await self._wait_health(name)
-            except Exception:
+            except Exception as exc:
+                self._engine_errors[name] = str(exc)
                 await self.stop(name)
                 raise
+            self._engine_errors.pop(name, None)
             self._last_used[name] = self.clock()
+
+    def engine_env(self, name: str) -> dict[str, str]:
+        env = os.environ.copy()
+        src_root = str(Path(__file__).resolve().parents[1])
+        env["PYTHONPATH"] = os.pathsep.join(
+            [p for p in [env.get("PYTHONPATH", ""), src_root] if p]
+        )
+        spec = self.engines.get(name) or {}
+        if name == "asr":
+            apply_asr_library_path(env, spec.get("venv"))
+        return env
+
+    def asr_health(self) -> dict[str, Any]:
+        spec = self.engines.get("asr") or {}
+        runtime = probe_asr_runtime(spec.get("venv"))
+        proc = self._procs.get("asr")
+        crashed = proc is not None and proc.returncode not in (None, 0)
+        last_error = self._engine_errors.get("asr")
+        if crashed and not last_error:
+            last_error = f"ASR engine exited with {proc.returncode if proc is not None else '?'}"
+        runtime_ok = runtime.get("ok")
+        ok: bool | None
+        if runtime_ok is False or last_error or crashed:
+            ok = False
+        elif runtime_ok is True:
+            ok = True
+        else:
+            ok = None
+        detail = last_error or str(runtime.get("detail") or "")
+        return {
+            "ok": ok,
+            "cuda_runtime": runtime,
+            "error": last_error,
+            "detail": detail,
+            "running": proc is not None and proc.returncode is None,
+        }
 
     async def call(
         self,
@@ -218,18 +261,28 @@ class EngineManager:
         files: Any = None,
         timeout_s: float = 600.0,
     ) -> dict[str, Any]:
-        await self.ensure(name)
-        sock = self.socket_path(name)
-        transport = httpx.AsyncHTTPTransport(uds=sock)
-        async with httpx.AsyncClient(transport=transport, timeout=timeout_s) as client:
-            if files is not None:
-                resp = await client.post(f"http://engine{path}", data=json, files=files)
-            elif json is None:
-                resp = await client.get(f"http://engine{path}")
-            else:
-                resp = await client.post(f"http://engine{path}", json=json)
-            resp.raise_for_status()
-            payload = resp.json()
+        try:
+            await self.ensure(name)
+            sock = self.socket_path(name)
+            transport = httpx.AsyncHTTPTransport(uds=sock)
+            async with httpx.AsyncClient(transport=transport, timeout=timeout_s) as client:
+                if files is not None:
+                    resp = await client.post(f"http://engine{path}", data=json, files=files)
+                elif json is None:
+                    resp = await client.get(f"http://engine{path}")
+                else:
+                    resp = await client.post(f"http://engine{path}", json=json)
+                resp.raise_for_status()
+                payload = resp.json()
+        except Exception as exc:
+            self._engine_errors[name] = str(exc)
+            proc = self._procs.get(name)
+            if proc is not None and proc.returncode not in (None, 0):
+                self._engine_errors[name] = (
+                    f"{exc}; engine exited with {proc.returncode}"
+                )
+            raise
+        self._engine_errors.pop(name, None)
         self._last_used[name] = self.clock()
         return payload if isinstance(payload, dict) else {"result": payload}
 

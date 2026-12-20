@@ -232,8 +232,12 @@ def test_render_injects_brand(monkeypatch: pytest.MonkeyPatch) -> None:
     kit = _kit_row(handle="@gopinath.ai", version=4)
     session = FakeSession(kit)
     reel = _reel()
-    script = ScriptRow(id="script1", run_id="run1", version=1, reel_doc=reel, approved=True)
+    script = ScriptRow(id="script1", run_id="run1", version=1, reel_doc=reel, approved=True,
+                       reviewed_version=1)
     session.scripts[script.id] = script
+    session.renders["render1"] = RenderRow(
+        id="render1", script_id=script.id, reviewed_version=1, status="running"
+    )
     renderer = FakeRenderer()
 
     monkeypatch.setattr("kural.agents.pipeline._mark", lambda *_args, **_kwargs: None)
@@ -248,7 +252,7 @@ def test_render_injects_brand(monkeypatch: pytest.MonkeyPatch) -> None:
         reasoner=None,
         renderer=renderer,
     )
-    _render({"run_id": "run1", "script_id": "script1", "reel": reel}, deps)
+    _render({"run_id": "run1", "script_id": "script1", "render_id": "render1"}, deps)
     assert renderer.doc is not None
     meta = renderer.doc["meta"]
     assert isinstance(meta["brand"], dict)

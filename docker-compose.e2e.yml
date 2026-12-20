@@ -1,3 +1,5 @@
+# Overlay for isolated e2e only. Never apply this to the personal kural project.
+# Use a unique Compose project name and the studio/restore files for verification.
 services:
   api:
     environment:

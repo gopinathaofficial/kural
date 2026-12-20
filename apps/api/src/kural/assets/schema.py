@@ -28,6 +28,30 @@ PACK_FORMATS: tuple[str, ...] = (
     "blog",
 )
 
+STILL_FORMATS = frozenset({"carousel", "image_post", "linkedin_doc", "thumbnail"})
+TEXT_FORMATS = frozenset({"thread", "linkedin", "blog", "yt_long"})
+RENDERABLE_FORMATS = STILL_FORMATS | {"reel"}
+
+
+FORMAT_REGISTRY: dict[str, dict[str, object]] = {
+    "reel": {"editor": "timeline", "render": True, "export": "mp4"},
+    "carousel": {"editor": "slides", "render": True, "export": "png_pdf"},
+    "image_post": {"editor": "slide", "render": True, "export": "png"},
+    "thread": {"editor": "posts", "render": False, "export": "text"},
+    "linkedin": {"editor": "text", "render": False, "export": "text"},
+    "yt_long": {"editor": "script", "render": False, "export": "script"},
+    "blog": {"editor": "markdown", "render": False, "export": "text"},
+    "linkedin_doc": {"editor": "slides", "render": True, "export": "png_pdf"},
+    "thumbnail": {"editor": "thumbnail", "render": True, "export": "png"},
+}
+
+
+def selected_formats(formats: list[str]) -> list[str]:
+    if not formats or any(kind not in PACK_FORMATS for kind in formats):
+        raise ValueError("Select at least one supported draft format.")
+    return list(dict.fromkeys(formats))
+
+
 SlideKind = Literal[
     "cover",
     "concept",
@@ -225,7 +249,17 @@ def parse_asset_doc(kind: str, doc: dict[str, Any]) -> BaseModel:
     if model is None:
         raise ValueError(f"unknown asset kind {kind!r}")
     if kind == "reel" and "reel" not in doc and "scenes" in doc:
-        doc = {"reel": doc, "captions": {}}
+        doc = {"reel": doc, "captions": doc.get("captions") or {}}
+    if kind == "image_post" and "slide" not in doc and isinstance(doc.get("slides"), list):
+        slides = doc.get("slides") or []
+        if slides:
+            doc = {**doc, "slide": slides[0]}
+    if (
+        kind in {"carousel", "linkedin_doc"}
+        and "slides" not in doc
+        and isinstance(doc.get("slide"), dict)
+    ):
+        doc = {**doc, "slides": [doc["slide"]]}
     return model.model_validate(doc)
 
 

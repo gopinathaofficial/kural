@@ -1,5 +1,9 @@
-import { useMemo, useState } from "react";
-import { useNavigate } from "react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
+import { studio, type Idea } from "../../api/studio";
+import { AsyncPanel, NotFound } from "../../components/Studio";
+import { reportPath } from "../../nav";
 import { Button, Field, Input, Select } from "../../components/ui";
 
 const FORMATS = [
@@ -15,60 +19,91 @@ const FORMATS = [
 const PILLARS = ["frontend", "backend", "system_design", "dsa", "ai_ml", "infra", "databases"];
 
 export function CreateWizard() {
+  const [params] = useSearchParams();
+  const id = params.get("idea");
+  const location = useLocation();
+  const query = useQuery({ ...studio.ideas, enabled: !!id });
+  if (!id) return <Wizard key="new" />;
+  if (!query.data) return <AsyncPanel page query={query} name="Idea" />;
+  const idea = query.data.find(row => row.id === id);
+  if (!idea) return <NotFound title="Idea not found" to="/ideas" label="Back to ideas" />;
+  const confirmed = params.get("another") === "1" && location.state?.confirmedIdea === id;
+  if (!idea.project_ids || (idea.project_ids.length && !confirmed)) {
+    return <NotFound title="Check linked projects before creating another" to={`/ideas?idea=${encodeURIComponent(id)}`} label="Open idea" />;
+  }
+  return <Wizard key={id} idea={idea} />;
+}
+
+function Wizard({ idea }: { idea?: Idea }) {
   const navigate = useNavigate();
+  const client = useQueryClient();
+  const operation = useRef<{ key: string; body: string; pending: boolean } | null>(null);
+  const cancel = idea ? `/ideas?idea=${encodeURIComponent(idea.id)}` : "/projects";
   const [step, setStep] = useState(1);
   const [sourceKind, setSourceKind] = useState<"topic" | "url" | "repo" | "media">("topic");
-  const [value, setValue] = useState("");
-  const [title, setTitle] = useState("");
-  const [formats, setFormats] = useState<string[]>(FORMATS.map((item) => item.id));
-  const [pillar, setPillar] = useState("backend");
+  const [value, setValue] = useState(idea?.title ?? "");
+  const [title, setTitle] = useState(idea?.title ?? "");
+  const [formats, setFormats] = useState<string[]>([]);
+  const [pillar, setPillar] = useState(idea?.pillar ?? "backend");
   const [audience, setAudience] = useState("intermediate");
   const [seconds, setSeconds] = useState(45);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const canNext = useMemo(() => {
-    if (step === 1) return value.trim().length > 0;
-    if (step === 2) return formats.length > 0;
-    return true;
-  }, [formats.length, step, value]);
+  const video = formats.includes("reel");
+  const next = () => {
+    if (step === 1 && !value.trim()) {
+      setError("Enter a source.");
+      document.getElementById("source-value")?.focus();
+    } else if (step === 2 && !formats.length) {
+      setError("Select at least one format.");
+      document.getElementById("format-reel")?.focus();
+    } else if (step === 2 && video && (!Number.isInteger(seconds) || seconds < 20 || seconds > 90)) {
+      setError("Choose a duration from 20 to 90 seconds.");
+      document.getElementById("seconds")?.focus();
+    } else {
+      setError(null);
+      setStep(step + 1);
+    }
+  };
 
   const toggle = (id: string) => {
     setFormats((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
   };
 
   const start = async () => {
+    if (operation.current?.pending) return;
+    const input = {
+      title: title.trim() || value.trim(), idea_id: idea?.id, pillar,
+      source: { kind: sourceKind, value: value.trim() }, formats, audience,
+      target_seconds: video ? seconds : undefined,
+    };
+    const body = JSON.stringify(input);
+    if (operation.current?.body !== body) {
+      operation.current = { body, key: crypto.randomUUID(), pending: false };
+    }
+    const submission = operation.current;
+    submission.pending = true;
     setBusy(true);
     setError(null);
     try {
-      const response = await fetch("/api/projects", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: title.trim() || value.trim(),
-          pillar,
-          source: { kind: sourceKind, value: value.trim() },
-          formats,
-          target_seconds: seconds,
-          audience,
-          auto_pack: true,
-        }),
-      });
-      if (!response.ok) throw new Error(await response.text());
-      const body = (await response.json()) as { project_id: string };
-      navigate(`/projects/${body.project_id}`);
+      const result = await studio.createProject(input, submission.key);
+      await navigate(reportPath(result.run_id, result.project_id), { replace: true });
+      for (const key of ["projects", "ideas", "assets", "research", "jobs"]) void client.invalidateQueries({ queryKey: [key] });
     } catch (err) {
+      submission.pending = false;
       setError(err instanceof Error ? err.message : "Could not start project");
-    } finally {
       setBusy(false);
     }
   };
 
   return (
-    <section className="mx-auto max-w-3xl space-y-6">
+    <section className="work-page studio-stack wizard">
       <div>
-        <h1 className="text-xl font-semibold">Create</h1>
-        <p className="text-sm text-zinc-400">Step {step} of 3</p>
+        {!busy && <Link className="quiet" to={cancel}>Cancel</Link>}
+        <h1>New project</h1>
+        <p className="meta">Step {step} of 3 · {["Brief", "Formats", "Review"][step - 1]}</p>
+        {idea && <p>From idea: {idea.title} · {idea.sources?.length ?? 0} sources</p>}
       </div>
       {step === 1 ? (
         <div className="space-y-4">
@@ -81,7 +116,7 @@ export function CreateWizard() {
             </Select>
           </Field>
           <Field label={sourceKind === "topic" ? "Topic" : sourceKind.toUpperCase()} htmlFor="source-value">
-            <Input id="source-value" value={value} onChange={(event) => setValue(event.target.value)} placeholder="How hash maps handle collisions" />
+            <Input id="source-value" value={value} onChange={(event) => setValue(event.target.value)} />
           </Field>
           <Field label="Title" htmlFor="title">
             <Input id="title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Optional project title" />
@@ -96,9 +131,11 @@ export function CreateWizard() {
               return (
                 <button
                   key={item.id}
+                  id={`format-${item.id}`}
+                  aria-pressed={on}
                   type="button"
                   onClick={() => toggle(item.id)}
-                  className={`rounded-lg border px-3 py-4 text-left text-sm ${on ? "border-sky-400 bg-sky-950/40" : "border-zinc-800 bg-zinc-900"}`}
+                  className={`control ${on ? "primary" : ""}`}
                 >
                   {item.label}
                 </button>
@@ -121,13 +158,14 @@ export function CreateWizard() {
               <option value="senior">Senior</option>
             </Select>
           </Field>
-          <Field label="Duration (seconds)" htmlFor="seconds">
-            <Input id="seconds" type="number" value={seconds} onChange={(event) => setSeconds(Number(event.target.value) || 45)} />
-          </Field>
+          {video && <Field label="Duration (seconds)" htmlFor="seconds">
+            <Input id="seconds" type="number" value={seconds || ""} onChange={(event) => setSeconds(Number(event.target.value))} />
+          </Field>}
         </div>
       ) : null}
       {step === 3 ? (
-        <div className="space-y-2 rounded-lg border border-zinc-800 p-4 text-sm">
+        <div className="studio-stack notice">
+          <p>{title.trim() || value}</p>
           <p>
             <span className="text-zinc-500">Source:</span> {sourceKind} / {value}
           </p>
@@ -135,24 +173,26 @@ export function CreateWizard() {
             <span className="text-zinc-500">Formats:</span> {formats.join(", ")}
           </p>
           <p>
-            <span className="text-zinc-500">Pillar:</span> {pillar} · {audience} · {seconds}s
+            <span className="text-zinc-500">Pillar:</span> {pillar} · {audience}{video && ` · ${seconds}s`}
           </p>
+          <p>Stops at drafts. No rendering or publishing.</p>
+          <p className="meta">The configured research and model providers may receive your brief and source content.</p>
         </div>
       ) : null}
-      {error ? <p className="text-sm text-red-300">{error}</p> : null}
+      {error ? <p role="alert" className="failure">{error}</p> : null}
       <div className="flex gap-2">
         {step > 1 ? (
-          <Button variant="ghost" onClick={() => setStep((value) => value - 1)}>
+          <Button disabled={busy} variant="ghost" onClick={() => { setError(null); setStep(step - 1); }}>
             Back
           </Button>
         ) : null}
         {step < 3 ? (
-          <Button disabled={!canNext} onClick={() => setStep((value) => value + 1)}>
-            Next
+          <Button onClick={next}>
+            Continue
           </Button>
         ) : (
           <Button disabled={busy} onClick={() => void start()}>
-            {busy ? "Starting…" : "Start project"}
+            {busy ? "Starting…" : error ? "Retry" : `Research and draft ${formats.length} format${formats.length === 1 ? "" : "s"}`}
           </Button>
         )}
       </div>

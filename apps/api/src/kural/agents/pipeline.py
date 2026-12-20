@@ -1,29 +1,29 @@
-"""Parent pipeline: research, script, approval gates, render, QA, publish."""
+"""Run only research and drafts. Old parent checkpoints have no execution authority."""
 
 from __future__ import annotations
 
 import asyncio
 import logging
 import uuid
-from collections.abc import Callable, Coroutine
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, TypedDict
 
-from langgraph.graph import END, START, StateGraph
-from langgraph.types import Command, interrupt
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from kural.agents.research.graph import persist_research, run_research
+from kural.agents.research.state import ResearchReport
 from kural.agents.script.graph import run_script
 from kural.config import Settings, get_settings
-from kural.db.models import RenderRow, Run, ScriptRow, VoiceProfile, VoiceSample
-from kural.db.repo import latest_script, run_cost, set_status
+from kural.db.models import Job, Project, RenderRow, Run, ScriptRow, VoiceProfile, VoiceSample
+from kural.db.repo import latest_script, report_for, set_status
 from kural.events import publish_event
+from kural.jobs.service import claim_job, create_job, update_job
 from kural.llm.budget import RunBudget
-from kural.llm.runtime import MissingDeepSeekKey, llm_pair
-from kural.publish.service import publish_render
+from kural.llm.runtime import llm_pair
 from kural.reel.schema import ReelDoc
 from kural.render.client import HttpRenderer, Renderer
 from kural.render.qa import run_qa
@@ -38,7 +38,6 @@ class PipelineState(TypedDict, total=False):
     run_id: str
     topic: str
     brief: dict[str, Any]
-    auto_approve: bool
     report: dict[str, Any]
     sources: list[dict[str, Any]]
     reel: dict[str, Any]
@@ -47,7 +46,6 @@ class PipelineState(TypedDict, total=False):
     script_id: str
     render_id: str
     qa: dict[str, Any]
-    resume: dict[str, Any]
     error: str
 
 
@@ -62,56 +60,6 @@ class PipelineDeps:
     search_provider: Any | None = None
     fetch: Any | None = None
     qa_fn: QaFn = field(default=run_qa)
-    skip_publish: bool = False
-
-
-def build_pipeline(deps: PipelineDeps) -> Any:
-    graph = StateGraph(PipelineState)
-    graph.add_node("research", lambda state: _research(state, deps))
-    graph.add_node("script", lambda state: _script(state, deps))
-    graph.add_node("approve_script", lambda state: _approve_script(state, deps))
-    graph.add_node("render", lambda state: _render(state, deps))
-    graph.add_node("qa", lambda state: _qa(state, deps))
-    graph.add_node("approve_publish", lambda state: _approve_publish(state, deps))
-    graph.add_node("publish", lambda state: _publish(state, deps))
-
-    graph.add_edge(START, "research")
-    graph.add_edge("research", "script")
-    graph.add_edge("script", "approve_script")
-    graph.add_edge("approve_script", "render")
-    graph.add_edge("render", "qa")
-    graph.add_edge("qa", "approve_publish")
-    graph.add_edge("approve_publish", "publish")
-    graph.add_edge("publish", END)
-    return graph.compile(checkpointer=deps.checkpointer)
-
-
-def run_pipeline_graph(
-    run_id: str,
-    deps: PipelineDeps,
-    *,
-    resume: dict[str, Any] | None = None,
-) -> dict[str, Any]:
-    graph = build_pipeline(deps)
-    config = {"configurable": {"thread_id": run_id}}
-    snapshot = graph.get_state(config)
-    if resume is not None:
-        result = graph.invoke(Command(resume=resume), config)
-    elif snapshot.next:
-        result = graph.invoke(None, config)
-    else:
-        run = deps.session.get(Run, run_id)
-        if run is None:
-            raise RuntimeError(f"unknown run {run_id}")
-        brief = dict(run.brief or {})
-        initial: PipelineState = {
-            "run_id": run_id,
-            "topic": run.topic,
-            "brief": brief,
-            "auto_approve": bool(run.auto_approve or deps.settings.auto_approve),
-        }
-        result = graph.invoke(initial, config)
-    return dict(result)
 
 
 def _run(deps: PipelineDeps, run_id: str) -> Run:
@@ -129,18 +77,18 @@ def _mark(deps: PipelineDeps, run_id: str, status: str, node: str, message: str)
     log.info(message, extra={"run_id": run_id, "node": node, "status": status})
 
 
-def _research(state: PipelineState, deps: PipelineDeps) -> dict[str, Any]:
+def _research(state: PipelineState, deps: PipelineDeps) -> PipelineState:
     run_id = state["run_id"]
-    _mark(deps, run_id, "researching", "research", "Research started")
-    publish_event(run_id, type="node_start", node="research", message="Research started")
+    publish_event(run_id, type="node_start", node="research", message="Research started",
+                  status="researching")
     brief = state.get("brief") or {}
     budget = RunBudget.from_settings(deps.settings, run_id=run_id, session=deps.session)
+    # Persist just once below. The budget still records usage in the caller's session.
     result = run_research(
         str(state.get("topic") or brief.get("topic") or ""),
         audience=str(brief.get("audience") or "") or None,
         angle=str(brief.get("angle") or "") or None,
         target_seconds=int(brief.get("target_seconds") or 45),
-        session=deps.session,
         run_id=run_id,
         chat=deps.chat,
         reasoner=deps.reasoner,
@@ -151,8 +99,10 @@ def _research(state: PipelineState, deps: PipelineDeps) -> dict[str, Any]:
         checkpointer=deps.checkpointer,
         thread_id=f"{run_id}:research",
     )
-    persist_research(deps.session, run_id, result)
-    deps.session.commit()
+    report = ResearchReport.model_validate(result.get("report"))
+    if not report.summary.strip():
+        raise RuntimeError("Research returned an empty report; retry research.")
+    persist_research(deps.session, run_id, result, strict=True)
     publish_event(run_id, type="node_end", node="research", message="Research finished")
     return {
         "report": result.get("report") or {},
@@ -209,59 +159,9 @@ def _script(state: PipelineState, deps: PipelineDeps) -> dict[str, Any]:
             approved=False,
         )
     )
-    deps.session.commit()
+    deps.session.flush()
     publish_event(run_id, type="node_end", node="script", message="Script finished")
     return {"reel": reel, "captions": captions, "critic": critic, "script_id": script_id}
-
-
-def _approve_script(state: PipelineState, deps: PipelineDeps) -> dict[str, Any]:
-    run_id = state["run_id"]
-    auto = bool(state.get("auto_approve") or deps.settings.auto_approve)
-    if auto:
-        _approve_script_row(deps, state.get("script_id"))
-        return {"resume": {"action": "approve"}}
-    _mark(
-        deps,
-        run_id,
-        "awaiting_script_approval",
-        "approve_script",
-        "Waiting for script approval",
-    )
-    decision = interrupt({"gate": "approve_script", "script_id": state.get("script_id")})
-    payload = decision if isinstance(decision, dict) else {"action": str(decision)}
-    action = str(payload.get("action") or "approve")
-    if action == "regenerate":
-        return _script(state, deps)
-    if action == "edit":
-        reel = payload.get("payload") or payload.get("reel") or state.get("reel")
-        if isinstance(reel, dict):
-            ReelDoc.model_validate(reel)
-            _save_reel(deps, state.get("script_id"), reel)
-            state = {**state, "reel": reel}
-    _approve_script_row(deps, state.get("script_id"))
-    return {"reel": state.get("reel") or {}, "resume": payload}
-
-
-def _approve_script_row(deps: PipelineDeps, script_id: str | None) -> None:
-    if not script_id:
-        return
-    row = deps.session.get(ScriptRow, script_id)
-    if row is not None:
-        row.approved = True
-        deps.session.add(row)
-        deps.session.commit()
-
-
-def _save_reel(deps: PipelineDeps, script_id: str | None, reel: dict[str, Any]) -> None:
-    if not script_id:
-        return
-    row = deps.session.get(ScriptRow, script_id)
-    if row is None:
-        return
-    row.reel_doc = reel
-    row.version = int(row.version or 1) + 1
-    deps.session.add(row)
-    deps.session.commit()
 
 
 def _maybe_prebuilt_voice(
@@ -311,25 +211,25 @@ def _maybe_prebuilt_voice(
 
 def _render(state: PipelineState, deps: PipelineDeps) -> dict[str, Any]:
     run_id = state["run_id"]
+    render_id = state["render_id"]
+    row = deps.session.get(RenderRow, render_id)
+    script = deps.session.get(ScriptRow, state["script_id"])
+    if (
+        row is None or row.status != "running" or script is None
+        or row.script_id != script.id or script.run_id != run_id
+        or not script.approved or script.reviewed_version != script.version
+        or row.reviewed_version != script.version
+    ):
+        raise RuntimeError("Review the current script before rendering.")
     _mark(deps, run_id, "rendering", "render", "Render started")
     publish_event(run_id, type="node_start", node="render", message="Render started")
-    script_id = str(state.get("script_id") or "")
-    script = (
-        deps.session.get(ScriptRow, script_id) if script_id else latest_script(deps.session, run_id)
-    )
-    if script is None:
-        raise RuntimeError("no script to render")
-    reel = dict(state.get("reel") or script.reel_doc)
+    reel = dict(script.reel_doc)
     # --- ws:A ---
     from kural.brand.inject import inject_active_brand
 
     reel = inject_active_brand(deps.session, reel)
     # --- ws:A ---
     ReelDoc.model_validate(reel)
-    render_id = uuid.uuid4().hex[:12]
-    row = RenderRow(id=render_id, script_id=script.id, status="running", progress=0.0)
-    deps.session.add(row)
-    deps.session.commit()
     # --- ws:C ---
     reel = _maybe_prebuilt_voice(deps, reel, render_id)
     # --- end ws:C ---
@@ -374,57 +274,6 @@ def _qa(state: PipelineState, deps: PipelineDeps) -> dict[str, Any]:
     return {"qa": report}
 
 
-def _approve_publish(state: PipelineState, deps: PipelineDeps) -> dict[str, Any]:
-    run_id = state["run_id"]
-    auto = bool(state.get("auto_approve") or deps.settings.auto_approve)
-    if auto:
-        return {"resume": {"action": "approve"}}
-    _mark(
-        deps,
-        run_id,
-        "awaiting_publish_approval",
-        "approve_publish",
-        "Waiting for publish approval",
-    )
-    decision = interrupt({"gate": "approve_publish", "render_id": state.get("render_id")})
-    payload = decision if isinstance(decision, dict) else {"action": str(decision)}
-    return {"resume": payload}
-
-
-def _publish(state: PipelineState, deps: PipelineDeps) -> dict[str, Any]:
-    run_id = state["run_id"]
-    _mark(deps, run_id, "publishing", "publish", "Publish started")
-    if deps.skip_publish:
-        _mark(deps, run_id, "done", "publish", "Publish skipped")
-        return {}
-    render_id = str(state.get("render_id") or "")
-    row = deps.session.get(RenderRow, render_id)
-    if row is None:
-        raise RuntimeError("no render to publish")
-    posts = _run_coro(
-        publish_render(
-            deps.session,
-            row,
-            ["youtube", "instagram"],
-            captions=state.get("captions") or {},
-            settings=deps.settings,
-        )
-    )
-    deps.session.commit()
-    run = _run(deps, run_id)
-    run.cost_usd = run_cost(deps.session, run_id)
-    set_status(deps.session, run, "done")
-    deps.session.commit()
-    publish_event(
-        run_id,
-        type="status",
-        node="publish",
-        message=f"Published {len(posts)} posts",
-        status="done",
-    )
-    return {}
-
-
 def execute_run(
     run_id: str,
     *,
@@ -434,10 +283,23 @@ def execute_run(
     resume: dict[str, Any] | None = None,
     deps: PipelineDeps | None = None,
 ) -> dict[str, Any]:
-    cfg = settings or get_settings()
+    # Never resume the old graph: it may already be past either approval gate.
+    if resume is not None:
+        return {}
+    claimed = session.scalar(
+        update(Run).where(Run.id == run_id, Run.status == "queued")
+        .values(status="researching", auto_approve=False, resume_payload=None)
+        .returning(Run.id)
+    )
+    if not claimed:
+        return {}
     run = session.get(Run, run_id)
-    if run is None:
-        raise RuntimeError(f"unknown run {run_id}")
+    assert run is not None
+    if run.research_job_id and not claim_job(session, run.research_job_id, "run.research"):
+        session.rollback()
+        return {}
+    session.commit()
+    cfg = settings or get_settings()
     try:
         if deps is None:
             chat, reasoner = llm_pair(cfg)
@@ -449,38 +311,62 @@ def execute_run(
                 reasoner=reasoner,
                 renderer=HttpRenderer(cfg),
             )
-        result = run_pipeline_graph(run_id, deps, resume=resume)
-        graph = build_pipeline(deps)
-        snapshot = graph.get_state({"configurable": {"thread_id": run_id}})
-        if snapshot.next:
-            return result
-        run = session.get(Run, run_id)
-        if run is not None and run.status not in {"done", "failed"}:
-            set_status(session, run, "done")
-            session.commit()
-        return result
-    except MissingDeepSeekKey as exc:
-        _fail(session, run_id, str(exc))
-        raise
+        state: PipelineState = {"run_id": run_id, "topic": run.topic, "brief": run.brief}
+        research = _research(state, deps)
+        session.refresh(run, with_for_update=True)
+        if run.status != "researching":
+            session.rollback()
+            return {}
+        if not report_for(session, run_id):
+            raise RuntimeError("Report was not saved; retry research.")
+        result: dict[str, Any] = {}
+        if run.project_id:
+            # Project runs never enter the legacy ScriptRow writer.
+            project = session.get(Project, run.project_id, with_for_update=True)
+            if project is None:
+                raise RuntimeError("Project not found.")
+            project.status = "ready"
+            # Pre-upgrade runs already had a separate pack job. Never create a second.
+            if run.research_job_id and run.brief.get("auto_pack"):
+                pack = create_job(session, "pack.generate", {
+                    "project_id": project.id, "run_id": run_id, "formats": run.brief["formats"],
+                }, parent_id=run.research_job_id)
+                project.status = "generating"
+                result["pack_job_id"] = pack.id
+            status = "done"
+        else:
+            state.update(research)
+            result = _script(state, deps)
+            status = "awaiting_script_approval"
+        if run.research_job_id:
+            job = session.get(
+                Job, run.research_job_id, populate_existing=True, with_for_update=True
+            )
+            if job is None or job.status != "running":
+                session.rollback()
+                return {}
+            update_job(session, job.id, status="done", progress=1, result={
+                key: value for key, value in result.items() if key in {"pack_job_id", "script_id"}
+            })
+        set_status(session, run, status)
+        session.commit()
     except Exception as exc:
+        session.rollback()
         _fail(session, run_id, str(exc))
         raise
-
-
-def _run_coro(coro: Coroutine[Any, Any, Any]) -> Any:
-    """Run an async publisher from sync graph code, including inside arq's loop."""
-    try:
-        asyncio.get_running_loop()
-    except RuntimeError:
-        return asyncio.run(coro)
-    with ThreadPoolExecutor(max_workers=1) as pool:
-        return pool.submit(asyncio.run, coro).result()
+    publish_event(run_id, type="status", node="pipeline", message="Draft workflow complete",
+                  status=status)
+    return result
 
 
 def _fail(session: Session, run_id: str, error: str) -> None:
     run = session.get(Run, run_id)
-    if run is None:
+    if run is None or run.status == "cancelled":
         return
+    if run.research_job_id:
+        update_job(session, run.research_job_id, status="error", error=error)
+    if run.project_id and (project := session.get(Project, run.project_id)):
+        project.status = "failed"
     set_status(session, run, "failed", error=error)
     session.commit()
     publish_event(run_id, type="status", node="pipeline", message=error, status="failed")

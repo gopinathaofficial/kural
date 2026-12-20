@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import io
 import zipfile
 from pathlib import Path
@@ -23,6 +24,15 @@ STYLE_SUFFIX = (
 )
 
 
+def _resolve_mp4(data_dir: Path, mp4_path: str) -> Path | None:
+    candidate = Path(mp4_path)
+    if not candidate.is_file():
+        candidate = data_dir / mp4_path
+    if candidate.is_file() and candidate.stat().st_size >= 8:
+        return candidate
+    return None
+
+
 def latest_version(session: Session, asset: Asset) -> AssetVersion | None:
     from sqlalchemy import select
 
@@ -33,8 +43,36 @@ def latest_version(session: Session, asset: Asset) -> AssetVersion | None:
     ).first()
 
 
-async def render_asset(session: Session, asset: Asset) -> dict[str, Any]:
-    version = latest_version(session, asset)
+def _manifest(
+    job_id: str, version: AssetVersion, files: list[dict[str, Any]], data_dir: Path
+) -> dict[str, Any]:
+    hashed = []
+    for item in files:
+        path = Path(str(item.get("path") or ""))
+        resolved = path if path.is_file() else data_dir / path
+        digest = hashlib.sha256(resolved.read_bytes()).hexdigest() if resolved.is_file() else None
+        if digest is None:
+            raise RuntimeError(f"Rendered file is missing: {item.get('path')}")
+        hashed.append({
+            **item,
+            "sha256": digest,
+            "role": item.get("kind") or item.get("role") or "artifact",
+        })
+    return {
+        "job_id": job_id,
+        "asset_version_id": version.id,
+        "version": version.version,
+        "files": hashed,
+    }
+
+
+async def render_asset(
+    session: Session,
+    asset: Asset,
+    version: AssetVersion | None = None,
+    job_id: str = "",
+) -> dict[str, Any]:
+    version = version or latest_version(session, asset)
     if version is None:
         raise RuntimeError("asset has no versions")
     settings = get_settings()
@@ -49,6 +87,8 @@ async def render_asset(session: Session, asset: Asset) -> dict[str, Any]:
     files: list[dict[str, Any]] = []
     if asset.kind in {"carousel", "linkedin_doc", "image_post", "thumbnail"}:
         files = await _render_stills(asset, doc, out_dir)
+        if not files:
+            raise RuntimeError("Renderer produced no stills.")
         if asset.kind in {"carousel", "linkedin_doc"}:
             pdf_path = out_dir / "deck.pdf"
             await _assemble_pdf([item["path"] for item in files], pdf_path)
@@ -71,7 +111,41 @@ async def render_asset(session: Session, asset: Asset) -> dict[str, Any]:
     version.files = list(files)
     session.add(version)
     session.flush()
-    return {"files": files, "dir": str(out_dir)}
+    return _manifest(job_id or f"asset-{asset.id}-v{version.version}", version, files, data_dir)
+
+
+async def render_reel_revision(
+    session: Session, asset: Asset, version: AssetVersion, job_id: str
+) -> dict[str, Any]:
+    from kural.render.client import HttpRenderer
+    from kural.render.qa import run_qa
+
+    settings = get_settings()
+    data_dir = Path(settings.data_dir)
+    reel = dict(version.doc or {}).get("reel")
+    if not isinstance(reel, dict):
+        raise RuntimeError("Reel revision is missing its composition document.")
+    result = HttpRenderer(settings).render(job_id, reel)
+    if result.status != "done" or not result.mp4_path:
+        raise RuntimeError(result.error or "Reel render failed.")
+    mp4 = await asyncio.to_thread(_resolve_mp4, data_dir, result.mp4_path)
+    if mp4 is None:
+        raise RuntimeError("Reel render produced no usable MP4.")
+    qa = run_qa(mp4, target_seconds=None)
+    if not qa.get("passed"):
+        raise RuntimeError(str(qa.get("reason") or "Reel QA failed."))
+    files = [{
+        "path": result.mp4_path,
+        "url": f"/api/files/{result.mp4_path}",
+        "kind": "mp4",
+        "role": "video",
+    }]
+    version.files = list(files)
+    session.add(version)
+    session.flush()
+    manifest = _manifest(job_id, version, files, data_dir)
+    manifest["qa"] = qa
+    return manifest
 
 
 async def generate_illustration(
@@ -190,62 +264,36 @@ async def _render_stills(asset: Asset, doc: dict[str, Any], out_dir: Path) -> li
                     }
                 )
             return files
-    except Exception:
-        pass
-    return _fallback_pngs(items, Path(settings.data_dir))
-
-
-def _fallback_pngs(items: list[dict[str, Any]], data_dir: Path) -> list[dict[str, Any]]:
-    from kural.gpu.client import _write_gradient_png
-
-    files: list[dict[str, Any]] = []
-    for item in items:
-        path = Path(str(item["out"]))
-        _write_gradient_png(str(path), 1080, 1350)
-        rel = _rel(path, data_dir)
-        files.append(
-            {
-                "path": rel,
-                "url": f"/api/files/{rel}",
-                "width": 1080,
-                "height": 1350,
-                "alt": item.get("alt") or "",
-            }
-        )
-    return files
+    except Exception as exc:
+        raise RuntimeError(f"Still renderer failed: {exc}") from exc
+    raise RuntimeError("Still renderer returned no files.")
 
 
 async def _assemble_pdf(png_paths: list[str], out: Path) -> None:
     settings = get_settings()
+    data_dir = Path(settings.data_dir)
+
+    def resolve(path: str | Path) -> Path:
+        candidate = Path(path)
+        if candidate.is_file() or candidate.is_absolute():
+            return candidate
+        return data_dir / candidate
+
+    pages = [str(resolve(item)) for item in png_paths]
+    target = resolve(out)
     try:
         async with httpx.AsyncClient(timeout=60.0) as client:
             resp = await client.post(
                 f"{settings.renderer_url.rstrip('/')}/pdf",
-                json={"jobId": out.parent.name, "pages": png_paths, "out": str(out)},
+                json={"jobId": target.parent.name, "pages": pages, "out": str(target)},
             )
             resp.raise_for_status()
-            exists = await asyncio.to_thread(out.is_file)
+            exists = await asyncio.to_thread(lambda: out.is_file() and out.stat().st_size > 32)
             if exists:
                 return
-    except Exception:
-        pass
-    _minimal_pdf(png_paths, out)
-
-
-def _minimal_pdf(png_paths: list[str], out: Path) -> None:
-    # Tiny valid PDF with one empty page per image when the renderer is down.
-    pages = max(1, len(png_paths))
-    kids = " ".join(f"{3 + i} 0 R" for i in range(pages))
-    objects = [
-        "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
-        f"2 0 obj << /Type /Pages /Kids [{kids}] /Count {pages} >> endobj\n",
-    ]
-    for i in range(pages):
-        objects.append(
-            f"{3 + i} 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 810 1012] >> endobj\n"
-        )
-    body = "".join(objects)
-    out.write_text("%PDF-1.1\n" + body + "trailer << /Root 1 0 R >>\n%%EOF\n", encoding="latin1")
+    except Exception as exc:
+        raise RuntimeError(f"PDF renderer failed: {exc}") from exc
+    raise RuntimeError("PDF renderer produced no usable document.")
 
 
 def _zip_pngs(folder: Path, zip_path: Path) -> None:

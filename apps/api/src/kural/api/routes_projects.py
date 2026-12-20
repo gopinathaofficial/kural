@@ -2,42 +2,40 @@
 
 from __future__ import annotations
 
-import uuid
-from typing import Any, Literal
+from typing import Any
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
-from sqlalchemy import func, select
-from ulid import ULID
+from pydantic import BaseModel
+from sqlalchemy import select
 
-from kural.assets.schema import PACK_FORMATS
-from kural.db.models import Asset, AssetVersion, Idea, Project, Run
+from kural.api.contracts import (
+    AttachMediaOut,
+    CreateProjectOut,
+    DetachMediaOut,
+    JobIdOut,
+    ProjectDetailOut,
+    ProjectMediaOut,
+    ProjectOut,
+)
+from kural.api.project_creation import CreateProjectBody, CreationKey, submit_project
+from kural.assets.schema import selected_formats
+from kural.db.models import Asset, AssetVersion, Media, Project, Run
+from kural.db.repo import report_for, run_cost
 from kural.db.session import session_scope
-from kural.events import publish_event
 from kural.jobs.service import create_job
-from kural.queue import enqueue
+from kural.queue import notify_work
+from kural.studio_links import attach_media, attached_media_ids, detach_media
 
 router = APIRouter(tags=["projects"])
 
 
-class SourceIn(BaseModel):
-    kind: Literal["topic", "url", "repo", "media"]
-    value: str
-
-
-class CreateProjectBody(BaseModel):
-    title: str
-    pillar: str | None = None
-    idea_id: str | None = None
-    source: SourceIn
-    formats: list[str] = Field(default_factory=lambda: list(PACK_FORMATS))
-    target_seconds: int | None = 45
-    auto_pack: bool = True
-    audience: str = "intermediate"
-
-
 class PackBody(BaseModel):
-    formats: list[str] = Field(default_factory=lambda: list(PACK_FORMATS))
+    formats: list[str]
+    run_id: str | None = None
+
+
+class AttachMediaBody(BaseModel):
+    media_id: str
 
 
 def _asset_out(session: Any, asset: Asset) -> dict[str, Any]:
@@ -68,7 +66,9 @@ def _asset_out(session: Any, asset: Asset) -> dict[str, Any]:
 def _project_out(session: Any, project: Project) -> dict[str, Any]:
     assets = list(session.scalars(select(Asset).where(Asset.project_id == project.id)))
     run = session.scalars(
-        select(Run).where(Run.project_id == project.id).order_by(Run.created_at.desc())
+        select(Run)
+        .where(Run.project_id == project.id)
+        .order_by(Run.created_at.desc(), Run.id.desc())
     ).first()
     counts: dict[str, int] = {}
     for asset in assets:
@@ -85,10 +85,12 @@ def _project_out(session: Any, project: Project) -> dict[str, Any]:
         "run_id": run.id if run is not None else None,
         "run_status": run.status if run is not None else None,
         "created_at": project.created_at.isoformat() if project.created_at else None,
+        "updated_at": project.updated_at.isoformat() if project.updated_at else None,
+        "attached_media_ids": attached_media_ids(project),
     }
 
 
-@router.get("/projects")
+@router.get("/projects", response_model=list[ProjectOut])
 def list_projects(status: str | None = None) -> list[dict[str, Any]]:
     with session_scope() as session:
         stmt = select(Project).order_by(Project.created_at.desc())
@@ -97,75 +99,24 @@ def list_projects(status: str | None = None) -> list[dict[str, Any]]:
         return [_project_out(session, project) for project in session.scalars(stmt)]
 
 
-@router.post("/projects")
-async def create_project(body: CreateProjectBody) -> dict[str, str]:
-    project_id = str(ULID())
-    run_id = uuid.uuid4().hex[:12]
-    topic = body.title.strip() or body.source.value.strip()
-    brief = {
-        "topic": topic,
-        "audience": body.audience,
-        "angle": "mental model",
-        "target_seconds": body.target_seconds or 45,
-        "source": body.source.model_dump(),
-        "formats": body.formats,
-        "auto_pack": body.auto_pack,
-        "pillar": body.pillar,
-    }
-    with session_scope() as session:
-        if body.idea_id:
-            idea = session.get(Idea, body.idea_id)
-            if idea is not None and not body.title.strip():
-                topic = idea.title
-                brief["topic"] = topic
-        session.add(
-            Project(
-                id=project_id,
-                title=topic,
-                pillar=body.pillar,
-                idea_id=body.idea_id,
-                status="researching",
-                brief=brief,
-            )
-        )
-        session.add(
-            Run(
-                id=run_id,
-                topic=topic,
-                brief=brief,
-                status="queued",
-                thread_id=run_id,
-                auto_approve=True,
-                project_id=project_id,
-            )
-        )
-        job = create_job(
-            session,
-            "pack.generate",
-            {"project_id": project_id, "formats": body.formats, "run_id": run_id},
-        )
-        job_id = job.id
-    publish_event(run_id, type="status", node="intake", message="Project queued", status="queued")
-    await enqueue("run_pipeline", run_id)
-    if body.auto_pack:
-        await enqueue("generate_pack", project_id, body.formats, job_id, run_id)
-    return {"project_id": project_id, "run_id": run_id}
+@router.post("/projects", response_model=CreateProjectOut)
+async def create_project(
+    body: CreateProjectBody, idempotency_key: CreationKey = None
+) -> dict[str, str]:
+    result = await submit_project(body, idempotency_key)
+    return {"project_id": result["project_id"], "run_id": result["run_id"]}
 
 
-@router.get("/projects/{project_id}")
+@router.get("/projects/{project_id}", response_model=ProjectDetailOut)
 def get_project(project_id: str) -> dict[str, Any]:
     with session_scope() as session:
         project = session.get(Project, project_id)
         if project is None:
             raise HTTPException(404, "project not found")
         payload = _project_out(session, project)
-        run = session.scalars(
-            select(Run).where(Run.project_id == project.id).order_by(Run.created_at.desc())
-        ).first()
+        run = session.get(Run, payload["run_id"]) if payload["run_id"] else None
         report = None
         if run is not None:
-            from kural.db.repo import report_for, run_cost
-
             report = report_for(session, run.id)
             payload["run"] = {
                 "id": run.id,
@@ -180,25 +131,89 @@ def get_project(project_id: str) -> dict[str, Any]:
         return payload
 
 
-@router.post("/projects/{project_id}/pack")
+@router.post("/projects/{project_id}/pack", response_model=JobIdOut)
 async def start_pack(project_id: str, body: PackBody) -> dict[str, str]:
+    try:
+        formats = selected_formats(body.formats)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    with session_scope() as session:
+        project = session.get(Project, project_id, with_for_update=True)
+        if project is None:
+            raise HTTPException(404, "project not found")
+        stmt = select(Run).where(Run.project_id == project_id)
+        if body.run_id:
+            stmt = stmt.where(Run.id == body.run_id)
+        runs = session.scalars(stmt.limit(2)).all()
+        if len(runs) != 1 or runs[0].status != "done" or not report_for(session, runs[0].id):
+            raise HTTPException(409, "Select one completed research run before drafting.")
+        if project.status == "generating":
+            raise HTTPException(409, "Draft generation is already running.")
+        run_id = runs[0].id
+        project.status = "generating"
+        job = create_job(
+            session,
+            "pack.generate",
+            {"project_id": project_id, "formats": formats, "run_id": run_id, "manual": True},
+        )
+        job_id = job.id
+    await notify_work(job_id, "generate_pack", project_id, formats, job_id, run_id)
+    return {"job_id": job_id}
+
+
+def _media_summary(row: Media) -> dict[str, Any]:
+    return {
+        "id": row.id,
+        "kind": row.kind,
+        "filename": row.filename,
+        "duration_s": row.duration_s,
+        "thumb_url": f"/api/media/{row.id}/file?kind=thumb",
+        "proxy_url": f"/api/media/{row.id}/file?kind=proxy" if row.proxy_path else None,
+    }
+
+
+@router.get("/projects/{project_id}/media", response_model=ProjectMediaOut)
+def list_project_media(project_id: str) -> dict[str, Any]:
     with session_scope() as session:
         project = session.get(Project, project_id)
         if project is None:
             raise HTTPException(404, "project not found")
-        job = create_job(
-            session,
-            "pack.generate",
-            {"project_id": project_id, "formats": body.formats},
-        )
-        job_id = job.id
-        run = session.scalars(
-            select(Run).where(Run.project_id == project_id).order_by(Run.created_at.desc())
-        ).first()
-        run_id = run.id if run is not None else ""
-    await enqueue("generate_pack", project_id, body.formats, job_id, run_id)
-    return {"job_id": job_id}
+        items = []
+        for media_id in attached_media_ids(project):
+            row = session.get(Media, media_id)
+            if row is not None:
+                items.append(_media_summary(row))
+        return {"project_id": project_id, "media": items, "media_ids": attached_media_ids(project)}
 
 
-# silence unused import if linters look at module level helpers
-_ = func
+@router.post("/projects/{project_id}/media", response_model=AttachMediaOut)
+def attach_project_media(project_id: str, body: AttachMediaBody) -> dict[str, Any]:
+    with session_scope() as session:
+        project = session.get(Project, project_id)
+        if project is None:
+            raise HTTPException(404, "project not found")
+        media = session.get(Media, body.media_id)
+        if media is None:
+            raise HTTPException(404, "media not found")
+        ids = attach_media(session, project, media)
+        return {
+            "project_id": project_id,
+            "media_id": media.id,
+            "media_ids": ids,
+            "status": "attached",
+        }
+
+
+@router.delete("/projects/{project_id}/media/{media_id}", response_model=DetachMediaOut)
+def detach_project_media(project_id: str, media_id: str) -> dict[str, Any]:
+    with session_scope() as session:
+        project = session.get(Project, project_id)
+        if project is None:
+            raise HTTPException(404, "project not found")
+        ids = detach_media(session, project, media_id)
+        return {
+            "project_id": project_id,
+            "media_id": media_id,
+            "media_ids": ids,
+            "status": "detached",
+        }

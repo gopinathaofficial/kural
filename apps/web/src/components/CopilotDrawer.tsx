@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Button } from "./ui";
+import { studio } from "../api/studio";
+import { Overlay } from "./Studio";
 
 type ChatItem = {
   role: "user" | "assistant" | "tool";
@@ -11,7 +12,7 @@ type ChatItem = {
 
 const SUGGESTIONS = [
   "Suggest slots for Instagram this week",
-  "Create a carousel about CAP theorem and schedule it for next Tuesday 7pm IST",
+
   "Show analytics overview",
 ];
 
@@ -20,33 +21,27 @@ export function CopilotDrawer({ open, onClose }: { open: boolean; onClose: () =>
   const [items, setItems] = useState<ChatItem[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [confirming, setConfirming] = useState(false);
   const bottom = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    bottom.current?.scrollIntoView({ behavior: "smooth" });
+    bottom.current?.scrollIntoView({ block: "nearest" });
   }, [items, open]);
 
   if (!open) return null;
 
-  const send = async (message: string) => {
-    if (!message.trim() || busy) return;
-    setBusy(true);
-    setItems((prev) => [...prev, { role: "user", text: message }]);
-    setInput("");
-    const response = await fetch("/api/copilot/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
-      body: JSON.stringify({ conversation_id: conversationId, message }),
-    });
-    const reader = response.body?.getReader();
+  const stream = async (message: string) => {
+    const reader = await studio.assistant(message, conversationId);
     const decoder = new TextDecoder();
     let buffer = "";
     let assistant = "";
-    if (reader) {
+    try {
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         buffer += decoder.decode(value, { stream: true });
+        buffer = buffer.replaceAll("\r\n", "\n");
         const parts = buffer.split("\n\n");
         buffer = parts.pop() ?? "";
         for (const part of parts) {
@@ -67,7 +62,7 @@ export function CopilotDrawer({ open, onClose }: { open: boolean; onClose: () =>
             setItems((prev) => {
               const next = [...prev];
               const last = next[next.length - 1];
-              if (last?.role === "tool") last.result = payload.result;
+              if (last?.role === "tool") next[next.length - 1] = { ...last, result: payload.result };
               return next;
             });
           } else if (payload.event === "token") {
@@ -75,25 +70,38 @@ export function CopilotDrawer({ open, onClose }: { open: boolean; onClose: () =>
           }
         }
       }
+    } finally {
+      reader.releaseLock();
     }
-    if (assistant) setItems((prev) => [...prev, { role: "assistant", text: assistant.trim() }]);
-    setBusy(false);
+    if (!assistant) throw new Error("The assistant did not return a response.");
+    setItems((prev) => [...prev, { role: "assistant", text: assistant.trim() }]);
+  };
+
+  const send = async () => {
+    if (!input.trim() || busy) return;
+    setBusy(true);
+    setError("");
+    setItems(prev => [...prev, { role: "user", text: input }]);
+    try {
+      await stream(input);
+      setInput("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Assistant unavailable.");
+    } finally {
+      setBusy(false);
+      setConfirming(false);
+    }
   };
 
   return (
-    <aside className="flex w-80 shrink-0 flex-col border-l border-zinc-800 bg-zinc-950">
-      <div className="flex items-center justify-between border-b border-zinc-800 px-3 py-2">
-        <p className="text-sm font-medium">Copilot</p>
-        <button type="button" className="text-xs text-zinc-500" onClick={onClose}>
-          Close
-        </button>
-      </div>
+    <Overlay title="Assistant" onClose={onClose}>
+      <p className="meta">Scope: studio. Check any proposed changes in the project before approval. Chat responses do not confirm saved changes.</p>
       <div className="flex-1 space-y-2 overflow-auto p-3 text-sm">
         {items.map((item, index) => (
           <div key={`${item.role}-${index}`} className="rounded border border-zinc-800 p-2">
             {item.role === "tool" ? (
               <details>
-                <summary className="cursor-pointer text-xs text-sky-300">Tool: {item.name}</summary>
+                <summary className="quiet">Tool: {item.name}</summary>
                 <pre className="mt-1 overflow-auto text-[11px] text-zinc-400">{JSON.stringify({ args: item.args, result: item.result }, null, 2)}</pre>
               </details>
             ) : (
@@ -109,32 +117,34 @@ export function CopilotDrawer({ open, onClose }: { open: boolean; onClose: () =>
             <button
               key={suggestion}
               type="button"
-              className="rounded border border-zinc-800 px-2 py-0.5 text-[11px] text-zinc-400"
-              onClick={() => void send(suggestion)}
+              className="control"
+              disabled={busy}
+              onClick={() => { setInput(suggestion); setConfirming(false); }}
             >
               {suggestion}
             </button>
           ))}
         </div>
         <form
-          className="flex gap-2"
+          className="studio-stack"
           onSubmit={(event) => {
             event.preventDefault();
-            void send(input);
+            if (confirming) void send();
+            else setConfirming(true);
           }}
         >
-          <input
-            className="min-w-0 flex-1 rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-sm"
+          <label>Message<textarea
+            disabled={busy}
             value={input}
-            onChange={(event) => setInput(event.target.value)}
-            placeholder="Ask Copilot"
-          />
-          <Button type="submit" disabled={busy}>
-            Send
-          </Button>
+            onChange={(event) => { setConfirming(false); setInput(event.target.value); }}
+          /></label>
+          {confirming && <p>This sends the request above to the configured assistant and can run studio tools.</p>}
+          {error && <p role="alert" className="failure">{error}</p>}
+          <button className="control primary" type="submit" disabled={busy || !input.trim()}>
+            {busy ? "Sending…" : confirming ? "Confirm and send" : "Review request"}
+          </button>
         </form>
-        <p className="text-[11px] text-zinc-600">Ctrl+K opens the palette. Use Copilot here or a suggestion.</p>
       </div>
-    </aside>
+    </Overlay>
   );
 }

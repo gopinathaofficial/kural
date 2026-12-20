@@ -11,8 +11,43 @@ from sqlalchemy import select
 
 from kural.analytics.insights import generate_insights, latest_insights
 from kural.analytics.sync import sync_due
+from kural.api.contracts import AnalyticsSyncOut
 from kural.db.models import PostFeature, PostMetric, PostRow
+from kural.db.repo import live_metrics
 from kural.db.session import session_scope
+
+COVERAGE_DEFINITION = (
+    "Cumulative live-post metrics only. Dry-run and simulated deliveries are excluded. "
+    "Missing readings stay unavailable; a recorded zero is zero."
+)
+
+
+def _sync_status(session: Any) -> dict[str, Any]:
+    latest_ts = None
+    live_posts = list(session.scalars(select(PostRow).where(PostRow.status == "published")))
+    for metric in session.scalars(live_metrics()):
+        ts = metric.ts
+        if ts is not None and ts.tzinfo is None:
+            ts = ts.replace(tzinfo=UTC)
+        if ts is not None and (latest_ts is None or ts > latest_ts):
+            latest_ts = ts
+    metric_posts = {metric.post_id for metric in session.scalars(live_metrics())}
+    with_metrics = len(metric_posts)
+    last_sync = None
+    if latest_ts is not None:
+        if latest_ts.tzinfo is None:
+            latest_ts = latest_ts.replace(tzinfo=UTC)
+        last_sync = latest_ts.isoformat()
+    return {
+        "last_sync": last_sync,
+        "coverage": {
+            "live_posts": len(live_posts),
+            "with_metrics": with_metrics,
+            "missing": max(len(live_posts) - with_metrics, 0),
+        },
+        "definition": COVERAGE_DEFINITION,
+    }
+
 
 router = APIRouter(tags=["analytics"])
 
@@ -27,7 +62,7 @@ def overview(range: str = "28d") -> dict[str, Any]:
         by_platform: dict[str, dict[str, int]] = defaultdict(
             lambda: {"views": 0, "reach": 0, "posts": 0}
         )
-        for metric in session.scalars(select(PostMetric).order_by(PostMetric.ts.asc())):
+        for metric in session.scalars(live_metrics()):
             latest[metric.post_id] = metric
             day = (metric.ts or datetime.now(UTC)).date().isoformat()
             post = session.get(PostRow, metric.post_id)
@@ -60,6 +95,7 @@ def overview(range: str = "28d") -> dict[str, Any]:
         engagement = 0.0
         if totals["reach"]:
             engagement = (totals["likes"] + totals["comments"]) / totals["reach"]
+        status = _sync_status(session)
         return {
             "range": range,
             "totals": {**totals, "engagement_rate": engagement, "followers_gained": None},
@@ -67,6 +103,9 @@ def overview(range: str = "28d") -> dict[str, Any]:
             "by_platform": dict(by_platform),
             "by_pillar": dict(by_pillar),
             "heatmap": dict(heatmap),
+            "last_sync": status["last_sync"],
+            "coverage": status["coverage"],
+            "definition": status["definition"],
         }
 
 
@@ -74,7 +113,7 @@ def overview(range: str = "28d") -> dict[str, Any]:
 def analytics_posts(sort: str = "views", limit: int = 50) -> list[dict[str, Any]]:
     with session_scope() as session:
         latest: dict[str, PostMetric] = {}
-        for metric in session.scalars(select(PostMetric).order_by(PostMetric.ts.asc())):
+        for metric in session.scalars(live_metrics()):
             latest[metric.post_id] = metric
         rows = []
         for post_id, metric in latest.items():
@@ -122,7 +161,27 @@ def analytics_post(post_id: str) -> dict[str, Any]:
             )
             if metric.retention:
                 retention = metric.retention
-        return {"id": post_id, "platform": post.platform, "series": series, "retention": retention}
+        interval = []
+        previous: int | None = None
+        for point in series:
+            current = int(point.get("views") or 0)
+            growth = None if previous is None else current - previous
+            interval.append({**point, "cumulative": current, "interval": growth})
+            previous = current
+        latest = series[-1]["views"] if series else None
+        live = post.status == "published"
+        return {
+            "id": post_id,
+            "platform": post.platform,
+            "series": interval,
+            "retention": retention,
+            "total": latest if live else None,
+            "growth": None if (not live or len(interval) < 2) else interval[-1]["interval"],
+            "missing": (not live) or latest is None,
+            "kind": "cumulative",
+            "live": live,
+            "simulated": not live,
+        }
 
 
 @router.get("/analytics/insights/latest")
@@ -131,11 +190,18 @@ def insights_latest() -> dict[str, Any]:
     return payload or {"summary": "", "wins": [], "losses": [], "recommendations": []}
 
 
-@router.post("/analytics/sync")
+@router.get("/analytics/sync", response_model=AnalyticsSyncOut)
+def analytics_sync_status() -> dict[str, Any]:
+    with session_scope() as session:
+        return _sync_status(session)
+
+
+@router.post("/analytics/sync", response_model=AnalyticsSyncOut)
 async def analytics_sync() -> dict[str, Any]:
     with session_scope() as session:
         count = await sync_due(session)
-    return {"synced": count}
+        status = _sync_status(session)
+    return {"synced": count, **status}
 
 
 @router.post("/analytics/insights")

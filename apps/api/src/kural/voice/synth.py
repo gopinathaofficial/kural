@@ -47,9 +47,9 @@ def pick_reference(samples: list[dict[str, Any]], emotion: str) -> str | None:
         return 0.0
 
     matching = [s for s in samples if s.get("emotion") == emotion and s.get("path")]
-    pool = matching or [s for s in samples if s.get("emotion") == "neutral" and s.get("path")]
-    if not pool:
-        pool = [s for s in samples if s.get("path")]
+    pool = matching or [
+        s for s in samples if s.get("emotion") == "neutral" and s.get("path")
+    ]
     if not pool:
         return None
     pool.sort(key=score, reverse=True)
@@ -202,15 +202,18 @@ async def synthesize_reel(
         if part_paths:
             try:
                 duration = _ffmpeg_concat(part_paths, pauses, dest)
-            except (subprocess.CalledProcessError, FileNotFoundError, OSError):
-                dest.write_bytes(part_paths[0].read_bytes())
-                duration = float(files[0].get("duration_s") or 0.0) if files else 0.0
+            except (subprocess.CalledProcessError, FileNotFoundError, OSError) as exc:
+                raise RuntimeError(f"Incomplete audio assembly for {scene_id}") from exc
         else:
-            duration = 0.0
+            raise RuntimeError(f"Voice synthesis produced no audio for {scene_id}")
         durations[scene_id] = duration
         display = strip_tags(narration) or " ".join(display_parts)
         aligned = await gpu.align(str(dest), display)
         words_raw = aligned.get("words") if isinstance(aligned, dict) else None
+        if not words_raw:
+            word_timings[scene_id] = []
+            durations[scene_id] = duration
+            continue
         words: list[dict[str, Any]] = []
         if isinstance(words_raw, list):
             for item in words_raw:

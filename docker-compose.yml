@@ -17,10 +17,6 @@ x-python-app: &python-app
     BROWSER_CDP_URL: http://browser:9223
     BROWSER_CONTROL_URL: http://browser:7100
     PUBLIC_MEDIA_SECRET: ${PUBLIC_MEDIA_SECRET:-kural-dev-public-media}
-    KURAL_FAKE_LLM: ${KURAL_FAKE_LLM:-0}
-    KURAL_FAKE_GPU: ${KURAL_FAKE_GPU:-0}
-    KURAL_FAKE_BROWSER: ${KURAL_FAKE_BROWSER:-0}
-    KURAL_FAKE_SOCIAL: ${KURAL_FAKE_SOCIAL:-0}
     PUBLISH_DRY_RUN: ${PUBLISH_DRY_RUN:-true}
   restart: unless-stopped
 
@@ -28,7 +24,7 @@ services:
   api:
     <<: *python-app
     ports:
-      - "127.0.0.1:8000:8000"
+      - "8000:8000"
     volumes:
       - kural-data:/data
     depends_on:
@@ -39,7 +35,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 6
-      start_period: 20s
+      start_period: 15s
 
   worker:
     <<: *python-app
@@ -98,21 +94,19 @@ services:
       RENDERER_PORT: "3100"
       DATA_DIR: /data
       HF_HOME: /root/.cache/huggingface
-      RENDER_CONCURRENCY: "6"
     ports:
       - "127.0.0.1:3100:3100"
     volumes:
       - kural-data:/data
       - hf-cache:/root/.cache/huggingface
     shm_size: "1gb"
-    mem_limit: 6g
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 10s
       timeout: 5s
       retries: 6
-      start_period: 30s
+      start_period: 20s
 
   gpu-worker:
     build: ./apps/gpu
@@ -126,6 +120,7 @@ services:
       DATA_DIR: /data
       HF_HOME: /root/.cache/huggingface
       ENGINE_HEALTH_TIMEOUT_S: "600"
+      ASR_VENV: /venvs/asr
     mem_limit: 10g
     restart: unless-stopped
     deploy:
@@ -166,7 +161,7 @@ services:
       dockerfile: apps/web/Dockerfile
     image: kural-web:dev
     ports:
-      - "127.0.0.1:5173:5173"
+      - "5173:5173"
     depends_on:
       api: { condition: service_healthy }
     restart: unless-stopped
@@ -182,8 +177,8 @@ services:
       POSTGRES_USER: kural
       POSTGRES_PASSWORD: kural
       POSTGRES_DB: kural
-    expose:
-      - "5432"
+    ports:
+      - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     restart: unless-stopped
@@ -196,7 +191,7 @@ services:
   redis:
     image: redis:7
     ports:
-      - "127.0.0.1:6379:6379"
+      - "6379:6379"
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -213,7 +208,7 @@ services:
       SEARXNG_SECRET: ${SEARXNG_SECRET:-change-me-kural-searxng}
       SEARXNG_BASE_URL: http://searxng:8080/
     ports:
-      - "127.0.0.1:8080:8080"
+      - "8080:8080"
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)\""]
@@ -222,18 +217,8 @@ services:
       retries: 12
       start_period: 15s
 
-  ollama:
-    profiles: ["local-llm"]
-    image: ollama/ollama
-    ports:
-      - "127.0.0.1:11434:11434"
-    volumes:
-      - ollama-models:/root/.ollama
-    restart: unless-stopped
-
 volumes:
   pgdata:
   kural-data:
   hf-cache:
   browser-profile:
-  ollama-models:

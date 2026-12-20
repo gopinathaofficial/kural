@@ -177,7 +177,7 @@ def default_fake_responses() -> dict[str, Any]:
             "summary": "Hash maps resolve collisions with chaining or probing.",
             "key_facts": [
                 {
-                    "claim": "Collisions are resolved by chaining or open addressing.",
+                    "claim": "A collision happens when two keys land in the same bucket.",
                     "source_ids": ["src_placeholder"],
                 },
                 {

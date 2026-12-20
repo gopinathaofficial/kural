@@ -1,158 +1,107 @@
-import { useEffect, useState } from "react";
-import { Badge, Button, EmptyState, ErrorState, LoadingState, Textarea } from "../../components/ui";
-
-type Item = {
-  id: string;
-  platform: string;
-  author: string;
-  text: string;
-  kind: string;
-  reply_draft?: string | null;
-  reply_status: string;
-  make_idea?: boolean;
-};
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { request } from "../../api/http";
+import { studio, type InboxItem } from "../../api/studio";
+import { AsyncPanel, Overlay, PageHeader } from "../../components/Studio";
+import { formatStatus, formatWhen } from "../../lib/format";
 
 export function InboxPage() {
-  const [items, setItems] = useState<Item[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const client = useQueryClient();
   const [platform, setPlatform] = useState("");
-  const [kind, setKind] = useState("");
-  const [selected, setSelected] = useState<Item | null>(null);
+  const [unread, setUnread] = useState(false);
+  const [selected, setSelected] = useState<InboxItem | null>(null);
   const [draft, setDraft] = useState("");
+  const [error, setError] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const inbox = useQuery(studio.inbox(platform));
+  const rows = (inbox.data ?? []).filter(item => !unread || item.reply_status !== "sent");
 
-  const load = () => {
-    const params = new URLSearchParams();
-    if (platform) params.set("platform", platform);
-    if (kind) params.set("kind", kind);
-    fetch(`/api/inbox?${params.toString()}`)
-      .then(async (response) => {
-        if (!response.ok) throw new Error(await response.text());
-        return (await response.json()) as Item[];
-      })
-      .then((rows) => {
-        setItems(rows);
-        setError(null);
-      })
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Failed to load inbox"));
-  };
-
-  useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [platform, kind]);
-
-  const open = (item: Item) => {
+  const open = (item: InboxItem) => {
     setSelected(item);
     setDraft(item.reply_draft ?? "");
+    setError("");
   };
 
-  if (error) return <ErrorState title="Inbox unavailable" detail={error} onRetry={load} />;
-  if (!items) return <LoadingState label="Loading inbox…" />;
+  async function saveDraft() {
+    if (!selected) return;
+    try {
+      await request(`/inbox/${encodeURIComponent(selected.id)}`, {
+        method: "PATCH", body: JSON.stringify({ reply_draft: draft }),
+      });
+      void client.invalidateQueries({ queryKey: ["inbox"] });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save the reply draft.");
+    }
+  }
 
-  return (
-    <div className="grid min-h-[70vh] grid-cols-[180px_1fr_1.2fr] gap-3">
-      <aside className="space-y-2">
-        <h1 className="text-lg font-semibold">Inbox</h1>
-        <select className="w-full rounded border border-zinc-700 bg-zinc-900 p-1 text-sm" value={platform} onChange={(e) => setPlatform(e.target.value)}>
-          <option value="">All platforms</option>
-          <option value="instagram">Instagram</option>
-          <option value="youtube">YouTube</option>
-          <option value="x">X</option>
-          <option value="linkedin">LinkedIn</option>
-        </select>
-        <select className="w-full rounded border border-zinc-700 bg-zinc-900 p-1 text-sm" value={kind} onChange={(e) => setKind(e.target.value)}>
-          <option value="">All kinds</option>
-          <option value="question">question</option>
-          <option value="praise">praise</option>
-          <option value="critique">critique</option>
-          <option value="spam">spam</option>
-          <option value="idea">idea</option>
-        </select>
-      </aside>
-      <section className="overflow-auto rounded-lg border border-zinc-800">
-        {items.length === 0 ? (
-          <EmptyState title="No comments" detail="Synced comments appear here." />
-        ) : (
-          items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="block w-full border-b border-zinc-800 px-3 py-2 text-left hover:bg-zinc-900"
-              onClick={() => open(item)}
-            >
-              <div className="flex items-center gap-2">
-                <Badge className="border-zinc-700">{item.platform}</Badge>
-                <Badge className="border-zinc-700">{item.kind}</Badge>
-                <span className="text-xs text-zinc-500">{item.author}</span>
-              </div>
-              <p className="mt-1 truncate text-sm">{item.text}</p>
-            </button>
-          ))
-        )}
-      </section>
-      <section className="rounded-lg border border-zinc-800 p-3">
-        {selected ? (
-          <div className="space-y-3">
-            <p className="text-sm text-zinc-400">
-              {selected.platform} · {selected.author}
-            </p>
-            <p>{selected.text}</p>
-            <Textarea value={draft} onChange={(event) => setDraft(event.target.value)} />
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="ghost"
-                onClick={() =>
-                  void fetch(`/api/inbox/${selected.id}/draft`, { method: "POST" })
-                    .then((r) => r.json())
-                    .then((row: Item) => {
-                      setDraft(row.reply_draft ?? "");
-                      load();
-                    })
-                }
-              >
-                Draft reply
-              </Button>
-              <Button
-                onClick={() =>
-                  void fetch(`/api/inbox/${selected.id}`, {
-                    method: "PATCH",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ reply_draft: draft, reply_status: "approved" }),
-                  })
-                    .then(() => fetch(`/api/inbox/${selected.id}/send`, { method: "POST" }))
-                    .then(load)
-                }
-              >
-                Approve & send
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={() =>
-                  void fetch(`/api/inbox/${selected.id}`, {
-                    method: "PATCH",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ reply_status: "ignored" }),
-                  }).then(load)
-                }
-              >
-                Ignore
-              </Button>
-              {selected.make_idea ? (
-                <Button variant="ghost" onClick={() => void fetch(`/api/inbox/${selected.id}/idea`, { method: "POST" }).then(load)}>
-                  Make idea
-                </Button>
-              ) : null}
-              {selected.platform === "linkedin" ? (
-                <Button variant="ghost" onClick={() => void navigator.clipboard.writeText(draft)}>
-                  Copy reply
-                </Button>
-              ) : null}
-            </div>
-          </div>
-        ) : (
-          <EmptyState title="Select a comment" detail="Drafts stay unsent until you approve." />
-        )}
-      </section>
+  async function send() {
+    if (!selected) return;
+    setError("");
+    try {
+      await request(`/inbox/${encodeURIComponent(selected.id)}`, {
+        method: "PATCH", body: JSON.stringify({ reply_draft: draft, reply_status: "approved" }),
+      });
+      const result = await request(`/inbox/${encodeURIComponent(selected.id)}/send`, { method: "POST" }) as { reply_status?: string };
+      if (result.reply_status && result.reply_status !== "sent") {
+        throw new Error(`Send returned ${result.reply_status}. The draft is still here.`);
+      }
+      setConfirming(false);
+      void client.invalidateQueries({ queryKey: ["inbox"] });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Send failed. The draft is still here.");
+    }
+  }
+
+  return <section className="work-page studio-stack">
+    <PageHeader title="Inbox" />
+    <div className="list-filters">
+      <label>Account<select value={platform} onChange={event => setPlatform(event.target.value)}>
+        <option value="">All platforms</option>
+        <option value="instagram">Instagram</option>
+        <option value="youtube">YouTube</option>
+        <option value="x">X</option>
+        <option value="linkedin">LinkedIn</option>
+      </select></label>
+      <label className="action-row"><input type="checkbox" checked={unread} onChange={event => setUnread(event.target.checked)} /> Unread</label>
     </div>
-  );
+    <AsyncPanel query={inbox} name="inbox">
+      <div className="inbox-layout">
+        <div>
+          {rows.length === 0 && <p className="notice">No comments synced yet.</p>}
+          {rows.map(item => <button key={item.id} className="home-row" onClick={() => open(item)}>
+            <span className="row-title">{item.author}</span>
+            <span className="meta">{item.platform} · {formatStatus(item.reply_status)}</span>
+          </button>)}
+        </div>
+        <div className="studio-stack">
+          {selected ? <>
+            <p className="meta">{selected.platform} · {selected.account_id || "Account unavailable"} · {formatWhen(selected.ts)}</p>
+            <p className="reading">{selected.text}</p>
+            {selected.owner_post_id || selected.post_id
+              ? <p className="meta">Original post {selected.owner_post_id || selected.post_id}</p>
+              : <p className="meta">Original post link unavailable.</p>}
+            <label>Reply draft<textarea value={draft} onChange={event => setDraft(event.target.value)} /></label>
+            {error && <p role="alert" className="failure">{error}</p>}
+            <div className="action-row">
+              <button className="control" onClick={() => void request(`/inbox/${encodeURIComponent(selected.id)}/draft`, { method: "POST" })
+                .then(row => { const item = row as InboxItem; setDraft(item.reply_draft ?? draft); })
+                .catch((err: unknown) => setError(err instanceof Error ? err.message : "Could not draft a reply."))}>Suggest</button>
+              <button className="control" onClick={() => void saveDraft()}>Save draft</button>
+              <button className="control primary" disabled={!draft.trim()} onClick={() => setConfirming(true)}>Review send</button>
+            </div>
+          </> : <p className="meta">Select a conversation. Drafts stay unsent until you confirm.</p>}
+        </div>
+      </div>
+    </AsyncPanel>
+    {confirming && selected && <Overlay kind="dialog" title="Send reply?" onClose={() => setConfirming(false)}>
+      <p>Send this reply to {selected.author} on {selected.platform}?</p>
+      <p className="meta">Destination account {selected.account_id || "unavailable"} · post {selected.owner_post_id || selected.post_id || "unavailable"}</p>
+      <p className="reading">{draft}</p>
+      {error && <p role="alert" className="failure">{error}</p>}
+      <div className="action-row">
+        <button className="control" onClick={() => setConfirming(false)}>Keep draft</button>
+        <button className="control primary" onClick={() => void send()}>Confirm send</button>
+      </div>
+    </Overlay>}
+  </section>;
 }

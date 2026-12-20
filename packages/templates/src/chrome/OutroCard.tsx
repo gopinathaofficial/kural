@@ -62,7 +62,7 @@ export const OutroCard: React.FC = () => {
             letterSpacing: -1.5,
           }}
         >
-          {brand.handle}
+          {brand.handle.trim() ? brand.handle : brand.name}
         </div>
         <div
           style={{

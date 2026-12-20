@@ -1,0 +1,100 @@
+# Standalone. scripts/studio.py supplies only synthetic data, staged app sources
+# and a local Kokoro cache copy. Cached kural-renderer:dev is used as-is.
+# No host ports, bind mounts, GPU, personal .env or shared tags built.
+# App services stay on an internal network. The renderer also joins egress so
+# Chromium can load the template fonts; it still publishes no host ports.
+name: kural-studio-disposable
+
+x-app: &app
+  image: kural-api:dev
+  working_dir: /studio
+  environment:
+    PYTHONPATH: /studio/src
+    DATABASE_URL: postgresql+psycopg://kural:kural@postgres:5432/kural
+    REDIS_URL: redis://redis:6379/0
+    SEARXNG_URL: http://web:8080
+    RENDERER_URL: http://renderer:3100
+    HTTP_PROXY: http://127.0.0.1:1
+    HTTPS_PROXY: http://127.0.0.1:1
+    NO_PROXY: web,api,renderer,localhost,127.0.0.1
+    KURAL_FAKE_LLM: "1"
+    KURAL_FAKE_SOCIAL: "1"
+    KURAL_FAKE_BROWSER: "1"
+    KURAL_FAKE_GPU: "1"
+    PUBLISH_DRY_RUN: "true"
+    BROWSER_ALLOW_POSTING: "false"
+    RADAR_ENABLED: "false"
+    RELEASE_WATCH_ENABLED: "false"
+    HF_HUB_OFFLINE: "1"
+    KURAL_STUDIO_SCRATCH: "1"
+    AUTO_APPROVE: "true"
+  volumes:
+    - kural-data:/data
+  entrypoint: ["sh", "-ec"]
+  depends_on:
+    postgres: {condition: service_healthy}
+    redis: {condition: service_healthy}
+    renderer: {condition: service_healthy}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: kural
+      POSTGRES_PASSWORD: kural
+      POSTGRES_DB: kural
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "kural"]
+      interval: 1s
+      retries: 45
+  redis:
+    image: redis:7
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 1s
+      retries: 30
+  api:
+    <<: *app
+    command: ["while [ ! -f ready ]; do sleep 0.2; done; exec uvicorn kural.main:app --host 0.0.0.0 --port 8000"]
+  worker:
+    <<: *app
+    command: ["while [ ! -f ready ]; do sleep 0.2; done; exec arq kural.worker.WorkerSettings"]
+  web:
+    image: kural-web:dev
+    working_dir: /studio
+    entrypoint: ["sh", "-ec"]
+    command: ["while [ ! -f ready ]; do sleep 0.2; done; exec nginx -c /studio/nginx.conf -g 'daemon off;'"]
+  renderer:
+    image: kural-renderer:dev
+    environment:
+      RENDERER_PORT: "3100"
+      RENDERER_ORIGIN: http://127.0.0.1:3100
+      RENDER_CONCURRENCY: "2"
+      DATA_DIR: /data
+      HF_HOME: /root/.cache/huggingface
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    volumes:
+      - kural-data:/data
+    shm_size: "1gb"
+    mem_limit: 4g
+    networks:
+      - default
+      - egress
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 5s
+      retries: 45
+      start_period: 20s
+
+networks:
+  default:
+    internal: true
+  egress:
+    internal: false
+volumes:
+  pgdata:
+  kural-data:

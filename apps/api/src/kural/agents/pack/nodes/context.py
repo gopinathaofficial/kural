@@ -29,16 +29,17 @@ def make_context(session: Session | None) -> Any:
                 brief = {**dict(project.brief or {}), **brief}
                 brief.setdefault("topic", project.title)
                 brief.setdefault("audience", "intermediate")
-                run = session.scalars(
-                    select(Run).where(Run.project_id == project_id).order_by(Run.created_at.desc())
-                ).first()
-                if run is not None:
-                    row = session.get(ReportRow, run.id)
-                    if row is not None and isinstance(row.report, dict):
-                        report = dict(row.report)
+                if not report:
+                    # An unscoped legacy regeneration is safe only with a single source run.
+                    runs = session.scalars(select(Run).where(Run.project_id == project_id)
+                                           .limit(2)).all()
+                    row = session.get(ReportRow, runs[0].id) if len(runs) == 1 else None
+                    if row is None or not row.report.get("summary"):
+                        raise RuntimeError("Select a completed research run before drafting.")
+                    report = dict(row.report)
             persona = load_persona(session)
             topic = str(brief.get("topic") or "")
-            kb_context = top_chunks_for_topic(session, topic, k=6)
+            kb_context = top_chunks_for_topic(session, topic, k=6, project_id=project_id)
             hints, perf_hints = _performance_hints(session)
         if not report:
             report = {

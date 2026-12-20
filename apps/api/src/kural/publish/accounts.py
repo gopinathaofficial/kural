@@ -121,6 +121,8 @@ def list_accounts(session: Session, settings: Settings | None = None) -> list[di
     for platform in PLATFORMS:
         row = rows.get(platform)
         item: dict[str, Any] = {
+            "id": row.id if row else None,
+            "account_id": row.account_id if row else None,
             "platform": platform,
             "connected": bool(row and row.token_enc),
             "display_name": row.display_name if row else "",

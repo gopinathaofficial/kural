@@ -132,8 +132,10 @@ def run_research(
     return state
 
 
-def persist_research(session: Session, run_id: str, state: dict[str, Any]) -> None:
-    """Best-effort write of sources, notes, and the report. Missing tables are ignored."""
+def persist_research(
+    session: Session, run_id: str, state: dict[str, Any], *, strict: bool = False
+) -> None:
+    """Offline callers can opt out of persistence failures; draft jobs must not."""
     try:
         from kural.db.models import NoteRow, ReportRow, SourceRow
 
@@ -154,6 +156,15 @@ def persist_research(session: Session, run_id: str, state: dict[str, Any]) -> No
                         excerpt=str(source.get("excerpt") or ""),
                         source_type=str(source.get("source_type") or "web"),
                         engagement=dict(source.get("engagement") or {}),
+                        status=str(
+                            source.get("status")
+                            or (
+                                "success"
+                                if source.get("excerpt") or source.get("url")
+                                else "empty"
+                            )
+                        ),
+                        retrieved_at=datetime.now(UTC),
                     )
                 )
             _persist_source_docs(session, run_id, state)
@@ -172,6 +183,8 @@ def persist_research(session: Session, run_id: str, state: dict[str, Any]) -> No
             if isinstance(report, dict):
                 session.merge(ReportRow(run_id=run_id, report=report))
     except Exception:
+        if strict:
+            raise
         return
 
 

@@ -2,17 +2,15 @@
 
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from ulid import ULID
 
-from kural.calendar.service import schedule, suggest_slots
+from kural.calendar.service import suggest_slots
 from kural.db.models import Asset, Idea, Media, Project
 from kural.inbox.draft import draft_reply
-from kural.publish.dry_run import DryRunPublisher
 
 TOOL_NAMES = [
     "search_ideas",
@@ -122,14 +120,14 @@ def generate_pack(
                     "id": str(ULID()),
                     "project_id": project_id,
                     "kind": fmt,
-                    "status": "ready",
+                    "status": "draft",
                     "title": fmt,
                 }
                 memory.assets.append(asset)
                 assets.append(asset)
         else:
             for item in existing:
-                item["status"] = "ready"
+                item["status"] = "draft"
                 assets.append(item)
         return {"project_id": project_id, "assets": assets}
     if session is None:
@@ -154,66 +152,12 @@ def list_assets(
     ]
 
 
-def render_asset(asset_id: str, memory: MemoryStudio | None = None) -> dict[str, Any]:
-    result = {"asset_id": asset_id, "status": "queued"}
-    if memory is not None:
-        memory.calls.append(("render_asset", {"asset_id": asset_id}))
-    return result
-
-
-def schedule_asset(
-    session: Session | None,
-    asset_id: str,
-    platform: str,
-    format: str,
-    at_iso: str,
-    memory: MemoryStudio | None = None,
-) -> dict[str, Any]:
-    payload = {
-        "asset_id": asset_id,
-        "platform": platform,
-        "format": format,
-        "at": at_iso,
-        "status": "scheduled",
-    }
-    if memory is not None:
-        memory.calls.append(("schedule_asset", payload))
-        memory.posts.append(payload)
-        return payload
-    if session is None:
-        return payload
-    row = schedule(session, asset_id, platform, format, datetime.fromisoformat(at_iso))
-    payload["id"] = row.id
-    return payload
-
-
 def suggest_slots_tool(
     session: Session | None, platform: str, memory: MemoryStudio | None = None
 ) -> list[str]:
     del memory
     slots = suggest_slots(session, platform)
     return [slot.isoformat() for slot in slots[:8]]
-
-
-async def publish_dry_run(
-    session: Session | None, post_id: str, memory: MemoryStudio | None = None
-) -> dict[str, Any]:
-    publisher = DryRunPublisher("instagram")
-    from kural.publish.base import PublishRequest
-
-    req = PublishRequest(
-        platform="instagram",
-        format="image",
-        files=[],
-        caption={"caption": "dry"},
-        idempotency_key=post_id,
-    )
-    result = await publisher.publish(req)
-    payload = {"post_id": post_id, "status": result.status, "external_id": result.external_id}
-    if memory is not None:
-        memory.calls.append(("publish_dry_run", {"post_id": post_id}))
-    del session
-    return payload
 
 
 def search_media(
@@ -242,8 +186,19 @@ def kb_search(session: Session | None, q: str) -> list[dict[str, Any]]:
 
 
 def get_analytics_overview(session: Session | None, range: str = "28d") -> dict[str, Any]:
-    del session
-    return {"range": range, "views": 0, "reach": 0, "posts": 0}
+    if session is None:
+        return {"range": range, "views": 0, "reach": 0, "posts": 0, "missing": True}
+    from kural.api.routes_analytics import overview
+
+    payload = overview(range)
+    totals = payload.get("totals") or {}
+    return {
+        "range": range,
+        "views": totals.get("views"),
+        "reach": totals.get("reach"),
+        "posts": totals.get("posts"),
+        "missing": not totals.get("posts"),
+    }
 
 
 def draft_reply_tool(
@@ -272,6 +227,22 @@ async def dispatch(
     if name == "search_ideas":
         return search_ideas(session, str(args.get("q") or ""), memory)
     if name == "create_project":
+        if session is not None:
+            from kural.api.project_creation import ProjectBody, SourceIn, submit_project
+
+            title = str(args.get("title") or "Untitled")
+            formats = list(args.get("formats") or [])
+            created = await submit_project(
+                ProjectBody(
+                    title=title,
+                    pillar=args.get("pillar"),
+                    formats=formats or None,
+                    source=SourceIn(kind="topic", value=str(args.get("source") or title)),
+                    auto_pack=bool(formats),
+                ),
+                str(args.get("idempotency_key") or "") or None,
+            )
+            return {"id": created["project_id"], **created, "status": "researching"}
         return create_project(
             session,
             str(args.get("title") or "Untitled"),
@@ -281,28 +252,25 @@ async def dispatch(
             memory,
         )
     if name == "run_research":
+        if session is not None:
+            return {"status": "review_required", "message": "Open the project research run."}
         return run_research(str(args.get("topic") or ""), memory)
     if name == "generate_pack":
+        if session is not None:
+            return {
+                "status": "queued_after_research",
+                "project_id": str(args.get("project_id") or ""),
+                "message": "Drafts start only after a valid research report commits.",
+            }
         return generate_pack(
             session, str(args.get("project_id") or ""), list(args.get("formats") or []), memory
         )
     if name == "list_assets":
         return list_assets(session, str(args.get("project_id") or ""), memory)
-    if name == "render_asset":
-        return render_asset(str(args.get("asset_id") or ""), memory)
-    if name == "schedule_asset":
-        return schedule_asset(
-            session,
-            str(args.get("asset_id") or ""),
-            str(args.get("platform") or "instagram"),
-            str(args.get("format") or "carousel"),
-            str(args.get("at_iso") or ""),
-            memory,
-        )
+    if name in {"render_asset", "schedule_asset", "publish_dry_run"}:
+        return {"status": "review_required", "message": "Review the draft in Studio first."}
     if name == "suggest_slots":
         return suggest_slots_tool(session, str(args.get("platform") or "instagram"), memory)
-    if name == "publish_dry_run":
-        return await publish_dry_run(session, str(args.get("post_id") or ""), memory)
     if name == "search_media":
         return search_media(session, str(args.get("q") or ""), memory)
     if name == "kb_search":

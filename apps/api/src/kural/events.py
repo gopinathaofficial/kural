@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
@@ -51,10 +52,13 @@ def publish_event(
     if extra:
         event.update(extra)
     payload = json.dumps(event)
-    client = redis_client()
-    client.rpush(log_key(run_id), payload)
-    client.ltrim(log_key(run_id), -500, -1)
-    client.publish(channel_for(run_id), payload)
+    try:
+        client = redis_client()
+        client.rpush(log_key(run_id), payload)
+        client.ltrim(log_key(run_id), -500, -1)
+        client.publish(channel_for(run_id), payload)
+    except redis.RedisError:
+        logging.getLogger(__name__).warning("Run notification unavailable: %s", run_id)
     return event
 
 

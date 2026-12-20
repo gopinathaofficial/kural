@@ -1,240 +1,132 @@
-import {
-  DndContext,
-  PointerSensor,
-  closestCorners,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import { useEffect, useMemo, useState } from "react";
-import { Badge, Button, EmptyState, ErrorState, LoadingState, Select } from "../../components/ui";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import { studio, type Idea } from "../../api/studio";
+import { AsyncPanel, Overlay, PageHeader } from "../../components/Studio";
+import { useMedia } from "../../lib/router";
+import { paths, projectPath } from "../../nav";
 
-type Idea = {
-  id: string;
-  title: string;
-  summary: string;
-  pillar: string | null;
-  status: string;
-  score: { novelty?: number; pillar_fit?: number; hook?: number; evergreen?: number; total?: number };
-  sources: { source_type: string; url: string; title: string }[];
-  position: number;
-};
-
-const COLUMNS = [
-  { id: "new", label: "New" },
-  { id: "shortlisted", label: "Shortlisted" },
-  { id: "researching", label: "Researching" },
-  { id: "in_production", label: "In production" },
-  { id: "published", label: "Published" },
+const STATUSES = [
+  ["new", "Saved"], ["shortlisted", "Shortlisted"], ["researching", "In progress"],
+  ["in_production", "In production"], ["published", "Published"],
 ] as const;
 
-const PILLARS = ["frontend", "backend", "system_design", "dsa", "ai_ml", "infra", "databases"];
-
-async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`/api${path}`, {
-    ...init,
-    headers: {
-      Accept: "application/json",
-      ...(init?.body ? { "Content-Type": "application/json" } : {}),
-      ...init?.headers,
-    },
-  });
-  if (!response.ok) throw new Error(await response.text());
-  return (await response.json()) as T;
-}
-
 export function IdeasBoard() {
-  const [ideas, setIdeas] = useState<Idea[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [pillar, setPillar] = useState("");
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
-
-  const load = () => {
-    const query = pillar ? `?pillar=${encodeURIComponent(pillar)}` : "";
-    api<Idea[]>(`/ideas${query}`)
-      .then((next) => {
-        setIdeas(next);
-        setError(null);
-      })
-      .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : "Failed to load ideas");
-      });
+  const query = useQuery(studio.ideas);
+  const client = useQueryClient();
+  const [params, set] = useSearchParams();
+  const small = useMedia("(max-width: 1199px)");
+  const q = params.get("q") ?? "";
+  const pillar = params.get("pillar") ?? "";
+  const source = params.get("source") ?? "";
+  const tab = params.get("tab") ?? "saved";
+  const id = params.get("idea");
+  const selected = query.data?.find(row => row.id === id);
+  const ideas = (query.data ?? []).filter(row =>
+    (!pillar || row.pillar === pillar) &&
+    (!source || row.sources?.some(item => item.source_type === source)) &&
+    (!q || row.title.toLowerCase().includes(q.toLowerCase()) || row.summary.toLowerCase().includes(q.toLowerCase())) &&
+    (tab !== "saved" || ["new", "shortlisted"].includes(row.status)),
+  );
+  const mutation = useMutation({
+    mutationFn: async (change: { id: string; status: string; position: number } | null) => {
+      if (change) await studio.moveIdea(change.id, change.status, change.position);
+      else await studio.scan();
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: studio.ideas.queryKey }),
+  });
+  const close = () => {
+    const next = new URLSearchParams(params);
+    next.delete("idea");
+    set(next, { replace: true, preventScrollReset: true });
   };
-
+  const trigger = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    let cancelled = false;
-    const query = pillar ? `?pillar=${encodeURIComponent(pillar)}` : "";
-    api<Idea[]>(`/ideas${query}`)
-      .then((next) => {
-        if (cancelled) return;
-        setIdeas(next);
-        setError(null);
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Failed to load ideas");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [pillar]);
-
-  const grouped = useMemo(() => {
-    const map: Record<string, Idea[]> = {};
-    for (const column of COLUMNS) map[column.id] = [];
-    for (const idea of ideas ?? []) {
-      if (map[idea.status]) map[idea.status].push(idea);
-    }
-    for (const column of COLUMNS) {
-      map[column.id].sort((a, b) => a.position - b.position);
-    }
-    return map;
-  }, [ideas]);
-
-  const onDragEnd = async (event: DragEndEvent) => {
-    const ideaId = String(event.active.id);
-    const overId = event.over ? String(event.over.id) : "";
-    if (!overId) return;
-    const destColumn = COLUMNS.some((column) => column.id === overId)
-      ? overId
-      : ideas?.find((idea) => idea.id === overId)?.status;
-    if (!destColumn) return;
-    const columnIdeas = (grouped[destColumn] ?? []).filter((idea) => idea.id !== ideaId);
-    const overIndex = columnIdeas.findIndex((idea) => idea.id === overId);
-    const position = overIndex >= 0 ? overIndex : columnIdeas.length;
-    setIdeas((current) =>
-      (current ?? []).map((idea) =>
-        idea.id === ideaId ? { ...idea, status: destColumn, position } : idea,
-      ),
-    );
-    await api(`/ideas/${encodeURIComponent(ideaId)}`, {
-      method: "PATCH",
-      body: JSON.stringify({ status: destColumn, position }),
-    });
-    load();
-  };
-
-  const scanNow = async () => {
-    await api("/radar/scan", { method: "POST", body: JSON.stringify({}) });
-    load();
-  };
-
-  const startProject = async (id: string) => {
-    await api(`/ideas/${encodeURIComponent(id)}/project`, {
-      method: "POST",
-      body: JSON.stringify({ formats: ["reel"] }),
-    });
-    load();
-  };
-
-  if (error && !ideas) {
-    return <ErrorState title="Could not load ideas" detail={error} onRetry={() => void load()} />;
-  }
-  if (!ideas) return <LoadingState label="Loading ideas…" />;
-
-  return (
-    <section className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Ideas</h1>
-          <p className="text-sm text-zinc-500">Trend radar inbox. Drag cards between columns.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Select value={pillar} onChange={(event) => setPillar(event.target.value)} aria-label="Pillar filter">
-            <option value="">All pillars</option>
-            {PILLARS.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </Select>
-          <Button onClick={() => void scanNow()}>Scan now</Button>
-        </div>
-      </div>
-
-      {ideas.length === 0 ? (
-        <EmptyState title="No ideas yet" detail="Run a scan to fill the board from trending sources." />
-      ) : (
-        <DndContext sensors={sensors} collisionDetection={closestCorners} onDragEnd={(event) => void onDragEnd(event)}>
-          <div className="grid gap-3 md:grid-cols-5">
-            {COLUMNS.map((column) => (
-              <div key={column.id} id={column.id} className="rounded-lg border border-zinc-800 bg-zinc-950/40 p-2">
-                <h2 className="mb-2 px-1 text-xs font-medium uppercase tracking-wide text-zinc-400">
-                  {column.label}
-                </h2>
-                <SortableContext items={grouped[column.id].map((idea) => idea.id)} strategy={verticalListSortingStrategy}>
-                  <div className="space-y-2" data-column={column.id}>
-                    {grouped[column.id].map((idea) => (
-                      <IdeaCard key={idea.id} idea={idea} onStart={() => void startProject(idea.id)} />
-                    ))}
-                  </div>
-                </SortableContext>
-              </div>
-            ))}
-          </div>
-        </DndContext>
-      )}
-    </section>
-  );
-}
-
-function IdeaCard({ idea, onStart }: { idea: Idea; onStart: () => void }) {
-  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: idea.id });
-  const style = { transform: CSS.Transform.toString(transform), transition };
-  const counts = new Map<string, number>();
-  for (const source of idea.sources ?? []) {
-    counts.set(source.source_type, (counts.get(source.source_type) ?? 0) + 1);
-  }
-  return (
-    <article
-      ref={setNodeRef}
-      style={style}
-      className="rounded-md border border-zinc-800 bg-zinc-900 p-2"
-      {...attributes}
-      {...listeners}
-    >
-      <p className="text-sm font-medium text-zinc-100">{idea.title}</p>
-      {idea.pillar ? (
-        <div className="mt-1">
-          <Badge className="border-sky-800 text-sky-300">{idea.pillar}</Badge>
-        </div>
-      ) : null}
-      <ScoreBars score={idea.score ?? {}} />
-      <p className="mt-1 font-mono text-[11px] text-zinc-500">
-        {[...counts.entries()].map(([kind, count]) => `${kind}:${count}`).join(" · ") || "no sources"}
-      </p>
-      <div className="mt-2">
-        <Button
-          variant="ghost"
-          onPointerDown={(event) => event.stopPropagation()}
-          onClick={onStart}
-        >
-          Start project
-        </Button>
-      </div>
-    </article>
-  );
-}
-
-function ScoreBars({ score }: { score: Idea["score"] }) {
-  const rows = [
-    ["novelty", score.novelty],
-    ["fit", score.pillar_fit],
-    ["hook", score.hook],
-    ["evergreen", score.evergreen],
-  ] as const;
-  return (
-    <div className="mt-2 space-y-1">
-      {rows.map(([label, value]) => (
-        <div key={label} className="flex items-center gap-2">
-          <span className="w-16 font-mono text-[10px] uppercase text-zinc-500">{label}</span>
-          <div className="h-1.5 flex-1 rounded bg-zinc-800">
-            <div className="h-1.5 rounded bg-sky-500" style={{ width: `${Math.min(100, (Number(value) || 0) * 10)}%` }} />
-          </div>
-        </div>
-      ))}
+    if (!id) trigger.current?.focus({ preventScroll: true });
+  }, [id]);
+  const panel = id && query.data && (selected
+    ? <IdeaDetail key={id} idea={selected} move={status => mutation.mutate({ id, status, position: 0 })} />
+    : <p role="alert">Idea not found.</p>);
+  return <section className="work-page studio-stack">
+    <PageHeader title="Ideas" action={<button className="control" disabled={mutation.isPending} onClick={() => mutation.mutate(null)}>Scan sources</button>} />
+    <div className="section-links">
+      {[["saved", "Saved"], ["discover", "Discover"], ["board", "Board"]].map(([key, label]) =>
+        <button key={key} className="quiet" aria-current={tab === key ? "page" : undefined} onClick={() => {
+          const next = new URLSearchParams(params); next.set("tab", key); set(next);
+        }}>{label}</button>)}
     </div>
-  );
+    <div className="list-filters">
+      <label>Search<input type="search" value={q} onChange={e => {
+        const next = new URLSearchParams(params); if (e.target.value) next.set("q", e.target.value); else next.delete("q"); set(next);
+      }} /></label>
+      <label>Topic<select value={pillar} onChange={e => {
+        const next = new URLSearchParams(params); if (e.target.value) next.set("pillar", e.target.value); else next.delete("pillar"); set(next);
+      }}>
+        <option value="">All topics</option>
+        {[...new Set(query.data?.map(row => row.pillar))].map(value => value && <option key={value}>{value}</option>)}
+      </select></label>
+      <label>Source<select value={source} onChange={e => {
+        const next = new URLSearchParams(params); if (e.target.value) next.set("source", e.target.value); else next.delete("source"); set(next);
+      }}>
+        <option value="">All sources</option>
+        {[...new Set(query.data?.flatMap(row => row.sources?.map(item => item.source_type) ?? []))].map(value =>
+          <option key={value}>{value}</option>)}
+      </select></label>
+    </div>
+    {mutation.error && <p role="alert" className="failure">{mutation.error.message}</p>}
+    {tab === "discover" && <p className="notice">Discover shows the last scan result. Unavailable sources stay listed on each idea when the scan reports them.</p>}
+    <AsyncPanel query={query} name="ideas">
+      {query.data && <div className="ideas-layout">
+        <div className="min-w-0">
+          {!ideas.length ? <div className="notice">No matching ideas. <button className="quiet" onClick={() => set({})}>Clear filters</button></div>
+            : ideas.map(row => {
+              const next = new URLSearchParams(params); next.set("idea", row.id);
+              return <article key={row.id} className="home-row">
+                <Link preventScrollReset to={`?${next}`} className="row-title" aria-current={row.id === id ? "true" : undefined}
+                  onClick={event => { trigger.current = event.currentTarget; }}>{row.title}</Link>
+                <span className="meta">{[row.pillar, `${row.sources?.length ?? 0} sources`, STATUSES.find(([key]) => key === row.status)?.[1] ?? row.status].filter(Boolean).join(" · ")}</span>
+              </article>;
+            })}
+        </div>
+        {panel && (small ? <Overlay title="Idea" onClose={close}>{panel}</Overlay> :
+          <aside aria-label="Idea" className="idea-panel">{panel}
+            <button className="quiet" onClick={close}>Close</button>
+          </aside>)}
+      </div>}
+    </AsyncPanel>
+  </section>;
+}
+
+function IdeaDetail({ idea, move }: { idea: Idea; move: (status: string) => void }) {
+  const navigate = useNavigate();
+  const create = `${paths.create}?idea=${encodeURIComponent(idea.id)}`;
+  const title = useRef<HTMLHeadingElement>(null);
+  const projects = useQuery({ ...studio.projects, enabled: (idea.project_ids?.length ?? 0) > 1 });
+  useEffect(() => title.current?.focus({ preventScroll: true }), []);
+  return <div className="studio-stack">
+    <h2 ref={title} tabIndex={-1}>{idea.title}</h2>
+    <p className="reading">{idea.summary}</p>
+    <h3>Sources</h3>
+    {idea.sources?.map((source, i) => <p key={i}>
+      {/^https?:\/\//i.test(source.url) ? <a href={source.url} className="quiet" target="_blank" rel="noreferrer">{source.title || source.url}</a> : source.title}
+    </p>)}
+    {!!Object.keys(idea.score ?? {}).length && <details><summary>Score factors</summary>
+      {Object.entries(idea.score).map(([label, value]) => <p key={label}>{label}: {value}</p>)}
+    </details>}
+    <label>Move idea<select value={idea.status} onChange={e => move(e.target.value)}>
+      {STATUSES.map(([status, label]) => <option key={status} value={status}>{label}</option>)}
+    </select></label>
+    {idea.project_ids?.length ? <>
+      <p>Linked project{idea.project_ids.length > 1 ? "s" : ""}</p>
+      {idea.project_ids.map(id => <Link key={id} className="quiet" to={projectPath(id)}>
+        Open project{idea.project_ids.length > 1 && ` · ${projects.data?.find(row => row.id === id)?.title ?? id}`}
+      </Link>)}
+      <details><summary>More actions</summary>
+        <button className="quiet" onClick={() => {
+          if (window.confirm("Create another project for this idea?")) void navigate(`${create}&another=1`, { state: { confirmedIdea: idea.id } });
+        }}>Create another</button>
+      </details>
+    </> : Array.isArray(idea.project_ids) ? <Link className="control primary" to={create}>Create project</Link>
+      : <p role="alert">Project links unavailable. Refresh before creating a project.</p>}
+  </div>;
 }

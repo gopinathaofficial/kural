@@ -48,6 +48,8 @@ def upsert_comment(session: Session, payload: dict[str, Any]) -> Comment:
         )
     row.platform = str(payload.get("platform") or row.platform)
     row.post_id = payload.get("post_id") or row.post_id
+    row.owner_post_id = payload.get("owner_post_id") or payload.get("post_id") or row.owner_post_id
+    row.account_id = payload.get("account_id") or row.account_id
     row.parent_external_id = payload.get("parent_external_id")
     row.author = str(payload.get("author") or payload.get("username") or "")
     row.text = str(payload.get("text") or "")
@@ -99,9 +101,7 @@ async def sync_inbox(
         return len(fixtures)
     count = 0
     cutoff = datetime.now(UTC) - timedelta(days=30)
-    posts = session.scalars(
-        select(PostRow).where(PostRow.status.in_(("published", "dry_run_published")))
-    ).all()
+    posts = session.scalars(select(PostRow).where(PostRow.status == "published")).all()
     own = client is None
     http = client or httpx.AsyncClient(timeout=30.0)
     try:

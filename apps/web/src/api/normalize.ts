@@ -285,11 +285,15 @@ function normalizeSource(raw: unknown, index: number): Source | null {
     }
   }
   return {
-    id: asString(raw.id) ?? `source-${index + 1}`,
+    id: asString(raw.id) ?? "",
+    publishedAt: asString(raw.published_at),
+    retrievedAt: asString(raw.retrieved_at),
     url,
-    title: asString(raw.title) ?? url ?? `Source ${index + 1}`,
+    title: asString(raw.title) ?? (url || `Source ${index + 1}`),
     domain: domain ?? "unknown",
     score: asNumber(raw.score) ?? asNumber(raw.domain_score) ?? asNumber(raw.domainScore),
+    scoreRationale: asString(raw.score_rationale) ?? asString(raw.scoreRationale) ?? asString(raw.rationale)
+      ?? asString(raw.score_reason) ?? asString(raw.reason),
     excerpt: asString(raw.excerpt) ?? asString(raw.snippet),
     sourceType: asString(raw.source_type) ?? asString(raw.sourceType) ?? "web",
     engagement: isRecord(raw.engagement)
@@ -412,15 +416,17 @@ export function normalizeRunDetail(
   const sourcesRaw = Array.isArray(raw.sources) ? raw.sources : [];
   const postsRaw = Array.isArray(raw.posts) ? raw.posts : [];
 
-  const script = latest(scripts.map(normalizeScript).filter((item): item is Script => item !== null));
-  const render = latest(
-    renders
-      .map((item) => normalizeRender(item, resolveFile))
-      .filter((item): item is Render => item !== null),
-  );
+  const scriptRows = scripts.map(normalizeScript).filter((item): item is Script => item !== null);
+  const renderRows = renders.map((item) => normalizeRender(item, resolveFile)).filter((item): item is Render => item !== null);
+  const script = scriptRows.length === 1 ? scriptRows[0] : null;
+  const render = renderRows.length === 1 ? renderRows[0] : null;
 
   return {
     ...summary,
+    projectId: asString(raw.project_id),
+    error: asString(raw.error),
+    scripts: scriptRows,
+    renders: renderRows,
     thumbUrl: summary.thumbUrl ?? render?.thumbUrl ?? null,
     brief: {
       topic: asString(briefRaw.topic) ?? summary.topic,

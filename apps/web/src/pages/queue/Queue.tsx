@@ -1,106 +1,49 @@
-import { useEffect, useState } from "react";
-import { Badge, Button, EmptyState, ErrorState, LoadingState } from "../../components/ui";
-import { formatStatus, formatWhen, statusTone } from "../../lib/format";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { request } from "../../api/http";
+import { studio } from "../../api/studio";
+import { AsyncPanel, PageHeader } from "../../components/Studio";
+import { formatStatus, formatWhen } from "../../lib/format";
 
-type QueueRow = {
-  id: string;
-  platform: string;
-  format?: string | null;
-  status: string;
-  scheduled_at: string | null;
-  attempts: number;
-  error?: string | null;
-  url?: string | null;
-};
-
-const FILTERS = ["", "scheduled", "publishing", "failed", "published"];
+const FILTERS = ["", "dry_run_scheduled", "dry_run_published", "needs_reconciliation", "scheduled", "failed", "published"];
 
 export function QueuePage() {
+  const client = useQueryClient();
   const [status, setStatus] = useState("");
-  const [rows, setRows] = useState<QueueRow[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const queue = useQuery(studio.queue(status));
 
-  const load = () => {
-    const query = status ? `?status=${encodeURIComponent(status)}` : "";
-    fetch(`/api/queue${query}`)
-      .then(async (response) => {
-        if (!response.ok) throw new Error(await response.text());
-        return (await response.json()) as QueueRow[];
-      })
-      .then((next) => {
-        setRows(next);
-        setError(null);
-      })
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Failed to load queue"));
-  };
+  async function act(id: string, action: "retry" | "publish-now") {
+    setError("");
+    try {
+      await request(`/posts/${encodeURIComponent(id)}/${action}`, { method: "POST" });
+      await client.invalidateQueries({ queryKey: ["queue"] });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The delivery action was refused.");
+    }
+  }
 
-  useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status]);
-
-  const act = async (id: string, action: "retry" | "publish-now") => {
-    await fetch(`/api/posts/${id}/${action}`, { method: "POST" });
-    load();
-  };
-
-  if (error) return <ErrorState title="Queue unavailable" detail={error} onRetry={load} />;
-  if (!rows) return <LoadingState label="Loading queue…" />;
-
-  return (
-    <div>
-      <h1 className="mb-3 text-lg font-semibold">Publish queue</h1>
-      <div className="mb-3 flex gap-2">
-        {FILTERS.map((item) => (
-          <Button key={item || "all"} variant={status === item ? "primary" : "ghost"} onClick={() => setStatus(item)}>
-            {item || "all"}
-          </Button>
-        ))}
-      </div>
-      {rows.length === 0 ? (
-        <EmptyState title="Queue is empty" detail="Scheduled posts show up here." />
-      ) : (
-        <table className="w-full text-left text-sm">
-          <thead className="text-xs uppercase text-zinc-500">
-            <tr>
-              <th className="py-2">Platform</th>
-              <th>Status</th>
-              <th>When</th>
-              <th>Attempts</th>
-              <th>Error</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.id} className="border-t border-zinc-800">
-                <td className="py-2">
-                  {row.platform} {row.format}
-                </td>
-                <td>
-                  <Badge className={statusTone(row.status)}>{formatStatus(row.status)}</Badge>
-                </td>
-                <td>{formatWhen(row.scheduled_at)}</td>
-                <td>{row.attempts}</td>
-                <td className="max-w-xs truncate text-red-300">{row.error}</td>
-                <td className="space-x-2">
-                  <Button variant="ghost" onClick={() => void act(row.id, "retry")}>
-                    Retry
-                  </Button>
-                  <Button variant="ghost" onClick={() => void act(row.id, "publish-now")}>
-                    Publish now
-                  </Button>
-                  {row.url ? (
-                    <a className="text-sky-400" href={row.url} target="_blank" rel="noreferrer">
-                      Open
-                    </a>
-                  ) : null}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </div>
-  );
+  return <section className="work-page studio-stack">
+    <PageHeader title="Queue" />
+    <div className="action-row">{FILTERS.map(item =>
+      <button key={item || "all"} className="tool-tab" aria-pressed={status === item} onClick={() => setStatus(item)}>
+        {item ? formatStatus(item) : "All"}
+      </button>)}</div>
+    {error && <p role="alert" className="failure">{error}</p>}
+    <AsyncPanel query={queue} name="queue">
+      {queue.data?.length === 0 && <p className="notice">No deliveries in this filter.</p>}
+      {queue.data?.map(row => <article key={row.id} className="home-row">
+        <div>
+          <p className="row-title">{row.platform} {row.format}</p>
+          <p className="meta">{formatStatus(row.status)} · {formatWhen(row.scheduled_at)} · attempts {row.attempts}</p>
+          {row.error && <p className="failure">{row.error}</p>}
+        </div>
+        <div className="action-row">
+          <button className="quiet" onClick={() => void act(row.id, "retry")}>Retry</button>
+          <button className="quiet" onClick={() => void act(row.id, "publish-now")}>Publish now</button>
+          {row.url && <a className="quiet" href={row.url} target="_blank" rel="noreferrer">Open</a>}
+        </div>
+      </article>)}
+    </AsyncPanel>
+  </section>;
 }

@@ -10,7 +10,7 @@ export function NewRun() {
   const [audience, setAudience] = useState<Audience>("intermediate");
   const [angle, setAngle] = useState("");
   const [seconds, setSeconds] = useState(45);
-  const [autoApprove, setAutoApprove] = useState(false);
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,7 +28,7 @@ export function NewRun() {
         audience,
         angle: angle.trim(),
         target_seconds: seconds,
-        auto_approve: autoApprove,
+        auto_approve: false,
       });
       navigate(`/runs/${runId}`);
     } catch (err) {
@@ -78,17 +78,6 @@ export function NewRun() {
             className="w-full accent-sky-400"
           />
         </Field>
-
-        <label className="flex items-center gap-2 text-sm text-zinc-300" htmlFor="auto-approve">
-          <input
-            id="auto-approve"
-            type="checkbox"
-            checked={autoApprove}
-            onChange={(event) => setAutoApprove(event.target.checked)}
-            className="accent-sky-400"
-          />
-          Auto-approve script and publish gates
-        </label>
 
         {error ? <p className="text-sm text-red-400">{error}</p> : null}
 

@@ -1,15 +1,9 @@
-import { useEffect, useState } from "react";
-import { Badge, Button, ErrorState, LoadingState } from "../../components/ui";
-
-type Account = {
-  platform: string;
-  connected: boolean;
-  display_name: string;
-  expires_at: string | null;
-  scopes: string[];
-  quota?: { used: number; limit: number };
-  reconnect?: boolean;
-};
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { request } from "../../api/http";
+import { studio } from "../../api/studio";
+import { AsyncPanel } from "../../components/Studio";
+import { formatWhen } from "../../lib/format";
 
 const START: Record<string, string> = {
   youtube: "/api/auth/youtube/start",
@@ -18,84 +12,59 @@ const START: Record<string, string> = {
 };
 
 export function AccountsPanel() {
-  const [rows, setRows] = useState<Account[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const client = useQueryClient();
+  const accounts = useQuery(studio.accounts);
   const [igToken, setIgToken] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  const load = () => {
-    fetch("/api/accounts")
-      .then(async (response) => {
-        if (!response.ok) throw new Error(await response.text());
-        return (await response.json()) as Account[];
-      })
-      .then((next) => {
-        setRows(Array.isArray(next) ? next : []);
-        setError(null);
-      })
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Failed to load accounts"));
-  };
+  async function connectInstagram() {
+    setBusy(true); setError("");
+    try {
+      const result = await request("/auth/instagram/token", { method: "POST", body: JSON.stringify({ token: igToken }) }) as { status?: string };
+      if (result.status !== "connected") throw new Error("Instagram connection was not confirmed.");
+      setIgToken("");
+      await client.invalidateQueries({ queryKey: ["accounts"] });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Instagram was not connected.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
-  useEffect(() => {
-    load();
-  }, []);
+  async function disconnect(platform: string) {
+    setError("");
+    try {
+      await request(`/accounts/${encodeURIComponent(platform)}`, { method: "DELETE" });
+      await client.invalidateQueries({ queryKey: ["accounts"] });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Disconnect failed.");
+    }
+  }
 
-  if (error) return <ErrorState title="Accounts unavailable" detail={error} onRetry={load} />;
-  if (!rows) return <LoadingState label="Loading accounts…" />;
-
-  return (
-    <div className="grid gap-3 md:grid-cols-2">
-      {rows.map((row) => (
-        <article key={row.platform} className="rounded-lg border border-zinc-800 p-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-medium capitalize">{row.platform}</h2>
-            <Badge className={row.connected ? "border-emerald-800 text-emerald-300" : "border-zinc-700 text-zinc-400"}>
-              {row.connected ? "connected" : "disconnected"}
-            </Badge>
-          </div>
-          <p className="mt-1 text-sm text-zinc-400">{row.display_name || "Not connected"}</p>
-          <p className="text-xs text-zinc-500">Expires: {row.expires_at ?? "—"}</p>
-          <p className="mt-1 text-xs text-zinc-500">Scopes: {(row.scopes ?? []).join(", ") || "—"}</p>
-          {row.quota ? (
-            <p className="mt-1 text-xs text-zinc-400">
-              X quota {row.quota.used}/{row.quota.limit} this month
-            </p>
-          ) : null}
-          {row.reconnect ? <p className="text-xs text-amber-300">Reconnect LinkedIn — token is close to expiry.</p> : null}
-          <div className="mt-3 flex flex-wrap gap-2">
-            {row.platform === "instagram" ? (
-              <>
-                <input
-                  className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-xs"
-                  placeholder="Paste IG token"
-                  value={igToken}
-                  onChange={(event) => setIgToken(event.target.value)}
-                />
-                <Button
-                  onClick={() =>
-                    void fetch("/api/auth/instagram/token", {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ token: igToken }),
-                    }).then(load)
-                  }
-                >
-                  Connect
-                </Button>
-              </>
-            ) : (
-              <Button onClick={() => { window.location.href = START[row.platform] ?? "/connections"; }}>
-                {row.connected ? "Reconnect" : "Connect"}
-              </Button>
-            )}
-            <Button
-              variant="danger"
-              onClick={() => void fetch(`/api/accounts/${row.platform}`, { method: "DELETE" }).then(load)}
-            >
-              Disconnect
-            </Button>
-          </div>
-        </article>
-      ))}
-    </div>
-  );
+  return <section className="studio-stack">
+    <h2>Accounts</h2>
+    <p className="meta">Saved tokens are never shown.</p>
+    {error && <p role="alert" className="failure">{error}</p>}
+    <AsyncPanel query={accounts} name="accounts">
+      {accounts.data?.map(row => <article key={row.platform} className="studio-stack idea-panel">
+        <div className="action-row justify-between">
+          <h3>{row.platform}</h3>
+          <span>{row.connected ? "Connected" : "Not connected"}</span>
+        </div>
+        <p className="meta">{row.display_name || "No account label"}</p>
+        <p className="meta">Expires: {row.expires_at ? formatWhen(row.expires_at) : "Unknown"}</p>
+        {row.reconnect && <p className="warning">Reconnect {row.platform}; the token is close to expiry.</p>}
+        {row.platform === "instagram" ? <label>Instagram token
+          <input type="password" autoComplete="off" value={igToken} onChange={event => setIgToken(event.target.value)} />
+        </label> : null}
+        <div className="action-row">
+          {row.platform === "instagram"
+            ? <button className="control primary" disabled={busy || !igToken.trim()} onClick={() => void connectInstagram()}>Connect</button>
+            : <a className="control" href={START[row.platform] ?? "/connections"}>{row.connected ? "Reconnect" : "Connect"}</a>}
+          <button className="control" disabled={!row.connected} onClick={() => void disconnect(row.platform)}>Disconnect</button>
+        </div>
+      </article>)}
+    </AsyncPanel>
+  </section>;
 }

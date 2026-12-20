@@ -116,7 +116,12 @@ def _collect(
     docs: dict[str, SourceDoc] = {}
     settings = get_settings()
     connectors = get_connectors(settings)
-    routed = [key for key in (subq.sources or ["web"]) if key in connectors]
+    # A model's routing choice (including a saved checkpoint) is not permission
+    # to access a social account or browser session.
+    routed = [
+        key for key in (subq.sources or ["web"])
+        if key in connectors and key not in SOCIAL_SOURCE_TYPES and key != "youtube"
+    ]
     if "web" not in routed:
         routed.append("web")
 
@@ -211,10 +216,17 @@ def _extract(chat: Any, subq: SubQ, sources: list[Source]) -> list[Note]:
         batch = structured(chat, NoteBatch, [HumanMessage(content=prompt)], node="extract_notes")
     except StructuredOutputError:
         return []
-    known = {source.id for source in sources}
+    known = {source.id: source for source in sources}
     repaired: list[Note] = []
     for note in batch.notes:
-        source_id = note.source_id if note.source_id in known else sources[0].id
+        source_id = note.source_id if note.source_id in known else ""
+        if not source_id and note.evidence_quote:
+            for source in sources:
+                if note.evidence_quote in (source.excerpt or ""):
+                    source_id = source.id
+                    break
+        if not source_id:
+            continue
         repaired.append(note.model_copy(update={"source_id": source_id, "subq_id": subq.id}))
     return repaired
 

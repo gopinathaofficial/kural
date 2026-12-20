@@ -10,10 +10,12 @@ import redis.asyncio as aioredis
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import StreamingResponse
 
+from kural.api.contracts import JobEventOut, JobOut
 from kural.config import get_settings
+from kural.db.models import Job, Project, Run
 from kural.db.session import session_scope
 from kural.jobs.repo import get_job, list_jobs
-from kural.jobs.service import JOBS_CHANNEL, create_job, job_event, update_job
+from kural.jobs.service import JOBS_CHANNEL, create_job, job_event, job_history, update_job
 
 router = APIRouter(tags=["jobs"])
 
@@ -28,13 +30,15 @@ def _serialize(job: Any) -> dict[str, Any]:
         "result": job.result,
         "error": job.error,
         "parent_id": job.parent_id,
+        "attempt": job.attempt,
+        "operation_key": job.operation_key,
         "started_at": job.started_at.isoformat() if job.started_at else None,
         "finished_at": job.finished_at.isoformat() if job.finished_at else None,
         "created_at": job.created_at.isoformat() if job.created_at else None,
     }
 
 
-@router.get("/jobs")
+@router.get("/jobs", response_model=list[JobOut])
 def jobs_list(
     status: str | None = None,
     kind: str | None = None,
@@ -83,7 +87,7 @@ def jobs_ping() -> dict[str, Any]:
         return job_event(job) | {"payload": job.payload}
 
 
-@router.get("/jobs/{job_id}")
+@router.get("/jobs/{job_id}", response_model=JobOut)
 def jobs_get(job_id: str) -> dict[str, Any]:
     with session_scope() as session:
         job = get_job(session, job_id)
@@ -92,13 +96,34 @@ def jobs_get(job_id: str) -> dict[str, Any]:
         return _serialize(job)
 
 
-@router.post("/jobs/{job_id}/cancel")
+@router.get("/jobs/{job_id}/events", response_model=list[JobEventOut])
+def jobs_events_history(job_id: str, after: int | None = None) -> list[dict[str, Any]]:
+    with session_scope() as session:
+        job = get_job(session, job_id)
+        if job is None:
+            raise HTTPException(404, "job not found")
+        return job_history(session, job_id, after)
+
+
+@router.post("/jobs/{job_id}/cancel", response_model=JobOut)
 def jobs_cancel(job_id: str) -> dict[str, Any]:
     with session_scope() as session:
         job = get_job(session, job_id)
         if job is None:
             raise HTTPException(404, "job not found")
+        run = None
+        if job.kind == "run.research":
+            run = session.get(Run, job.payload["run_id"], with_for_update=True)
+        job = session.get(Job, job_id, with_for_update=True, populate_existing=True)
+        if job is None:
+            raise HTTPException(404, "job not found")
         if job.status in {"done", "error", "cancelled"}:
             return _serialize(job)
+        if run and run.research_job_id == job.id:
+            run.status = "cancelled"
+        if job.kind in {"run.research", "pack.generate"} and job.payload.get("project_id"):
+            project = session.get(Project, job.payload["project_id"])
+            if project:
+                project.status = "cancelled"
         job = update_job(session, job_id, status="cancelled")
         return _serialize(job)

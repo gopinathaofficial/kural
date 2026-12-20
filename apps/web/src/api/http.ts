@@ -23,6 +23,10 @@ async function readError(response: Response): Promise<string> {
   try {
     const json = JSON.parse(text) as { detail?: unknown; message?: unknown };
     if (typeof json.detail === "string") return json.detail;
+    if (json.detail && typeof json.detail === "object" && "message" in json.detail
+      && typeof (json.detail as { message?: unknown }).message === "string") {
+      return (json.detail as { message: string }).message;
+    }
     if (typeof json.message === "string") return json.message;
   } catch {
     // keep raw text
@@ -30,12 +34,12 @@ async function readError(response: Response): Promise<string> {
   return text;
 }
 
-async function request(path: string, init?: RequestInit): Promise<unknown> {
+export async function request(path: string, init?: RequestInit): Promise<unknown> {
   const response = await fetch(`/api${path}`, {
     ...init,
     headers: {
       Accept: "application/json",
-      ...(init?.body ? { "Content-Type": "application/json" } : {}),
+      ...(typeof init?.body === "string" ? { "Content-Type": "application/json" } : {}),
       ...init?.headers,
     },
   });

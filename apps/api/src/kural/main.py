@@ -26,6 +26,7 @@ from kural.api import (
     routes_runs,
     routes_scripts,
     routes_settings,
+    routes_studio,
     routes_voice,
     sse,
 )
@@ -84,6 +85,7 @@ def create_app() -> FastAPI:
     app.include_router(routes_analytics.router, prefix=API_PREFIX)
     app.include_router(routes_inbox.router, prefix=API_PREFIX)
     app.include_router(routes_copilot.router, prefix=API_PREFIX)
+    app.include_router(routes_studio.router, prefix=API_PREFIX)
     return app
 
 

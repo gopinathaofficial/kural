@@ -24,6 +24,7 @@ def run_summary(session: Session, run: Run) -> dict[str, Any]:
     return {
         "id": run.id,
         "run_id": run.id,
+        "project_id": run.project_id,
         "topic": run.topic,
         "status": run.status,
         "cost_usd": run.cost_usd if run.cost_usd else run_cost(session, run.id),
@@ -43,7 +44,7 @@ def run_detail(session: Session, run: Run) -> dict[str, Any]:
                 "audience": brief.get("audience"),
                 "angle": brief.get("angle"),
                 "target_seconds": brief.get("target_seconds"),
-                "auto_approve": brief.get("auto_approve", run.auto_approve),
+                "auto_approve": False,
             },
             "report": report_for(session, run.id),
             "sources": [_source(row) for row in sources_for(session, run.id)],
@@ -67,6 +68,8 @@ def _source(row: SourceRow) -> dict[str, Any]:
         "excerpt": row.excerpt,
         "source_type": getattr(row, "source_type", None) or "web",
         "engagement": getattr(row, "engagement", None) or {},
+        "status": getattr(row, "status", None) or "success",
+        "retrieved_at": row.retrieved_at.isoformat() if row.retrieved_at else None,
     }
 
 
@@ -104,7 +107,7 @@ def _script(row: ScriptRow) -> dict[str, Any]:
             **{k: v for k, v in critic.items() if k not in {"average", "scores", "notes"}},
         },
         "captions": row.captions or {},
-        "approved": row.approved,
+        "approved": row.approved and row.reviewed_version == row.version,
     }
 
 

@@ -11,9 +11,12 @@ from pathlib import Path
 from typing import Any
 
 MAX_BYTES = 100 * 1024 * 1024
+TARGET_LUFS = -16.0
 TARGET_LUFS_MIN = -18.0
 TARGET_LUFS_MAX = -12.0
 TRUE_PEAK_MAX = -1.0
+TARGET_TRUE_PEAK = -1.5
+LIMITER_CEILING = 0.84  # ~-1.5 dBFS
 MAX_CAPTION_GAP_S = 0.6
 
 
@@ -51,7 +54,7 @@ def run_qa(
                 {
                     "name": "loudnorm_retry",
                     "passed": loud_ok,
-                    "detail": "normalized once with loudnorm",
+                    "detail": "normalized once toward -16 LUFS",
                 }
             )
     checks.append(
@@ -228,15 +231,30 @@ def _loudness_ok(loudness: dict[str, float | None]) -> bool:
     return TARGET_LUFS_MIN <= integrated <= TARGET_LUFS_MAX and peak <= TRUE_PEAK_MAX
 
 
+def normalize_loudness(path: Path) -> bool:
+    """Raise or lower integrated loudness toward -16 LUFS.
+
+    Debian ffmpeg 5.1's one-pass loudnorm undershoots and can even quiet a short
+    clip further, so this measures EBU R128 and applies gain plus a limiter.
+    """
+    return _normalize(path)
+
+
 def _normalize(path: Path) -> bool:
+    loudness = _loudness(path)
+    integrated = loudness.get("integrated")
+    if integrated is None:
+        return False
+    gain = TARGET_LUFS - float(integrated)
     tmp = path.with_suffix(".loudnorm.mp4")
+    filters = f"volume={gain:.2f}dB,alimiter=limit={LIMITER_CEILING}:level=disabled"
     cmd = [
         "ffmpeg",
         "-y",
         "-i",
         str(path),
         "-af",
-        "loudnorm=I=-16:TP=-1.5:LRA=11",
+        filters,
         "-c:v",
         "copy",
         "-c:a",

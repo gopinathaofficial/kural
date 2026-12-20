@@ -41,11 +41,19 @@ print(json.dumps({"cuda": cuda, "device": device, "vram_total_mb": vram}))
 """
 
 
+class AsrHealth(BaseModel):
+    ok: bool | None = None
+    error: str | None = None
+    detail: str | None = None
+    running: bool | None = None
+
+
 class HealthResponse(BaseModel):
     status: str
     cuda: bool
     device: str
     vram_total_mb: int
+    asr: AsrHealth | None = None
 
 
 def _system_python() -> str:
@@ -114,11 +122,21 @@ app = FastAPI(title="Kural GPU", version="0.1.0", lifespan=lifespan)
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     probed = probe_cuda()
+    cuda = bool(probed.get("cuda"))
+    asr = manager.asr_health()
+    asr_ok = asr.get("ok")
+    status = "ok" if cuda and asr_ok is not False else "degraded"
     return HealthResponse(
-        status="ok",
-        cuda=bool(probed.get("cuda")),
+        status=status,
+        cuda=cuda,
         device=str(probed.get("device") or ""),
         vram_total_mb=int(probed.get("vram_total_mb") or 0),
+        asr=AsrHealth(
+            ok=asr_ok if isinstance(asr_ok, bool) else None,
+            error=str(asr["error"]) if asr.get("error") else None,
+            detail=str(asr["detail"]) if asr.get("detail") else None,
+            running=bool(asr.get("running")) if asr.get("running") is not None else None,
+        ),
     )
 
 

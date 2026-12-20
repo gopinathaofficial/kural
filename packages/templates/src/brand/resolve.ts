@@ -27,9 +27,9 @@ function asPillars(value: unknown): Pillar[] {
 /** Accept a BrandKit object, a legacy mark string, or missing meta.brand. */
 export function resolveBrand(meta: { brand?: unknown; handle?: unknown; brandVersion?: unknown } | null | undefined): BrandKit {
   const raw = meta?.brand;
-  const handle = typeof meta?.handle === "string" && meta.handle ? meta.handle : DEFAULT_BRAND.handle;
+  const handle = typeof meta?.handle === "string" ? meta.handle : "";
   if (typeof raw === "string" && raw.trim()) {
-    return { ...DEFAULT_BRAND, mark: raw, handle };
+    return { ...DEFAULT_BRAND, name: raw === "G/" ? DEFAULT_BRAND.name : raw, mark: raw.length <= 3 ? raw : DEFAULT_BRAND.mark, handle };
   }
   const obj = asRecord(raw);
   if (!obj) {
@@ -53,7 +53,7 @@ export function resolveBrand(meta: { brand?: unknown; handle?: unknown; brandVer
     ...DEFAULT_BRAND,
     id: asString(obj.id, DEFAULT_BRAND.id),
     name: asString(obj.name, DEFAULT_BRAND.name),
-    handle: asString(obj.handle, handle),
+    handle: typeof obj.handle === "string" ? obj.handle : handle,
     mark: asString(obj.mark, DEFAULT_BRAND.mark),
     colors,
     fonts,

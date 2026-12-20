@@ -10,11 +10,11 @@ from typing import Any
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from langchain_core.messages import HumanMessage
 from pydantic import BaseModel, Field
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 from ulid import ULID
 
 from kural.db.models import Notification, PostFeature, PostMetric, PostRow
+from kural.db.repo import live_metrics
 from kural.llm.client import structured
 from kural.llm.runtime import llm_pair
 
@@ -43,7 +43,7 @@ class InsightsReport(BaseModel):
 def aggregate_last_28(session: Session) -> dict[str, Any]:
     cutoff = datetime.now(UTC) - timedelta(days=28)
     latest: dict[str, PostMetric] = {}
-    for metric in session.scalars(select(PostMetric).order_by(PostMetric.ts.asc())):
+    for metric in session.scalars(live_metrics()):
         latest[metric.post_id] = metric
     by_pillar: dict[str, int] = defaultdict(int)
     by_format: dict[str, int] = defaultdict(int)

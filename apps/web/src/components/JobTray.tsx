@@ -1,60 +1,74 @@
-import { useEffect, useState } from "react";
-import { fixturesEnabled } from "../api/client";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { Link } from "react-router";
+import { studio, type Job } from "../api/studio";
+import { formatStatus, formatWhen } from "../lib/format";
+import { assetPath, projectPath, reportPath } from "../nav";
+import { AsyncPanel } from "./Studio";
 
-export type JobEvent = {
-  id: string;
-  kind: string;
-  status: string;
-  progress: number;
-  error: string | null;
-};
+function group(job: Job) {
+  if (job.error || ["failed", "error", "blocked"].includes(job.status)) return "Needs attention";
+  if (["queued", "running", "pending"].includes(job.status)) return "Running";
+  return "Finished";
+}
 
-export function JobTray({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [jobs, setJobs] = useState<JobEvent[]>([]);
+export function JobTray({ onClose }: { onClose: () => void }) {
+  const client = useQueryClient();
+  const jobs = useQuery({ ...studio.jobs, staleTime: 0 });
+  const projects = useQuery(studio.projects);
+  const assets = useQuery({ ...studio.assets, enabled: jobs.data?.some(job => !!job.payload?.asset_id) });
+  const [openId, setOpenId] = useState<string | null>(null);
+  const detail = useQuery({ ...studio.job(openId ?? ""), enabled: !!openId, staleTime: 0 });
+  const events = useQuery({ ...studio.jobEvents(openId ?? ""), enabled: !!openId, staleTime: 0 });
 
-  useEffect(() => {
-    if (fixturesEnabled()) return;
-    const source = new EventSource("/api/jobs/events");
-    source.onmessage = (event) => {
-      try {
-        const payload = JSON.parse(event.data) as JobEvent;
-        setJobs((current) => {
-          const next = current.filter((job) => job.id !== payload.id);
-          if (payload.status === "done" || payload.status === "cancelled") return next;
-          return [payload, ...next].slice(0, 12);
-        });
-      } catch {
-        // ignore malformed events
-      }
-    };
-    return () => source.close();
-  }, []);
+  async function cancel(id: string) {
+    await studio.cancelJob(id);
+    void client.invalidateQueries({ queryKey: ["jobs"] });
+    void client.invalidateQueries({ queryKey: ["job", id] });
+  }
 
-  if (!open) return null;
-  const running = jobs.filter((job) => job.status === "queued" || job.status === "running");
-
-  return (
-    <div className="absolute right-0 top-10 z-30 w-80 rounded-lg border border-zinc-800 bg-zinc-950 p-3 shadow-xl">
-      <div className="mb-2 flex items-center justify-between">
-        <p className="text-sm font-medium">Jobs</p>
-        <button type="button" className="text-xs text-zinc-500" onClick={onClose}>
-          Close
-        </button>
-      </div>
-      {running.length === 0 ? <p className="text-sm text-zinc-500">No running jobs.</p> : null}
-      <ul className="space-y-2">
-        {running.map((job) => (
-          <li key={job.id} className="rounded border border-zinc-800 p-2">
-            <div className="flex justify-between text-xs">
-              <span className="font-mono">{job.kind}</span>
-              <span>{Math.round((job.progress ?? 0) * 100)}%</span>
+  return <AsyncPanel name="activity" query={jobs}>
+    {jobs.data?.length === 0 && <p className="meta">No jobs yet.</p>}
+    {["Running", "Needs attention", "Finished"].map(label => {
+      const rows = jobs.data?.filter(job => group(job) === label);
+      return rows?.length ? <section key={label}>
+        <h3>{label}</h3>
+        {rows.map(job => {
+          const asset = assets.data?.find(row => row.id === job.payload?.asset_id);
+          const project = job.payload?.project_id ?? asset?.project_id;
+          const run = job.payload?.run_id;
+          const version = job.payload?.reviewed_version;
+          const target = run ? reportPath(run, project)
+            : asset && (!version || version === asset.current_version)
+              ? assetPath(asset) : project ? projectPath(project) : null;
+          const title = projects.data?.find(row => row.id === project)?.title ?? project ?? run ?? job.kind;
+          return <article className="activity-item" key={job.id}>
+            {target ? <Link className="quiet" onClick={onClose} to={target}>{title}</Link> : <strong>{title}</strong>}
+            <p>{job.kind}{version ? ` · v${version}` : ""} · {formatStatus(job.status)}
+              {job.attempt != null ? ` · attempt ${job.attempt}` : ""}
+              {label === "Running" && job.progress != null && ` · ${Math.round(job.progress * 100)}%`}</p>
+            <p className="meta">{formatWhen(job.finished_at ?? job.started_at ?? job.created_at)}</p>
+            {job.error && <p className="failure">{job.error}</p>}
+            <div className="action-row">
+              <button className="quiet" onClick={() => setOpenId(job.id)}>Inspect</button>
+              {["queued", "running", "pending"].includes(job.status) &&
+                <button className="quiet" onClick={() => void cancel(job.id)}>Cancel</button>}
             </div>
-            <div className="mt-1 h-1.5 overflow-hidden rounded bg-zinc-800">
-              <div className="h-full bg-sky-400" style={{ width: `${Math.round((job.progress ?? 0) * 100)}%` }} />
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
+          </article>;
+        })}
+      </section> : null;
+    })}
+    {openId && <section className="studio-stack">
+      <h3>Job events</h3>
+      <AsyncPanel query={detail} name="job" />
+      <AsyncPanel query={events} name="job events" />
+      {detail.data && <p className="meta">Attempt {detail.data.attempt ?? "unavailable"} · {formatStatus(detail.data.status)}</p>}
+      {events.data?.length === 0 && <p className="meta">No recorded events yet.</p>}
+      {events.data?.map(event => <p key={event.event_id} className="meta">
+        {formatWhen(event.created_at)} · {formatStatus(event.status)}
+        {event.progress != null ? ` · ${Math.round(event.progress * 100)}%` : ""}
+        {event.error ? ` · ${event.error}` : ""}
+      </p>)}
+    </section>}
+  </AsyncPanel>;
 }

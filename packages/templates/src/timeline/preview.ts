@@ -99,8 +99,8 @@ export function buildPreviewTimeline(
   return {
     meta: {
       slug: String(meta.slug ?? "preview"),
-      brand: String(meta.brand ?? "Gopinath"),
-      handle: String(meta.handle ?? "@gopinath"),
+      brand: typeof meta.brand === "string" && meta.brand.trim() ? meta.brand : "Gopinath",
+      handle: typeof meta.handle === "string" ? meta.handle : "",
       category: String(meta.category ?? "TECH"),
       title: String(meta.title ?? "Preview"),
       hashtags: Array.isArray(meta.hashtags) ? meta.hashtags.map(String) : [],

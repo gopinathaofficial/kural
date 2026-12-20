@@ -7,11 +7,13 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
-from kural.db.models import Idea, Project, Run, TrendItem
+from kural.api.contracts import CreateProjectOut, IdeaOut, RadarScanOut
+from kural.api.project_creation import CreationKey, ProjectBody, submit_project
+from kural.db.models import Idea, Project, TrendItem
 from kural.db.session import session_scope
-from kural.jobs.service import create_job
-from kural.queue import enqueue
+from kural.jobs.service import create_job, update_job
 from kural.radar.repo import idea_out, list_ideas, new_id, trend_out, utcnow
 from kural.radar.scan import scan
 
@@ -33,15 +35,23 @@ class IdeaPatch(BaseModel):
     title: str | None = None
 
 
-class ProjectBody(BaseModel):
-    formats: list[str] | None = None
-
-
 class ScanBody(BaseModel):
     pillars: list[str] | None = Field(default=None)
 
 
-@router.get("/ideas")
+def _summaries(session: Session, rows: list[Idea]) -> list[dict[str, Any]]:
+    links: dict[str, list[str]] = {row.id: [] for row in rows}
+    if links:
+        stmt = (select(Project.idea_id, Project.id)
+                .where(Project.idea_id.in_(list(links)))
+                .order_by(Project.created_at, Project.id))
+        for idea_id, project_id in session.execute(stmt):
+            if idea_id is not None:
+                links[idea_id].append(project_id)
+    return [{**idea_out(row), "project_ids": links[row.id]} for row in rows]
+
+
+@router.get("/ideas", response_model=list[IdeaOut])
 def get_ideas(status: str | None = None, pillar: str | None = None) -> list[dict[str, Any]]:
     with session_scope() as session:
         rows = list_ideas(session, status=status, pillar=pillar)
@@ -51,7 +61,7 @@ def get_ideas(status: str | None = None, pillar: str | None = None) -> list[dict
                 row.position,
             )
         )
-        return [idea_out(row) for row in rows]
+        return _summaries(session, rows)
 
 
 @router.post("/ideas")
@@ -71,10 +81,10 @@ def create_idea(body: IdeaCreate) -> dict[str, Any]:
         )
         session.add(row)
         session.flush()
-        return idea_out(row)
+        return {**idea_out(row), "project_ids": []}
 
 
-@router.patch("/ideas/{idea_id}")
+@router.patch("/ideas/{idea_id}", response_model=IdeaOut)
 def patch_idea(idea_id: str, body: IdeaPatch) -> dict[str, Any]:
     with session_scope() as session:
         row = session.get(Idea, idea_id)
@@ -90,65 +100,31 @@ def patch_idea(idea_id: str, body: IdeaPatch) -> dict[str, Any]:
             row.title = body.title
         session.add(row)
         session.flush()
-        return idea_out(row)
+        return _summaries(session, [row])[0]
 
 
-@router.post("/ideas/{idea_id}/project")
-async def start_project(idea_id: str, body: ProjectBody) -> dict[str, str]:
-    with session_scope() as session:
-        idea = session.get(Idea, idea_id)
-        if idea is None:
-            raise HTTPException(404, "idea not found")
-        project = Project(
-            id=new_id(),
-            title=idea.title,
-            pillar=idea.pillar,
-            idea_id=idea.id,
-            status="researching",
-            brief={"formats": body.formats or ["reel"], "topic": idea.title},
-        )
-        session.add(project)
-        idea.status = "researching"
-        run_id = new_id()[:12]
-        session.add(
-            Run(
-                id=run_id,
-                topic=idea.title,
-                brief={"topic": idea.title, "audience": "intermediate", "angle": "mental model"},
-                status="queued",
-                thread_id=run_id,
-                project_id=project.id,
-            )
-        )
-        formats = body.formats or [
-            "reel",
-            "carousel",
-            "image_post",
-            "thread",
-            "linkedin",
-            "yt_long",
-            "blog",
-        ]
-        project.brief = {**dict(project.brief or {}), "formats": formats, "auto_pack": True}
-        job = create_job(
-            session,
-            "pack.generate",
-            {"project_id": project.id, "formats": formats, "run_id": run_id},
-        )
-        job_id = job.id
-        session.flush()
-        project_id = project.id
-    await enqueue("run_pipeline", run_id)
-    await enqueue("generate_pack", project_id, formats, job_id, run_id)
-    return {"project_id": project_id, "run_id": run_id, "job_id": job_id}
+@router.post("/ideas/{idea_id}/project", response_model=CreateProjectOut)
+async def start_project(
+    idea_id: str, body: ProjectBody, idempotency_key: CreationKey = None
+) -> dict[str, str]:
+    if body.idea_id is not None and body.idea_id != idea_id:
+        raise HTTPException(409, "Idea ID does not match the request path.")
+    return await submit_project(body.model_copy(update={"idea_id": idea_id}), idempotency_key)
 
 
-@router.post("/radar/scan")
+@router.post("/radar/scan", response_model=RadarScanOut)
 async def radar_scan_route(body: ScanBody) -> dict[str, str]:
     with session_scope() as session:
         job = create_job(session, "radar.scan", {"pillars": body.pillars or []})
         job_id = job.id
-    result = await scan(body.pillars)
+    try:
+        result = await scan(body.pillars)
+    except Exception as exc:
+        with session_scope() as session:
+            update_job(session, job_id, status="error", error=str(exc))
+        raise
+    with session_scope() as session:
+        update_job(session, job_id, status="done", progress=1, result={"created": result.created})
     return {"job_id": job_id, "created": str(result.created)}
 
 

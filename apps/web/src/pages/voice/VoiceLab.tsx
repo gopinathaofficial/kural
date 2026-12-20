@@ -1,167 +1,185 @@
-import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button, Field, Input } from "../../components/ui";
+import { useState } from "react";
+import { Link } from "react-router";
+import { request } from "../../api/http";
+import { studio, type VoiceProfile } from "../../api/studio";
+import { AsyncPanel, Overlay, PageHeader } from "../../components/Studio";
+import { paths } from "../../nav";
 import { EmotionTuner } from "./EmotionTuner";
 import { Evaluate } from "./Evaluate";
 import { LexiconEditor } from "./LexiconEditor";
 import { Recorder } from "./Recorder";
 
-type Profile = {
-  id: string;
-  name: string;
-  engine: string;
-  is_default: boolean;
-  sample_counts: Record<string, number>;
-  emotion_params: Record<string, { exaggeration: number; cfg_weight: number; temperature: number; speed: number }>;
-  lexicon: Array<{ term: string; spoken: string } | string>;
-};
+const TABS = ["Samples", "Emotions", "Pronunciation", "Test"] as const;
 
-type Prompt = { emotion: string; index: string; text: string };
+function lexiconRows(profile: VoiceProfile) {
+  return (profile.lexicon ?? [])
+    .map(item => typeof item === "string" ? { term: item, spoken: item } : item)
+    .filter(item => item.term);
+}
 
 export function VoiceLab() {
-  const queryClient = useQueryClient();
+  const client = useQueryClient();
+  const profiles = useQuery(studio.profiles);
+  const prompts = useQuery({
+    queryKey: ["voice", "prompts"],
+    queryFn: async () => {
+      const rows = await request("/voice/prompts");
+      if (!Array.isArray(rows)) throw new Error("Voice prompts were not a list.");
+      return rows as { emotion: string; index: string; text: string }[];
+    },
+  });
+  const ready = useQuery(studio.healthReady);
   const [selected, setSelected] = useState<string | null>(null);
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Samples");
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [consent, setConsent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const profilesQuery = useQuery({
-    queryKey: ["voice-profiles"],
-    queryFn: async () => {
-      const payload: unknown = await (await fetch("/api/voice/profiles")).json();
-      return Array.isArray(payload) ? (payload as Profile[]) : [];
-    },
-  });
-  const promptsQuery = useQuery({
-    queryKey: ["voice-prompts"],
-    queryFn: async () => {
-      const payload: unknown = await (await fetch("/api/voice/prompts")).json();
-      return Array.isArray(payload) ? (payload as Prompt[]) : [];
-    },
-  });
-  const profiles = Array.isArray(profilesQuery.data) ? profilesQuery.data : [];
-  const prompts = Array.isArray(promptsQuery.data) ? promptsQuery.data : [];
+  const [error, setError] = useState("");
+  const [options, setOptions] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const rows = profiles.data ?? [];
+  const builtIn = rows.filter(profile => profile.engine === "kokoro" || /michael/i.test(profile.name));
+  const clones = rows.filter(profile => !builtIn.includes(profile));
+  const currentId = selected ?? clones[0]?.id ?? builtIn[0]?.id ?? null;
+  const current = rows.find(profile => profile.id === currentId) ?? null;
+  const detail = useQuery({ ...studio.profile(currentId ?? ""), enabled: !!currentId });
+  const gpuMissing = ready.data && !ready.data.gpu;
+  const builtin = detail.data?.builtin ?? (current ? current.engine === "kokoro" || /michael/i.test(current.name) : false);
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: ["voice-profiles"] });
+    await client.invalidateQueries({ queryKey: ["voice"] });
   }
 
-  const currentId = selected ?? profiles[0]?.id ?? null;
-  const current = profiles.find((profile) => profile.id === currentId) ?? null;
-  const lexiconRows = (current?.lexicon ?? [])
-    .map((item) => (typeof item === "string" ? { term: item, spoken: item } : item))
-    .filter((item) => item.term);
-
   async function createProfile() {
-    setError(null);
-    const response = await fetch("/api/voice/profiles", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name,
-        engine: "chatterbox",
-        consent: consent
-          ? { name, statement: "This is my own voice and I consent to cloning it locally." }
-          : null,
-      }),
-    });
-    if (!response.ok) {
-      setError(await response.text());
-      return;
+    setError("");
+    try {
+      const created = await request("/voice/profiles", {
+        method: "POST",
+        body: JSON.stringify({
+          name, engine: "chatterbox",
+          consent: consent ? { name, statement: "This is my own voice and I consent to cloning it locally." } : null,
+        }),
+      }) as VoiceProfile;
+      if (!created?.id) throw new Error("The profile was not created.");
+      setCreating(false); setName(""); setConsent(false); setSelected(created.id);
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create the profile.");
     }
-    setCreating(false);
-    setName("");
-    setConsent(false);
-    await refresh();
   }
 
   async function patch(body: Record<string, unknown>) {
     if (!current) return;
-    await fetch(`/api/voice/profiles/${current.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    await refresh();
+    setError("");
+    try {
+      await request(`/voice/profiles/${encodeURIComponent(current.id)}`, { method: "PATCH", body: JSON.stringify(body) });
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save profile changes.");
+    }
   }
 
-  return (
-    <div className="grid gap-4 lg:grid-cols-[240px_1fr]">
-      <aside className="space-y-2 rounded-lg border border-zinc-800 p-3">
-        <div className="flex items-center justify-between">
-          <h1 className="text-sm font-semibold text-zinc-100">Voice Lab</h1>
-          <Button onClick={() => setCreating(true)}>New profile</Button>
-        </div>
-        {profiles.map((profile) => (
-          <button
-            key={profile.id}
-            type="button"
-            onClick={() => setSelected(profile.id)}
-            className={`flex w-full items-center justify-between rounded-md px-2 py-2 text-left text-sm ${
-              currentId === profile.id ? "bg-zinc-800 text-white" : "text-zinc-300 hover:bg-zinc-900"
-            }`}
-          >
-            <span>{profile.name}</span>
-            {profile.is_default ? <span title="Default">★</span> : null}
-          </button>
-        ))}
-      </aside>
-      <div className="space-y-4">
-        {current ? (
-          <>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg text-zinc-100">{current.name}</h2>
-              <span className="text-xs text-zinc-500">{current.engine}</span>
-              <Button variant="ghost" onClick={() => void patch({ is_default: true })}>
-                Set as default
-              </Button>
+  async function removeProfile() {
+    if (!current) return;
+    setError("");
+    try {
+      const saved = await studio.deleteProfile(current.id);
+      if (saved.status !== "deleted" || saved.id !== current.id) {
+        throw new Error("Delete was not confirmed. The profile is unchanged.");
+      }
+      setDeleting(false); setOptions(false); setSelected(null);
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not delete this profile.");
+    }
+  }
+
+  const sampleTotal = Object.values(detail.data?.sample_counts ?? current?.sample_counts ?? {}).reduce((sum, n) => sum + n, 0);
+
+  return <section className="work-page studio-stack">
+    <PageHeader title="Voice" meta="Local processing" action={
+      <button className="control primary" onClick={() => setCreating(true)}>New profile</button>
+    } />
+    <p className="meta"><Link className="quiet" to={paths.library}>Library</Link> / Voice. Samples stay on this machine.</p>
+    {gpuMissing && <p className="notice">
+      GPU voice models are unavailable. CPU alternatives: {(ready.data?.cpu_alternatives ?? ["kokoro"]).join(", ")}.
+      The selected profile is unchanged.
+    </p>}
+    {ready.error && <p className="failure">Could not check engine readiness: {ready.error.message}</p>}
+    {error && <p role="alert" className="failure">{error}</p>}
+    <AsyncPanel query={profiles} name="voice profiles">
+      <div className="voice-layout">
+        <aside className="studio-stack">
+          <h2>Profiles</h2>
+          {builtIn.length === 0 && <p className="meta">No built-in male profile is installed.</p>}
+          {builtIn.map(profile => <button key={profile.id} className="home-row" aria-pressed={currentId === profile.id}
+            onClick={() => setSelected(profile.id)}>
+            <span className="row-title">{profile.name}</span><span className="meta">Built-in</span>
+          </button>)}
+          {clones.map(profile => <button key={profile.id} className="home-row" aria-pressed={currentId === profile.id}
+            onClick={() => setSelected(profile.id)}>
+            <span className="row-title">{profile.name}</span><span className="meta">Local clone</span>
+          </button>)}
+          {rows.length === 0 && <p className="notice">Create a consented local profile to record samples.</p>}
+        </aside>
+        <div className="studio-stack">
+          {current ? <>
+            <div className="action-row justify-between">
+              <div>
+                <h2>{current.name}</h2>
+                <p className="meta">{current.engine} · {sampleTotal} samples · {current.is_default ? "Default" : "Not default"}</p>
+              </div>
+              <button className="control" onClick={() => setOptions(true)}>Profile options</button>
             </div>
-            <Recorder
-              profileId={current.id}
-              prompts={prompts}
-              counts={current.sample_counts ?? {}}
-              onUploaded={() => void refresh()}
-            />
-            <EmotionTuner
-              profileId={current.id}
-              emotionParams={current.emotion_params ?? {}}
-              onSave={(emotion_params) => patch({ emotion_params })}
-            />
-            <LexiconEditor
-              profileId={current.id}
-              lexicon={lexiconRows}
-              onSave={(lexicon) => patch({ lexicon })}
-            />
-            <Evaluate profileId={current.id} />
-          </>
-        ) : (
-          <p className="text-sm text-zinc-500">Create a profile to start recording.</p>
-        )}
+            <div className="action-row">{TABS.map(item =>
+              <button key={item} className="tool-tab" aria-pressed={tab === item} onClick={() => setTab(item)}>{item}</button>)}</div>
+            {tab === "Samples" && <Recorder profileId={current.id} prompts={prompts.data ?? []}
+              counts={detail.data?.sample_counts ?? current.sample_counts ?? {}} onUploaded={() => void refresh()} />}
+            {tab === "Emotions" && <EmotionTuner profileId={current.id} emotionParams={current.emotion_params ?? {}}
+              onSave={emotion_params => patch({ emotion_params })} />}
+            {tab === "Pronunciation" && <LexiconEditor profileId={current.id} lexicon={lexiconRows(current)}
+              onSave={lexicon => patch({ lexicon })} />}
+            {tab === "Test" && <Evaluate profileId={current.id} />}
+          </> : <p className="meta">Select or create a profile.</p>}
+        </div>
       </div>
-      {creating ? (
-        <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-md space-y-3 rounded-lg border border-zinc-700 bg-zinc-950 p-4">
-            <h3 className="text-sm font-semibold text-zinc-100">New voice profile</h3>
-            <Field label="Name" htmlFor="voice-name">
-              <Input id="voice-name" value={name} onChange={(event) => setName(event.target.value)} />
-            </Field>
-            <label className="flex items-start gap-2 text-sm text-zinc-300">
-              <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-              This is my own voice and I consent to cloning it locally.
-            </label>
-            {error ? <p className="text-sm text-red-300">{error}</p> : null}
-            <div className="flex justify-end gap-2">
-              <Button variant="ghost" onClick={() => setCreating(false)}>
-                Cancel
-              </Button>
-              <Button disabled={!name.trim() || !consent} onClick={() => void createProfile()}>
-                Create
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
-    </div>
-  );
+    </AsyncPanel>
+    {creating && <Overlay kind="dialog" title="New voice profile" onClose={() => setCreating(false)}>
+      <label>Name<input value={name} onChange={event => setName(event.target.value)} /></label>
+      <label className="action-row"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} />
+        This is my own voice and I consent to cloning it locally.</label>
+      <p className="meta">Recording starts only after you choose Record. Samples are not sent to DeepSeek or analytics.</p>
+      {error && <p role="alert" className="failure">{error}</p>}
+      <div className="action-row">
+        <button className="control" onClick={() => setCreating(false)}>Cancel</button>
+        <button className="control primary" disabled={!name.trim() || !consent} onClick={() => void createProfile()}>Create profile</button>
+      </div>
+    </Overlay>}
+    {options && current && <Overlay title="Profile options" onClose={() => setOptions(false)}>
+      <p>{current.name}</p>
+      <p className="meta">{detail.data?.local_only !== false ? "Samples stay on this machine." : "Local processing"}</p>
+      <button className="control" onClick={() => void patch({ is_default: true })}>Set as default</button>
+      {builtin
+        ? <p className="notice">The built-in profile cannot be deleted.</p>
+        : <button className="control" onClick={() => { setOptions(false); setDeleting(true); }}>Delete profile</button>}
+    </Overlay>}
+    {deleting && current && <Overlay kind="dialog" title="Delete profile?" onClose={() => setDeleting(false)}>
+      <p>{current.name} and its local samples will be removed from this machine.</p>
+      {(detail.data?.dependents ?? []).length > 0
+        ? <>
+          <p>These projects still reference this voice:</p>
+          {detail.data!.dependents!.map(row =>
+            <p key={`${row.project_id}-${row.asset_id ?? "brief"}`} className="meta">
+              {row.project_title}{row.asset_title ? ` · ${row.asset_title}` : ""}
+            </p>)}
+        </>
+        : <p className="meta">No dependent projects were reported for this profile.</p>}
+      {error && <p role="alert" className="failure">{error}</p>}
+      <div className="action-row">
+        <button className="control" onClick={() => setDeleting(false)}>Keep profile</button>
+        <button className="control primary" onClick={() => void removeProfile()}>Delete profile</button>
+      </div>
+    </Overlay>}
+  </section>;
 }

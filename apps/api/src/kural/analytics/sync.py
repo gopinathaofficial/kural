@@ -239,9 +239,7 @@ async def sync_due(session: Session, settings: Settings | None = None) -> int:
     cfg = settings or get_settings()
     now = datetime.now(UTC)
     count = 0
-    posts = session.scalars(
-        select(PostRow).where(PostRow.status.in_(("published", "dry_run_published")))
-    ).all()
+    posts = session.scalars(select(PostRow).where(PostRow.status == "published")).all()
     for post in posts:
         latest = session.scalars(
             select(PostMetric).where(PostMetric.post_id == post.id).order_by(PostMetric.ts.desc())

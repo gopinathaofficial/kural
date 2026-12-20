@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from kural.db.models import PostFeature, PostMetric, PostRow
+from kural.db.repo import live_metrics
 
 
 class PerfHints(BaseModel):
@@ -34,7 +35,7 @@ def performance_hints(session: Session | None = None) -> PerfHints:
 def _compute(session: Session) -> PerfHints:
     features = {row.post_id: row for row in session.scalars(select(PostFeature)).all()}
     latest: dict[str, PostMetric] = {}
-    for metric in session.scalars(select(PostMetric).order_by(PostMetric.ts.asc())):
+    for metric in session.scalars(live_metrics()):
         latest[metric.post_id] = metric
     hook_scores: dict[str, list[int]] = defaultdict(list)
     pillar_scores: dict[str, list[int]] = defaultdict(list)

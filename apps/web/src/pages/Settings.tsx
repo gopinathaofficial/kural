@@ -1,165 +1,110 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, type FormEvent } from "react";
+import { Link, useSearchParams } from "react-router";
 import { getClient } from "../api/client";
-import { ApiError, type SettingsStatus } from "../api/types";
-import { Button, ErrorState, Field, Input, LoadingState } from "../components/ui";
+import { studio } from "../api/studio";
+import { AsyncPanel, PageHeader } from "../components/Studio";
+import { formatWhen } from "../lib/format";
+import { paths } from "../nav";
 
-const SERVICES: Array<{ key: keyof Pick<SettingsStatus, "deepseek" | "searxng" | "renderer" | "youtube" | "instagram">; label: string }> = [
-  { key: "deepseek", label: "DeepSeek" },
-  { key: "searxng", label: "SearXNG" },
-  { key: "renderer", label: "Renderer" },
-  { key: "youtube", label: "YouTube" },
-  { key: "instagram", label: "Instagram" },
-];
+const SECTIONS = [
+  ["general", "General"], ["brand", "Brand"], ["connections", "Connections"],
+  ["models", "Local models"], ["data", "Data and backups"],
+] as const;
 
-function flagLabel(value: boolean | null): { text: string; className: string } {
-  if (value === true) return { text: "ok", className: "text-emerald-300" };
-  if (value === false) return { text: "down", className: "text-red-300" };
-  return { text: "unknown", className: "text-zinc-500" };
+function flag(value: boolean | null | undefined) {
+  if (value === true) return "Ready";
+  if (value === false) return "Unavailable";
+  return "Unknown";
 }
 
 export function Settings() {
-  const [status, setStatus] = useState<SettingsStatus | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [params, setParams] = useSearchParams();
+  const section = SECTIONS.some(([key]) => key === params.get("section")) ? params.get("section")! : "general";
+  const client = useQueryClient();
+  const settings = useQuery(studio.settings);
+  const ready = useQuery(studio.healthReady);
+  const live = useQuery(studio.healthLive);
+  const capabilities = useQuery(studio.capabilities);
+  const accounts = useQuery(studio.accounts);
+  const formats = useQuery(studio.formats);
   const [brand, setBrand] = useState("");
   const [handle, setHandle] = useState("");
   const [voice, setVoice] = useState("");
-  const [token, setToken] = useState("");
-  const [notice, setNotice] = useState<string | null>(null);
-  const [saveNote, setSaveNote] = useState<string | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [reload, setReload] = useState(0);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const status = settings.data;
 
-  const applyStatus = (next: SettingsStatus) => {
-    setStatus(next);
-    setBrand(next.brand ?? "");
-    setHandle(next.handle ?? "");
-    setVoice(next.voice ?? "");
-  };
-
-  useEffect(() => {
-    let cancelled = false;
-    getClient()
-      .getSettings()
-      .then((next) => {
-        if (cancelled) return;
-        applyStatus(next);
-        setError(null);
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Failed to load settings");
+  async function saveDefaults(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await getClient().saveSettings({
+        brand: brand || status?.brand || "",
+        handle: handle || status?.handle || "",
+        voice: voice || status?.voice || "",
       });
-    return () => {
-      cancelled = true;
-    };
-  }, [reload]);
-
-  const saveDefaults = async (event: FormEvent) => {
-    event.preventDefault();
-    setBusy("defaults");
-    setSaveNote(null);
-    setNotice(null);
-    try {
-      await getClient().saveSettings({ brand, handle, voice });
-      setNotice("Defaults saved");
-      applyStatus(await getClient().getSettings());
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 404) {
-        setSaveNote("PATCH /api/settings is not available on this API. Defaults were not saved.");
-      } else {
-        setSaveNote(err instanceof Error ? err.message : "Could not save defaults");
+      const next = await getClient().getSettings();
+      if ((brand && next.brand !== brand) || (handle && next.handle !== handle)) {
+        throw new Error("The saved defaults could not be confirmed.");
       }
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const saveToken = async (event: FormEvent) => {
-    event.preventDefault();
-    setBusy("token");
-    setNotice(null);
-    try {
-      await getClient().saveInstagramToken(token);
-      setToken("");
-      setNotice("Instagram token saved");
-      applyStatus(await getClient().getSettings());
+      setNotice("Defaults saved.");
+      void client.invalidateQueries({ queryKey: ["settings"] });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save Instagram token");
+      setError(err instanceof Error ? err.message : "Defaults were not saved.");
     } finally {
-      setBusy(null);
+      setBusy(false);
     }
-  };
+  }
 
-  return (
-    <section className="max-w-2xl space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
-        <p className="text-sm text-zinc-500">Service health, social connections, and reel defaults.</p>
-      </div>
-
-      {error && !status ? <ErrorState title="Could not load settings" detail={error} onRetry={() => setReload((value) => value + 1)} /> : null}
-      {!status && !error ? <LoadingState label="Loading settings…" /> : null}
-
-      {status ? (
-        <ul className="divide-y divide-zinc-800 rounded-lg border border-zinc-800">
-          {SERVICES.map((service) => {
-            const flag = flagLabel(status[service.key]);
-            return (
-              <li key={service.key} className="flex items-center justify-between px-3 py-2 text-sm">
-                <span>{service.label}</span>
-                <span className={`font-mono text-xs uppercase ${flag.className}`}>{flag.text}</span>
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
-
-      <div className="flex flex-wrap gap-2">
-        <a
-          href={getClient().youtubeStartUrl}
-          className="inline-flex items-center rounded-md bg-sky-500 px-3 py-1.5 text-sm font-medium text-zinc-950 hover:bg-sky-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
-        >
-          Connect YouTube
-        </a>
-      </div>
-
-      <form className="space-y-3 rounded-lg border border-zinc-800 p-3" onSubmit={(event) => void saveToken(event)}>
-        <Field label="Instagram token" htmlFor="ig-token" hint="Paste a long-lived Graph API token.">
-          <Input
-            id="ig-token"
-            type="password"
-            autoComplete="off"
-            value={token}
-            onChange={(event) => setToken(event.target.value)}
-          />
-        </Field>
-        <Button type="submit" disabled={busy !== null || !token.trim()}>
-          {busy === "token" ? "Saving…" : "Save Instagram token"}
-        </Button>
+  return <section className="work-page studio-stack">
+    <PageHeader title="Settings" meta={capabilities.data?.publish_dry_run === false ? "Live delivery is configured" : "Dry run"} />
+    <div className="section-links">{SECTIONS.map(([key, label]) =>
+      <button key={key} className="quiet" aria-current={section === key ? "page" : undefined}
+        onClick={() => setParams({ section: key })}>{label}</button>)}</div>
+    {section === "general" && <>
+      <AsyncPanel query={settings} name="settings" />
+      <AsyncPanel query={live} name="liveness" />
+      <AsyncPanel query={ready} name="readiness" />
+      <p>Process {live.data?.status ?? "unknown"} · Ready {ready.data?.status ?? "unknown"}</p>
+      <p className="meta">Dry run {ready.data?.publish_dry_run === false ? "off" : "on"}. Database {flag(ready.data?.db)} · Redis {flag(ready.data?.redis)}</p>
+      {status && <ul className="studio-stack">
+        {([["deepseek", "DeepSeek"], ["searxng", "SearXNG"], ["renderer", "Renderer"]] as const).map(([key, label]) =>
+          <li key={key} className="home-row"><span>{label}</span><span>{flag(status[key])}</span></li>)}
+      </ul>}
+      {formats.data && <p className="meta">Formats: {Object.keys(formats.data.formats ?? {}).join(", ") || "none reported"}</p>}
+      <form className="studio-stack" onSubmit={event => void saveDefaults(event)}>
+        <h2>Creator defaults</h2>
+        <label>Brand<input value={brand || status?.brand || ""} onChange={event => setBrand(event.target.value)} /></label>
+        <label>Handle<input value={handle || status?.handle || ""} placeholder="Optional" onChange={event => setHandle(event.target.value)} /></label>
+        <label>Voice<input value={voice || status?.voice || ""} onChange={event => setVoice(event.target.value)} /></label>
+        <button className="control primary" type="submit" disabled={busy}>{busy ? "Saving…" : "Save defaults"}</button>
       </form>
-
-      <form className="space-y-3 rounded-lg border border-zinc-800 p-3" onSubmit={(event) => void saveDefaults(event)}>
-        <h2 className="text-sm font-medium">Brand defaults</h2>
-        {status && !status.brand && !status.handle && !status.voice ? (
-          <p className="text-xs text-zinc-500">Status payload did not include brand, handle, or voice. Saving uses PATCH /api/settings.</p>
-        ) : null}
-        <Field label="Brand" htmlFor="brand">
-          <Input id="brand" value={brand} onChange={(event) => setBrand(event.target.value)} />
-        </Field>
-        <Field label="Handle" htmlFor="handle">
-          <Input id="handle" value={handle} onChange={(event) => setHandle(event.target.value)} />
-        </Field>
-        <Field label="Voice" htmlFor="voice">
-          <Input id="voice" value={voice} onChange={(event) => setVoice(event.target.value)} />
-        </Field>
-        {saveNote ? <p className="text-sm text-amber-300">{saveNote}</p> : null}
-        <Button type="submit" variant="ghost" disabled={busy !== null}>
-          {busy === "defaults" ? "Saving…" : "Save defaults"}
-        </Button>
-      </form>
-
-      {notice ? <p className="text-sm text-emerald-300">{notice}</p> : null}
-      {error && status ? <p className="text-sm text-red-400">{error}</p> : null}
-    </section>
-  );
+    </>}
+    {section === "brand" && <p>Brand identity lives in Library. <Link className="quiet" to={paths.brand}>Open brand and templates</Link></p>}
+    {section === "connections" && <>
+      <p>Connections never display saved secrets. <Link className="quiet" to={paths.connections}>Open connections</Link></p>
+      <AsyncPanel query={accounts} name="accounts">
+        {accounts.data?.map(account => <article key={account.platform} className="home-row">
+          <span className="row-title">{account.platform}</span>
+          <span>{account.connected ? "Connected" : "Not connected"}</span>
+          <span className="meta">{account.display_name || "No account label"}{account.expires_at ? ` · expires ${formatWhen(account.expires_at)}` : ""}</span>
+        </article>)}
+      </AsyncPanel>
+    </>}
+    {section === "models" && <>
+      <AsyncPanel query={ready} name="local models" />
+      <p>GPU {flag(ready.data?.gpu)}. GPU required: {ready.data?.gpu_required ? "yes" : "no"}.</p>
+      <p className="meta">CPU alternatives: {(ready.data?.cpu_alternatives ?? capabilities.data?.cpu_alternatives ?? []).join(", ") || "none reported"}</p>
+      {!ready.data?.gpu && <p className="notice">Local clone synthesis may be unavailable. The selected voice is not switched automatically.</p>}
+      <Link className="quiet" to={paths.voice}>Open Voice Lab</Link>
+    </>}
+    {section === "data" && <>
+      <p>Backups and restore run from the repository scripts against isolated volumes. This screen does not start a restore.</p>
+      <p className="meta">Use verified logical PostgreSQL backups plus matching media manifests. Do not overwrite a running database from the studio.</p>
+    </>}
+    {notice && <p role="status">{notice}</p>}
+    {error && <p role="alert" className="failure">{error}</p>}
+  </section>;
 }

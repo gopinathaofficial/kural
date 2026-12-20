@@ -1,0 +1,30 @@
+# Used only by scripts/restore.sh, with a new random project per restore.
+name: kural-recovery-disposable
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: kural
+      POSTGRES_PASSWORD: kural
+      POSTGRES_DB: kural
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "kural"]
+      interval: 1s
+      retries: 45
+  media:
+    image: pgvector/pgvector:pg16
+    entrypoint: ["sleep", "infinity"]
+    network_mode: none
+    volumes:
+      - kural-data:/data
+      - type: tmpfs
+        target: /var/lib/postgresql/data
+networks:
+  default:
+    internal: true
+volumes:
+  pgdata:
+  kural-data:

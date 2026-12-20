@@ -1,158 +1,114 @@
-import { useEffect, useState } from "react";
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Button, ErrorState, LoadingState } from "../../components/ui";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { studio, type AnalyticsSync } from "../../api/studio";
+import { AsyncPanel, PageHeader } from "../../components/Studio";
+import { formatWhen } from "../../lib/format";
 
 type Overview = {
-  totals: { views: number; reach: number; engagement_rate: number; posts: number; followers_gained: number | null };
-  series: Array<Record<string, string | number>>;
-  by_pillar: Record<string, number>;
-  heatmap: Record<string, number>;
+  totals?: { views?: number; reach?: number; likes?: number; comments?: number; posts?: number };
+  series?: Array<Record<string, string | number>>;
+  last_sync?: string | null;
+  coverage?: AnalyticsSync["coverage"];
+  definition?: string;
 };
+type TopPost = { id: string; platform: string; views?: number | null; reach?: number | null; url?: string | null };
 
-type TopPost = { id: string; platform: string; views: number; reach: number };
+function metric(value: number | null | undefined, label: string) {
+  if (value == null) return `${label} unavailable`;
+  return String(value);
+}
 
-export function AnalyticsPage() {
-  const [overview, setOverview] = useState<Overview | null>(null);
-  const [posts, setPosts] = useState<TopPost[]>([]);
-  const [insights, setInsights] = useState<{ summary?: string; recommendations?: Array<{ action: string }> } | null>(null);
+export function AnalyticsPage({ projectId }: { projectId?: string }) {
+  const client = useQueryClient();
+  const [metricKey, setMetricKey] = useState<"views" | "reach">("views");
   const [selected, setSelected] = useState<string | null>(null);
-  const [detail, setDetail] = useState<{ series: Array<{ ts: string; views: number }>; retention?: { curve?: number[][] } } | null>(
-    null,
-  );
-  const [error, setError] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const [syncError, setSyncError] = useState("");
+  const overview = useQuery(studio.analyticsOverview);
+  const posts = useQuery(studio.analyticsPosts);
+  const sync = useQuery(studio.analyticsSync);
+  const queue = useQuery({ ...studio.queue(), enabled: !!projectId });
+  const project = useQuery({ ...studio.project(projectId ?? ""), enabled: !!projectId });
+  const detail = useQuery({ ...studio.analyticsPost(selected ?? ""), enabled: !!selected });
+  const data = overview.data as Overview | undefined;
+  const totals = data?.totals;
+  const series = data?.series;
+  const status = sync.data;
+  const lastSync = status?.last_sync ?? data?.last_sync ?? null;
+  const coverage = status?.coverage ?? data?.coverage;
+  const definition = status?.definition ?? data?.definition;
+  const assetIds = new Set(project.data?.assets.map(asset => asset.id) ?? []);
+  const projectPostIds = new Set((queue.data ?? []).filter(row => row.asset_id && assetIds.has(row.asset_id)).map(row => row.id));
+  const ranked = ((posts.data ?? []) as TopPost[])
+    .filter(post => !projectId || projectPostIds.has(post.id))
+    .sort((a, b) => (b[metricKey] ?? -1) - (a[metricKey] ?? -1));
+  const empty = overview.data && posts.data && (totals?.posts ?? 0) === 0 && ranked.length === 0;
 
-  const load = () => {
-    Promise.all([
-      fetch("/api/analytics/overview?range=28d").then((r) => r.json() as Promise<Overview>),
-      fetch("/api/analytics/posts?sort=views&limit=50").then((r) => r.json() as Promise<TopPost[]>),
-      fetch("/api/analytics/insights/latest").then((r) => r.json() as Promise<{ summary?: string; recommendations?: Array<{ action: string }> }>),
-    ])
-      .then(([ov, top, ins]) => {
-        setOverview(ov);
-        setPosts(Array.isArray(top) ? top : []);
-        setInsights(ins);
-        setError(null);
-      })
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Failed to load analytics"));
-  };
+  async function refreshSync() {
+    setSyncing(true); setSyncError("");
+    try {
+      const result = await studio.syncAnalytics();
+      if (result.last_sync === undefined || !result.coverage) {
+        throw new Error("Sync finished without a coverage report.");
+      }
+      await client.invalidateQueries({ queryKey: ["analytics"] });
+    } catch (err) {
+      setSyncError(err instanceof Error ? err.message : "Analytics sync failed.");
+    } finally {
+      setSyncing(false);
+    }
+  }
 
-  useEffect(() => {
-    load();
-  }, []);
-
-  useEffect(() => {
-    if (!selected) return;
-    fetch(`/api/analytics/posts/${selected}`)
-      .then((r) => r.json())
-      .then(setDetail)
-      .catch(() => setDetail(null));
-  }, [selected]);
-
-  if (error) return <ErrorState title="Analytics unavailable" detail={error} onRetry={load} />;
-  if (!overview) return <LoadingState label="Loading analytics…" />;
-
-  const pillarData = Object.entries(overview.by_pillar ?? {}).map(([pillar, views]) => ({ pillar, views }));
-
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Analytics</h1>
-        <Button variant="ghost" onClick={() => void fetch("/api/analytics/sync", { method: "POST" }).then(load)}>
-          Sync now
-        </Button>
+  return <section className="work-page studio-stack">
+    {!projectId && <PageHeader title="Insights" meta="Last 28 days" action={
+      <button className="control" disabled={syncing} onClick={() => void refreshSync()}>{syncing ? "Syncing…" : "Sync metrics"}</button>
+    } />}
+    {projectId && <h2>Results</h2>}
+    <AsyncPanel query={overview} name="insights" />
+    <AsyncPanel query={posts} name="posts" />
+    <AsyncPanel query={sync} name="sync" />
+    {syncError && <p role="alert" className="failure">{syncError}</p>}
+    {empty && <p className="notice">No live post metrics yet. Simulated deliveries are not counted as performance.</p>}
+    {(overview.data || sync.data) && <>
+      <div className="action-row">
+        <label>Metric<select value={metricKey} onChange={event => setMetricKey(event.target.value as "views" | "reach")}>
+          <option value="views">Views</option>
+          <option value="reach">Reach</option>
+        </select></label>
       </div>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        {[
-          ["Views", overview.totals.views],
-          ["Reach", overview.totals.reach],
-          ["Engagement", overview.totals.engagement_rate.toFixed(3)],
-          ["Followers", overview.totals.followers_gained ?? "—"],
-          ["Posts", overview.totals.posts],
-        ].map(([label, value]) => (
-          <div key={String(label)} className="rounded-lg border border-zinc-800 p-3">
-            <p className="text-xs text-zinc-500">{label}</p>
-            <p className="text-xl font-semibold">{value}</p>
-          </div>
-        ))}
-      </div>
-      <div className="h-64 rounded-lg border border-zinc-800 p-2">
-        <ResponsiveContainer>
-          <LineChart data={overview.series}>
-            <CartesianGrid stroke="#27272a" />
-            <XAxis dataKey="day" stroke="#71717a" />
-            <YAxis stroke="#71717a" />
-            <Tooltip />
-            <Line type="monotone" dataKey="instagram" stroke="#38bdf8" dot={false} />
-            <Line type="monotone" dataKey="youtube" stroke="#f87171" dot={false} />
-            <Line type="monotone" dataKey="x" stroke="#a1a1aa" dot={false} />
-            <Line type="monotone" dataKey="linkedin" stroke="#60a5fa" dot={false} />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-      <div className="h-56 rounded-lg border border-zinc-800 p-2">
-        <ResponsiveContainer>
-          <BarChart data={pillarData}>
-            <CartesianGrid stroke="#27272a" />
-            <XAxis dataKey="pillar" stroke="#71717a" />
-            <YAxis stroke="#71717a" />
-            <Tooltip />
-            <Bar dataKey="views" fill="#38bdf8" />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-      <div>
-        <p className="mb-2 text-sm font-medium">Weekday × hour</p>
-        <div className="grid grid-cols-12 gap-1 text-[10px] text-zinc-500">
-          {Object.entries(overview.heatmap ?? {}).map(([key, value]) => (
-            <div key={key} className="rounded bg-zinc-900 p-1" title={key}>
-              {value}
-            </div>
-          ))}
-        </div>
-      </div>
-      <table className="w-full text-left text-sm">
-        <thead className="text-xs uppercase text-zinc-500">
-          <tr>
-            <th>Post</th>
-            <th>Platform</th>
-            <th>Views</th>
-          </tr>
-        </thead>
-        <tbody>
-          {posts.map((post) => (
-            <tr key={post.id} className="cursor-pointer border-t border-zinc-800" onClick={() => setSelected(post.id)}>
-              <td className="py-2">{post.id}</td>
-              <td>{post.platform}</td>
-              <td>{post.views}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {selected && detail ? (
-        <aside className="rounded-lg border border-zinc-800 p-3">
-          <p className="mb-2 text-sm font-medium">Post {selected}</p>
-          <div className="h-40">
-            <ResponsiveContainer>
-              <LineChart data={detail.series}>
-                <XAxis dataKey="ts" hide />
-                <YAxis />
-                <Tooltip />
-                <Line dataKey="views" stroke="#38bdf8" dot={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-          {detail.retention?.curve ? <p className="text-xs text-zinc-500">Retention points: {detail.retention.curve.length}</p> : null}
-        </aside>
-      ) : null}
-      <div className="rounded-lg border border-zinc-800 p-3">
-        <p className="text-sm font-medium">Insights</p>
-        <p className="mt-1 text-sm text-zinc-400">{insights?.summary || "No weekly report yet."}</p>
-        <ul className="mt-2 list-disc pl-5 text-sm text-zinc-300">
-          {(insights?.recommendations ?? []).map((item) => (
-            <li key={item.action}>{item.action}</li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
+      <dl className="insight-metrics">
+        <div><dt>Views</dt><dd>{metric(totals?.views, "Views")}</dd></div>
+        <div><dt>Reach</dt><dd>{metric(totals?.reach, "Reach")}</dd></div>
+        <div><dt>Posts</dt><dd>{metric(totals?.posts, "Posts")}</dd></div>
+      </dl>
+      <p className="meta">Last sync {lastSync ? formatWhen(lastSync) : "unavailable"}
+        {coverage ? ` · Coverage ${coverage.with_metrics} of ${coverage.live_posts} live posts · ${coverage.missing} missing` : " · Coverage unavailable"}</p>
+      {definition && <p className="meta">{definition}</p>}
+      <section>
+        <h2>{metricKey === "views" ? "Views" : "Reach"} over time</h2>
+        {!series?.length ? <p className="meta">No interval series is available.</p>
+          : <ol className="reading">{series.map((row, i) =>
+            <li key={i}>{String(row.day ?? "Day unavailable")}: {String(row[metricKey] ?? row.instagram ?? "Value unavailable")}</li>)}</ol>}
+      </section>
+    </>}
+    {posts.data && <section>
+      <h2>Posts</h2>
+      {ranked.length === 0 ? <p className="meta">No live posts to rank.</p>
+        : ranked.map(post => <button key={post.id} className="home-row" onClick={() => setSelected(post.id)}>
+          <span className="row-title">{post.id}</span>
+          <span className="meta">{post.platform} · {metric(metricKey === "views" ? post.views : post.reach, metricKey)}</span>
+        </button>)}
+    </section>}
+    {selected && <AsyncPanel query={detail} name="post metrics">
+      {detail.data && <>
+        <p>Total {metric(detail.data.total as number | null, "Total")}</p>
+        <p>Growth {detail.data.growth == null ? "Growth unavailable" : String(detail.data.growth)}</p>
+        {detail.data.missing ? <p className="notice">No metric readings for this post.</p> : null}
+        {Array.isArray(detail.data.series) && <ol className="reading">
+          {(detail.data.series as Array<{ ts?: string; cumulative?: number; interval?: number | null }>).map((point, i) =>
+            <li key={i}>{point.ts ?? "Time unavailable"} · total {point.cumulative ?? "unavailable"} · growth {point.interval == null ? "unavailable" : point.interval}</li>)}
+        </ol>}
+      </>}
+    </AsyncPanel>}
+  </section>;
 }

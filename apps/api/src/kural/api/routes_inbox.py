@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
 
+from kural.api.contracts import InboxItemOut
 from kural.db.models import Comment
 from kural.db.session import session_scope
 from kural.inbox.draft import classify_heuristic, draft_reply
@@ -28,6 +29,8 @@ def _serialize(row: Comment) -> dict[str, Any]:
         "id": row.id,
         "platform": row.platform,
         "post_id": row.post_id,
+        "owner_post_id": row.owner_post_id or row.post_id,
+        "account_id": row.account_id,
         "external_id": row.external_id,
         "author": row.author,
         "text": row.text,
@@ -49,7 +52,7 @@ async def inbox_sync() -> dict[str, int]:
         return {"synced": count}
 
 
-@router.get("/inbox")
+@router.get("/inbox", response_model=list[InboxItemOut])
 def list_inbox(
     status: str | None = None, platform: str | None = None, kind: str | None = None
 ) -> list[dict[str, Any]]:
@@ -95,9 +98,16 @@ def inbox_patch(comment_id: str, body: InboxPatch) -> dict[str, Any]:
 @router.post("/inbox/{comment_id}/send")
 async def inbox_send(comment_id: str) -> dict[str, Any]:
     with session_scope() as session:
+        row = session.get(Comment, comment_id)
+        if row is None:
+            raise HTTPException(404, "comment not found")
+        draft = row.reply_draft
         try:
             return await send_reply(session, comment_id)
-        except RuntimeError as exc:
+        except Exception as exc:
+            row.reply_status = "failed"
+            row.reply_draft = draft
+            session.add(row)
             raise HTTPException(400, str(exc)) from exc
 
 

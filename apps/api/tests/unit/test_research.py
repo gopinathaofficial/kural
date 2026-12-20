@@ -35,6 +35,7 @@ class FakeSearch:
 
 def _fetch(url: str) -> FetchResult:
     text = FIXTURE.read_text(encoding="utf-8")
+    text += "\nTwo different keys can land in the same bucket.\n"
     return FetchResult(url=url, title="Hash map collisions", text=text)
 
 
@@ -85,7 +86,7 @@ def _fake_llm() -> FakeLLM:
                 "summary": "Hash maps resolve collisions with chaining or probing.",
                 "key_facts": [
                     {
-                        "claim": "Collisions are resolved by chaining or open addressing.",
+                        "claim": "A collision happens when two keys land in the same bucket.",
                         "source_ids": ["src_placeholder"],
                     }
                 ],

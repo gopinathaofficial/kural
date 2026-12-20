@@ -1,30 +1,27 @@
-export type NavItem = {
-  key: string;
-  label: string;
-  path: string;
-  icon: string;
-  group: "Home" | "Plan" | "Create" | "Publish" | "Settings";
+export const paths = {
+  home: "/", ideas: "/ideas", projects: "/projects", library: "/media",
+  calendar: "/calendar", inbox: "/inbox", insights: "/analytics", settings: "/settings",
+  research: "/research", create: "/create", editor: "/editor", autoedit: "/autoedit",
+  posts: "/posts", voice: "/voice", queue: "/queue", brand: "/brand",
+  knowledge: "/kb", connections: "/connections", newRun: "/runs/new",
 };
-
-export const NAV: NavItem[] = [
-  { key: "dashboard", label: "Dashboard", path: "/", icon: "home", group: "Home" },
-  { key: "ideas", label: "Ideas", path: "/ideas", icon: "lightbulb", group: "Plan" },
-  { key: "research", label: "Research", path: "/research", icon: "search", group: "Plan" },
-  { key: "calendar", label: "Calendar", path: "/calendar", icon: "calendar", group: "Plan" },
-  { key: "create", label: "Create", path: "/create", icon: "plus", group: "Create" },
-  { key: "projects", label: "Projects", path: "/projects", icon: "folder", group: "Create" },
-  { key: "editor", label: "Editor", path: "/editor", icon: "film", group: "Create" },
-  { key: "autoedit", label: "Auto-Edit", path: "/autoedit", icon: "scissors", group: "Create" },
-  { key: "posts", label: "Posts", path: "/posts", icon: "image", group: "Create" },
-  { key: "voice", label: "Voice Lab", path: "/voice", icon: "mic", group: "Create" },
-  { key: "media", label: "Media", path: "/media", icon: "hard-drive", group: "Create" },
-  { key: "queue", label: "Queue", path: "/queue", icon: "list", group: "Publish" },
-  { key: "analytics", label: "Analytics", path: "/analytics", icon: "chart", group: "Publish" },
-  { key: "inbox", label: "Inbox", path: "/inbox", icon: "inbox", group: "Publish" },
-  { key: "brand", label: "Brand", path: "/brand", icon: "palette", group: "Settings" },
-  { key: "kb", label: "Knowledge", path: "/kb", icon: "book", group: "Settings" },
-  { key: "connections", label: "Connections", path: "/connections", icon: "link", group: "Settings" },
-  { key: "settings", label: "Settings", path: "/settings", icon: "settings", group: "Settings" },
-];
-
-export const NAV_GROUPS = ["Home", "Plan", "Create", "Publish", "Settings"] as const;
+export const primary = [
+  ["home", "Home"], ["ideas", "Ideas"], ["projects", "Projects"], ["library", "Library"],
+  ["calendar", "Calendar"], ["inbox", "Inbox"], ["insights", "Insights"],
+] as const;
+export const library = [
+  ["library", "Media"], ["brand", "Templates & brand"], ["voice", "Voice"],
+  ["knowledge", "Knowledge"], ["autoedit", "Auto-Edit"],
+] as const;
+export const commands = [
+  ...primary, ...library.slice(1), ["settings", "Settings"], ["connections", "Connections"],
+  ["research", "Research history"], ["create", "New project"], ["editor", "Editor"],
+  ["posts", "Posts"], ["queue", "Queue"], ["newRun", "New run"],
+] as const;
+export const projectPath = (id: string) => `${paths.projects}/${encodeURIComponent(id)}`;
+export const draftPath = (id: string) => `${projectPath(id)}/drafts`;
+export const reportPath = (run: string, project?: string | null) => project
+  ? `${projectPath(project)}/research/${encodeURIComponent(run)}`
+  : `/runs/${encodeURIComponent(run)}?tab=research`;
+export const assetPath = (asset: { id: string; project_id: string; kind: string }) =>
+  `${projectPath(asset.project_id)}/assets/${encodeURIComponent(asset.id)}/edit`;

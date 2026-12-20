@@ -44,7 +44,7 @@ export const Watermark: React.FC = () => {
       >
         {brand.mark}
       </span>
-      <span>{brand.handle}</span>
+      {brand.handle.trim() ? <span>{brand.handle}</span> : null}
     </div>
   );
 };

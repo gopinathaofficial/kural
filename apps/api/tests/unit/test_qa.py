@@ -85,3 +85,40 @@ def test_quiet_file_is_normalized_and_rechecked(tmp_path: Path) -> None:
     assert names["resolution"]["passed"] is True
     assert names["loudness"]["passed"] is True
     assert report["passed"] is True
+    integrated = report["loudness"]["integrated"]
+    assert integrated is not None
+    assert -18.0 <= float(integrated) <= -12.0
+
+
+def test_m6_quiet_footage_level_is_normalized(tmp_path: Path) -> None:
+    mp4 = tmp_path / "footage-quiet.mp4"
+    _ffmpeg(
+        [
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=white:s=1920x1080:r=30:d=3",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=f=180:d=3",
+            "-af",
+            "volume=0.02",
+            "-c:v",
+            "libx264",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-shortest",
+            str(mp4),
+        ]
+    )
+    report = run_qa(mp4, target_seconds=None, footage=True, output="16x9")
+    names = {item["name"]: item for item in report["checks"]}
+    assert "loudnorm_retry" in names
+    assert names["loudness"]["passed"] is True
+    integrated = report["loudness"]["integrated"]
+    peak = report["loudness"]["true_peak"]
+    assert integrated is not None and -18.0 <= float(integrated) <= -12.0
+    assert peak is not None and float(peak) <= -1.0

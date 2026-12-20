@@ -23,6 +23,16 @@ TIMEOUT_S = 15.0
 MAX_BYTES = 3 * 1024 * 1024
 CACHE_TTL_S = 7 * 24 * 60 * 60
 _TITLE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
+SOCIAL_DOMAINS = (
+    "x.com", "twitter.com", "t.co", "linkedin.com", "instagram.com", "facebook.com",
+    "youtube.com", "youtu.be", "reddit.com", "redd.it", "news.ycombinator.com",
+)
+
+
+def _reject_social(request: httpx.Request) -> None:
+    host = request.url.host.lower().rstrip(".")
+    if any(host == domain or host.endswith("." + domain) for domain in SOCIAL_DOMAINS):
+        raise httpx.RequestError("Social sources require explicit selection", request=request)
 
 
 class FetchResult(BaseModel):
@@ -72,6 +82,7 @@ class HttpFetcher:
         client = httpx.Client(
             timeout=TIMEOUT_S,
             follow_redirects=True,
+            event_hooks={"request": [_reject_social]},
             headers={"User-Agent": self.user_agent},
         )
         return client, True

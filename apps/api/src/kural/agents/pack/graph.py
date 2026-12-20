@@ -8,20 +8,18 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from ulid import ULID
 
-from kural.agents.pack.fakes import FAKE_THUMB, pack_fake_llm
+from kural.agents.pack.fakes import pack_fake_llm
 from kural.agents.pack.nodes.alt_text import make_alt_text
 from kural.agents.pack.nodes.context import make_context
 from kural.agents.pack.nodes.critic import make_critic
 from kural.agents.pack.nodes.originality import originality_node
 from kural.agents.pack.nodes.writers import make_writer
 from kural.agents.pack.state import PackState
-from kural.assets.schema import PACK_FORMATS, parse_asset_doc
+from kural.assets.schema import PACK_FORMATS, parse_asset_doc, selected_formats
 from kural.assets.validate.platform import validate
 from kural.config import get_settings
 from kural.db.models import Asset, AssetVersion
 from kural.llm.runtime import llm_pair
-
-WRITER_KINDS = ("reel", "carousel", "image_post", "thread", "linkedin", "yt_long", "blog")
 
 
 def run_pack(
@@ -34,11 +32,10 @@ def run_pack(
     report: dict[str, Any] | None = None,
     brief: dict[str, Any] | None = None,
     persist: bool = True,
+    source_run_id: str | None = None,
 ) -> dict[str, Any]:
     """Generate every requested format and optionally save asset versions."""
-    wanted = [kind for kind in (formats or list(PACK_FORMATS)) if kind in WRITER_KINDS]
-    if not wanted:
-        wanted = list(PACK_FORMATS)
+    wanted = selected_formats(formats if formats is not None else list(PACK_FORMATS))
     chat_llm, reasoner_llm = _llms(chat, reasoner)
     state: PackState = {
         "project_id": project_id,
@@ -65,12 +62,13 @@ def run_pack(
         _apply(state, originality_node(state))
     _apply(state, make_alt_text(chat_llm)(state))
     drafts = dict(state.get("drafts") or {})
-    if "carousel" in drafts and "thumbnail" not in drafts:
-        drafts["thumbnail"] = dict(FAKE_THUMB)
-        state["drafts"] = drafts
+    if set(drafts) != set(wanted):
+        raise RuntimeError("Generated drafts do not match the requested formats.")
     saved: dict[str, Any] = {}
     if persist and session is not None:
-        saved = save_asset_versions(session, project_id, drafts, dict(state.get("critiques") or {}))
+        saved = save_asset_versions(
+            session, project_id, drafts, dict(state.get("critiques") or {}), source_run_id
+        )
     return {
         "project_id": project_id,
         "drafts": drafts,
@@ -87,7 +85,7 @@ def _apply(state: PackState, update: dict[str, Any]) -> None:
 
 
 def _write_all(state: PackState, chat: Any, reasoner: Any) -> None:
-    for kind in WRITER_KINDS:
+    for kind in state["formats"]:
         update = make_writer(kind, chat, reasoner)(state)
         if not update:
             continue
@@ -116,6 +114,7 @@ def save_asset_versions(
     project_id: str,
     drafts: dict[str, Any],
     critiques: dict[str, Any],
+    source_run_id: str | None = None,
 ) -> dict[str, Any]:
     saved: dict[str, Any] = {}
     for kind, doc in drafts.items():
@@ -128,6 +127,7 @@ def save_asset_versions(
         violations = validate(kind, payload)
         asset = session.scalars(
             select(Asset).where(Asset.project_id == project_id, Asset.kind == kind)
+            .with_for_update()
         ).first()
         if asset is None:
             asset = Asset(
@@ -147,6 +147,11 @@ def save_asset_versions(
             asset.status = "draft"
             asset.title = _title_for(kind, payload)
             session.add(asset)
+        parent = session.scalars(
+            select(AssetVersion).where(
+                AssetVersion.asset_id == asset.id, AssetVersion.version == version_no - 1
+            )
+        ).first()
         version = AssetVersion(
             id=str(ULID()),
             asset_id=asset.id,
@@ -156,6 +161,9 @@ def save_asset_versions(
             critic=critiques.get(kind) if isinstance(critiques.get(kind), dict) else None,
             validation={"violations": [item.model_dump() for item in violations]},
             created_by="agent",
+            source_run_id=source_run_id,
+            parent_version_id=parent.id if parent is not None else None,
+            approved=False,
         )
         session.add(version)
         saved[kind] = {"asset_id": asset.id, "version": version_no}

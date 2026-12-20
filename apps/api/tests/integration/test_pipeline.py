@@ -1,4 +1,4 @@
-"""Parent graph with FakeLLM, Postgres checkpointer, and approval gates."""
+"""Draft-only pipeline with FakeLLM, Postgres checkpointer, and recorded consent."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from kural.agents.pipeline import PipelineDeps, execute_run
 from kural.checkpoint import checkpointer_for
 from kural.config import get_settings
 from kural.db.models import Run
+from kural.db.repo import latest_script, posts_for_run, renders_for_run
 from kural.llm.defaults import default_fake_llm
 from kural.render.client import RenderResult
 from kural.tools.fetch import FetchResult
@@ -80,7 +81,7 @@ def _insert_run(session: Session, *, auto: bool) -> str:
 
 
 @pytest.mark.db
-def test_pipeline_pauses_at_script_approval_and_resume_continues(
+def test_pipeline_pauses_at_script_approval_and_stale_resume_is_inert(
     db_session: Session, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setenv("KURAL_FAKE_LLM", "1")
@@ -106,23 +107,13 @@ def test_pipeline_pauses_at_script_approval_and_resume_continues(
         db_session.expire_all()
         run = db_session.get(Run, run_id)
         assert run is not None
-        assert run.status == "awaiting_publish_approval"
-
-        execute_run(
-            run_id,
-            session=db_session,
-            checkpointer=saver,
-            deps=deps,
-            resume={"action": "approve"},
-        )
-        db_session.expire_all()
-        run = db_session.get(Run, run_id)
-        assert run is not None
-        assert run.status == "done"
+        assert run.status == "awaiting_script_approval"
+        assert not renders_for_run(db_session, run_id)
+        assert not posts_for_run(db_session, run_id)
 
 
 @pytest.mark.db
-def test_auto_approve_dry_run_reaches_done(
+def test_auto_approve_dry_run_still_requires_review(
     db_session: Session, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setenv("KURAL_FAKE_LLM", "1")
@@ -137,12 +128,11 @@ def test_auto_approve_dry_run_reaches_done(
     db_session.expire_all()
     run = db_session.get(Run, run_id)
     assert run is not None
-    assert run.status == "done"
-    from kural.db.repo import posts_for_run
-
-    posts = posts_for_run(db_session, run_id)
-    assert len(posts) == 2
-    assert all("dry_run" in post.status for post in posts)
+    assert run.status == "awaiting_script_approval"
+    script = latest_script(db_session, run_id)
+    assert script is not None and not script.approved
+    assert not renders_for_run(db_session, run_id)
+    assert not posts_for_run(db_session, run_id)
 
 
 # Imported for type checkers that scan unused SearchResult in FakeSearch path.

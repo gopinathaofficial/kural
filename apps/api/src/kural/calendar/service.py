@@ -11,7 +11,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from ulid import ULID
 
-from kural.db.models import Asset, PostMetric, PostRow, Project
+from kural.db.models import Asset, AssetVersion, PlatformAccount, PostRow, Project
+from kural.db.repo import live_metrics
+from kural.publish.accounts import get_account
 from kural.publish.service import KIND_FORMAT
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -53,7 +55,7 @@ def suggest_slots(
     stamp = now or datetime.now(IST)
     if session is None:
         return default_slots(platform, days, stamp)
-    metrics = list(session.scalars(select(PostMetric)).all())
+    metrics = list(session.scalars(live_metrics()).all())
     posts_with_metrics = {row.post_id for row in metrics}
     if len(posts_with_metrics) < 10:
         return default_slots(platform, days, stamp)
@@ -88,6 +90,68 @@ def suggest_slots(
     return sorted(slots) or default_slots(platform, days, stamp)
 
 
+def resolve_account_id(session: Session, platform: str, account_id: str | None) -> str | None:
+    if account_id:
+        row = session.get(PlatformAccount, account_id)
+        if row is not None:
+            return row.id
+        match = session.scalars(
+            select(PlatformAccount).where(
+                PlatformAccount.platform == platform,
+                PlatformAccount.account_id == account_id,
+            )
+        ).first()
+        if match is not None:
+            return match.id
+        if account_id == platform:
+            account = get_account(session, platform)
+            return account.id if account is not None else account_id
+        return account_id
+    account = get_account(session, platform)
+    return account.id if account is not None else None
+
+
+def delivery_out(session: Session, post: PostRow) -> dict[str, Any]:
+    thumb = None
+    title = ""
+    pillar = None
+    snapshot = dict(post.snapshot or {})
+    if post.asset_id:
+        asset = session.get(Asset, post.asset_id)
+        if asset is not None:
+            title = asset.title
+            project = session.get(Project, asset.project_id)
+            pillar = project.pillar if project is not None else None
+            files = snapshot.get("files") if isinstance(snapshot.get("files"), list) else []
+            for item in files:
+                if not isinstance(item, dict):
+                    continue
+                path = str(item.get("url") or item.get("path") or "")
+                if path.endswith((".png", ".jpg", ".jpeg", ".webp")):
+                    thumb = path if path.startswith("/api/") else f"/api/files/{path.lstrip('/')}"
+                    break
+    return {
+        "id": post.id,
+        "platform": post.platform,
+        "format": post.format,
+        "status": post.status,
+        "scheduled_at": post.scheduled_at.isoformat() if post.scheduled_at else None,
+        "asset_id": post.asset_id,
+        "asset_version": post.asset_version,
+        "title": title,
+        "pillar": pillar,
+        "thumbnail": thumb,
+        "url": post.url,
+        "error": post.error,
+        "mode": post.mode or snapshot.get("mode") or "dry_run",
+        "account_id": post.account_id or snapshot.get("account_id"),
+        "timezone": post.timezone or snapshot.get("timezone") or "Asia/Kolkata",
+        "snapshot": snapshot or None,
+        "caption": post.caption or snapshot.get("caption") or {},
+        "outcome": post.outcome,
+    }
+
+
 def schedule(
     session: Session,
     asset_id: str,
@@ -95,23 +159,62 @@ def schedule(
     fmt: str,
     at: datetime,
     caption_variant: dict[str, Any] | None = None,
+    account_id: str | None = None,
 ) -> PostRow:
     asset = session.get(Asset, asset_id)
     if asset is None:
         raise RuntimeError("asset not found")
+    if asset.status not in {"approved", "rendered"}:
+        raise RuntimeError("Review the current draft before scheduling.")
+    from sqlalchemy import select
+
+    from kural.db.models import AssetVersion
+    from kural.publish.capabilities import validate_delivery
+
+    version = session.scalars(
+        select(AssetVersion).where(
+            AssetVersion.asset_id == asset.id, AssetVersion.version == asset.current_version
+        )
+    ).first()
+    if version is None or not version.approved:
+        raise RuntimeError("Approve the exact revision before scheduling.")
+    files = [item for item in list(version.files or []) if isinstance(item, dict)]
+    errors = validate_delivery(asset.kind, platform, fmt, files, dict(version.doc or {}))
+    if errors and asset.kind not in {"blog", "thread", "linkedin", "yt_long"}:
+        raise RuntimeError("; ".join(errors))
     when = _aware(at)
+    resolved_account = resolve_account_id(session, platform, account_id)
+    snapshot = {
+        "asset_id": asset.id,
+        "asset_version_id": version.id,
+        "version": version.version,
+        "doc": version.doc,
+        "files": files,
+        "manifest": version.manifest,
+        "caption": caption_variant or {},
+        "platform": platform,
+        "format": fmt,
+        "timezone": "Asia/Kolkata",
+        "scheduled_at": when.isoformat(),
+        "mode": "dry_run",
+        "account_id": resolved_account,
+    }
     row = PostRow(
         id=str(ULID()),
         render_id=f"{asset_id}:{fmt}"[:64],
         platform=platform,
-        status="scheduled",
+        status="dry_run_scheduled",
         scheduled_at=when,
         asset_id=asset.id,
-        asset_version=asset.current_version,
+        asset_version=version.version,
         format=fmt,
         caption=caption_variant or {},
         captions=caption_variant or {},
         attempts=0,
+        snapshot=snapshot,
+        mode="dry_run",
+        timezone="Asia/Kolkata",
+        account_id=resolved_account,
     )
     asset.status = "scheduled"
     session.add(row)
@@ -124,8 +227,9 @@ def reschedule(session: Session, post_id: str, at: datetime) -> PostRow:
     row = session.get(PostRow, post_id)
     if row is None:
         raise RuntimeError("post not found")
+    if row.status not in {"scheduled", "dry_run_scheduled"}:
+        raise RuntimeError("Only a pending delivery can be rescheduled.")
     row.scheduled_at = _aware(at)
-    row.status = "scheduled"
     session.add(row)
     session.flush()
     return row
@@ -285,34 +389,7 @@ def calendar_range(session: Session, start: datetime, end: datetime) -> list[dic
         PostRow.scheduled_at >= start,
         PostRow.scheduled_at <= end,
     )
-    out: list[dict[str, Any]] = []
-    for post in session.scalars(stmt):
-        thumb = None
-        title = ""
-        pillar = None
-        if post.asset_id:
-            asset = session.get(Asset, post.asset_id)
-            if asset is not None:
-                title = asset.title
-                project = session.get(Project, asset.project_id)
-                pillar = project.pillar if project is not None else None
-                thumb = f"/api/files/posts/{asset.id}/v{asset.current_version}/slide-01.png"
-        out.append(
-            {
-                "id": post.id,
-                "platform": post.platform,
-                "format": post.format,
-                "status": post.status,
-                "scheduled_at": post.scheduled_at.isoformat() if post.scheduled_at else None,
-                "asset_id": post.asset_id,
-                "title": title,
-                "pillar": pillar,
-                "thumbnail": thumb,
-                "url": post.url,
-                "error": post.error,
-            }
-        )
-    return out
+    return [delivery_out(session, post) for post in session.scalars(stmt)]
 
 
 def queue_list(session: Session, status: str | None = None) -> list[dict[str, Any]]:
@@ -321,20 +398,10 @@ def queue_list(session: Session, status: str | None = None) -> list[dict[str, An
         stmt = stmt.where(PostRow.status == status)
     rows = []
     for post in session.scalars(stmt):
-        rows.append(
-            {
-                "id": post.id,
-                "platform": post.platform,
-                "format": post.format,
-                "status": post.status,
-                "scheduled_at": post.scheduled_at.isoformat() if post.scheduled_at else None,
-                "attempts": post.attempts,
-                "error": post.error,
-                "url": post.url,
-                "external_id": post.external_id,
-                "asset_id": post.asset_id,
-            }
-        )
+        payload = delivery_out(session, post)
+        payload["attempts"] = post.attempts
+        payload["external_id"] = post.external_id
+        rows.append(payload)
     return rows
 
 
@@ -342,11 +409,19 @@ def unscheduled_approved(session: Session) -> list[dict[str, Any]]:
     scheduled = {
         row.asset_id
         for row in session.scalars(select(PostRow).where(PostRow.asset_id.is_not(None))).all()
-        if row.status in {"scheduled", "publishing"}
+        if row.status in {"scheduled", "publishing", "dry_run_scheduled"}
     }
     out = []
-    for asset in session.scalars(select(Asset).where(Asset.status == "approved")):
+    ready = {"approved", "rendered"}
+    for asset in session.scalars(select(Asset).where(Asset.status.in_(ready))):
         if asset.id in scheduled:
+            continue
+        version = session.scalars(
+            select(AssetVersion).where(
+                AssetVersion.asset_id == asset.id, AssetVersion.version == asset.current_version
+            )
+        ).first()
+        if version is None or not version.approved:
             continue
         project = session.get(Project, asset.project_id)
         out.append(

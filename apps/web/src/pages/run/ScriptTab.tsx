@@ -121,11 +121,13 @@ function ScriptEditor({
     setBusy("approve");
     setError(null);
     try {
+      let version = script.version;
       if (dirty) {
-        await getClient().saveScript(script.id, scriptToDoc({ meta, scenes }));
+        const result = await getClient().saveScript(script.id, scriptToDoc({ meta, scenes }));
+        version = result.version;
         setDirty(false);
       }
-      await getClient().resume(run.id, "approve");
+      await getClient().resume(run.id, "approve", { script_id: script.id, version });
       setNotice("Approved");
       await onChanged();
     } catch (err) {

@@ -9,18 +9,21 @@ from typing import Any, Literal, cast
 import httpx
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
 from ulid import ULID
 
+from kural.api.contracts import EditOut, EditRenderOut, ScriptOut
 from kural.api.serialize import script_payload
 from kural.config import get_settings
-from kural.db.models import Edit, Media, RenderRow, ScriptRow
+from kural.db.models import Edit, Job, Media, Project, RenderRow, ScriptRow
 from kural.db.session import session_scope
 from kural.edit.build import build_edl, build_segments, detect_silences, split_sentences
 from kural.edit.reframe import crop_plan
 from kural.edit.schema import EditSettings, Edl, Word
 from kural.edit.timeline import output_duration, remap_words
 from kural.jobs.service import create_job
-from kural.queue import enqueue
+from kural.queue import notify_work
+from kural.studio_links import attached_media_ids
 
 router = APIRouter(tags=["edits"])
 
@@ -28,6 +31,11 @@ router = APIRouter(tags=["edits"])
 class EditCreate(BaseModel):
     media_id: str
     output: str = "9x16"
+    project_id: str | None = None
+
+
+class RenderBody(BaseModel):
+    project_id: str | None = None
 
 
 class EditPatch(BaseModel):
@@ -40,6 +48,59 @@ class EditPatch(BaseModel):
     punch_ins: bool | None = None
     music: str | None = None
     overlays: list[dict[str, Any]] | None = None
+
+
+def _project_id_for(session: Session, row: Edit, explicit: str | None = None) -> str | None:
+    if explicit:
+        return explicit
+    if row.asset_id:
+        from kural.db.models import Asset
+
+        asset = session.get(Asset, row.asset_id)
+        if asset is not None:
+            return str(asset.project_id)
+    matches = [
+        str(project.id)
+        for project in session.query(Project)
+        if row.media_id in attached_media_ids(project)
+    ]
+    if len(matches) == 1:
+        return matches[0]
+    return None
+
+
+def _latest_job(session: Session, edit_id: str) -> Job | None:
+    jobs = list(
+        session.query(Job).filter(Job.kind == "footage_render").order_by(Job.created_at.desc())
+    )
+    for job in jobs:
+        payload = job.payload or {}
+        if payload.get("edit_id") == edit_id:
+            return job
+    return None
+
+
+def _export_out(row: Edit, job: Job | None, project_id: str | None) -> dict[str, Any]:
+    output_url = f"/api/files/{row.output_path}" if row.output_path else None
+    result = dict(job.result or {}) if job is not None else {}
+    return {
+        "edit_id": row.id,
+        "job_id": job.id if job is not None else None,
+        "status": job.status if job is not None else row.status,
+        "edit_status": row.status,
+        "progress": job.progress if job is not None else None,
+        "error": job.error if job is not None else None,
+        "version": int(row.version or 1),
+        "reviewed_version": (
+            (job.payload or {}).get("reviewed_version") if job is not None else None
+        ),
+        "output_path": row.output_path,
+        "output_url": output_url,
+        "asset_id": row.asset_id or result.get("asset_id"),
+        "project_id": project_id or result.get("project_id"),
+        "result": result or None,
+        "qa": result.get("qa"),
+    }
 
 
 def _edit_out(row: Edit, media: Media | None = None) -> dict[str, Any]:
@@ -58,6 +119,7 @@ def _edit_out(row: Edit, media: Media | None = None) -> dict[str, Any]:
         "version": row.version,
         "output_path": row.output_path,
         "status": row.status,
+        "output_url": f"/api/files/{row.output_path}" if row.output_path else None,
         "proxy_url": f"/api/media/{row.media_id}/file?kind=proxy",
         "original_url": f"/api/media/{row.media_id}/file?kind=original",
         "words_out": [word.model_dump() for word in remap_words(edl)],
@@ -87,6 +149,8 @@ def create_edit(body: EditCreate) -> dict[str, Any]:
         media = session.get(Media, body.media_id)
         if media is None:
             raise HTTPException(404, "media not found")
+        if body.project_id and session.get(Project, body.project_id) is None:
+            raise HTTPException(404, "project not found")
         payload = _media_dict(media)
         faces_path = media.faces_path
         probe = dict(media.probe or {})
@@ -105,16 +169,10 @@ def create_edit(body: EditCreate) -> dict[str, Any]:
         faces_file = Path(settings.data_dir) / faces_path
         if faces_file.is_file():
             faces = json.loads(faces_file.read_text(encoding="utf-8"))
-            width = probe.get("width") or 1920
-            height = probe.get("height") or 1080
-            crop = {
-                "keys": crop_plan(
-                    faces,
-                    int(width) if isinstance(width, (int, float, str)) else 1920,
-                    int(height) if isinstance(height, (int, float, str)) else 1080,
-                    out=output,
-                )
-            }
+            width = probe.get("width")
+            height = probe.get("height")
+            if isinstance(width, (int, float)) and isinstance(height, (int, float)):
+                crop = {"keys": crop_plan(faces, int(width), int(height), out=output)}
     edit_id = str(ULID())
     with session_scope() as session:
         row = Edit(
@@ -127,18 +185,31 @@ def create_edit(body: EditCreate) -> dict[str, Any]:
         )
         session.add(row)
         session.flush()
+        if body.project_id:
+            project = session.get(Project, body.project_id)
+            media_row = session.get(Media, media_row_id)
+            if project is not None and media_row is not None:
+                from kural.studio_links import attach_media
+
+                attach_media(session, project, media_row)
         media = session.get(Media, media_row_id)
-        return _edit_out(row, media)
+        payload_out = _edit_out(row, media)
+        payload_out["project_id"] = body.project_id or _project_id_for(session, row)
+        return payload_out
 
 
-@router.get("/edits")
+@router.get("/edits", response_model=list[EditOut])
 def list_edits() -> list[dict[str, Any]]:
     with session_scope() as session:
         rows = list(session.query(Edit).order_by(Edit.created_at.desc()))
         out = []
         for row in rows:
             media = session.get(Media, row.media_id)
-            out.append(_edit_out(row, media))
+            item = _edit_out(row, media)
+            item["project_id"] = _project_id_for(session, row)
+            job = _latest_job(session, row.id)
+            item["export"] = _export_out(row, job, item["project_id"])
+            out.append(item)
         return out
 
 
@@ -149,7 +220,10 @@ def get_edit(edit_id: str) -> dict[str, Any]:
         if row is None:
             raise HTTPException(404, "edit not found")
         media = session.get(Media, row.media_id)
-        return _edit_out(row, media)
+        payload = _edit_out(row, media)
+        payload["project_id"] = _project_id_for(session, row)
+        payload["export"] = _export_out(row, _latest_job(session, row.id), payload["project_id"])
+        return payload
 
 
 @router.patch("/edits/{edit_id}")
@@ -198,30 +272,68 @@ def patch_edit(edit_id: str, body: EditPatch) -> dict[str, Any]:
         row.version = int(row.version or 1) + 1
         session.add(row)
         session.flush()
-        return _edit_out(row, media)
+        payload = _edit_out(row, media)
+        payload["project_id"] = _project_id_for(session, row)
+        payload["export"] = _export_out(row, _latest_job(session, row.id), payload["project_id"])
+        return payload
 
 
 @router.post("/edits/{edit_id}/render")
-async def render_edit(edit_id: str) -> dict[str, Any]:
+async def render_edit(
+    edit_id: str,
+    reviewed_version: int | None = None,
+    body: RenderBody | None = None,
+) -> dict[str, Any]:
+    requested_project = body.project_id if body is not None else None
     with session_scope() as session:
         row = session.get(Edit, edit_id)
         if row is None:
             raise HTTPException(404, "edit not found")
+        if row.version != reviewed_version:
+            raise HTTPException(409, "Review and confirm the current edit version first.")
+        if requested_project and session.get(Project, requested_project) is None:
+            raise HTTPException(404, "project not found")
+        project_id = _project_id_for(session, row, requested_project)
         row.status = "rendering"
         session.add(row)
-        job = create_job(session, "footage_render", {"edit_id": edit_id})
+        job = create_job(
+            session,
+            "footage_render",
+            {
+                "edit_id": edit_id,
+                "reviewed_version": reviewed_version,
+                "project_id": project_id,
+                "media_id": row.media_id,
+            },
+        )
         job_id = job.id
         version = int(row.version or 1)
-    try:
-        await enqueue("footage_render", edit_id, job_id)
-    except Exception:
-        from kural.edit.render import render_footage
+        export = _export_out(row, job, project_id)
+    await notify_work(job_id, "footage_render", edit_id, job_id)
+    return {
+        "id": edit_id,
+        "job_id": job_id,
+        "status": "queued",
+        "version": version,
+        "project_id": project_id,
+        "asset_id": export.get("asset_id"),
+        "output_path": export.get("output_path"),
+        "output_url": export.get("output_url"),
+        "export": export,
+    }
 
-        await render_footage(edit_id, job_id)
-    return {"id": edit_id, "job_id": job_id, "status": "queued", "version": version}
+
+@router.get("/edits/{edit_id}/render", response_model=EditRenderOut)
+def get_edit_render(edit_id: str) -> dict[str, Any]:
+    with session_scope() as session:
+        row = session.get(Edit, edit_id)
+        if row is None:
+            raise HTTPException(404, "edit not found")
+        project_id = _project_id_for(session, row)
+        return _export_out(row, _latest_job(session, row.id), project_id)
 
 
-@router.get("/scripts/{script_id}")
+@router.get("/scripts/{script_id}", response_model=ScriptOut)
 def get_script(script_id: str) -> dict[str, Any]:
     with session_scope() as session:
         row = session.get(ScriptRow, script_id)

@@ -8,15 +8,17 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from ulid import ULID
 
+from kural.api.contracts import VoiceDeleteOut, VoicePreviewOut, VoiceProfileOut, VoiceSampleOut
 from kural.config import get_settings
 from kural.db.models import VoiceProfile, VoiceSample
 from kural.db.session import session_scope
 from kural.gpu.client import GpuClient
+from kural.studio_links import voice_dependents
 from kural.voice.lexicon import apply_lexicon
 from kural.voice.prompts import guided_prompts
 from kural.voice.qa import clip_qa
@@ -78,12 +80,61 @@ def _sample_out(sample: VoiceSample) -> dict[str, Any]:
         "profile_id": sample.profile_id,
         "emotion": sample.emotion,
         "path": sample.path,
+        "url": f"/api/voice/samples/{sample.id}/file",
+        "local_only": True,
         "duration_s": sample.duration_s,
         "snr_db": sample.snr_db,
         "peak_dbfs": sample.peak_dbfs,
         "prompt_text": sample.prompt_text,
         "qa": sample.qa,
+        "created_at": sample.created_at.isoformat() if sample.created_at else None,
     }
+
+
+def _is_builtin(profile: VoiceProfile) -> bool:
+    return profile.engine == "kokoro" or not profile.consent
+
+
+def _safe_voice_path(data_root: Path, profile_id: str, raw: str | Path) -> Path | None:
+    root = data_root.resolve()
+    voices_root = (root / "voices" / profile_id).resolve()
+    candidate = Path(raw)
+    target = candidate.resolve() if candidate.is_absolute() else (root / candidate).resolve()
+    if voices_root not in target.parents and target != voices_root:
+        return None
+    return target
+
+
+def _unlink_quietly(path: Path) -> None:
+    try:
+        if path.is_file():
+            path.unlink()
+    except OSError:
+        return
+
+
+def _remove_sample_files(
+    data_root: Path, profile_id: str, sample_id: str, stored_path: str
+) -> None:
+    stored = _safe_voice_path(data_root, profile_id, stored_path)
+    if stored is not None:
+        _unlink_quietly(stored)
+        folder = stored.parent
+        if folder.is_dir():
+            for leftover in folder.glob(f"{sample_id}.*"):
+                safe = _safe_voice_path(data_root, profile_id, leftover)
+                if safe is not None:
+                    _unlink_quietly(safe)
+            for leftover in folder.glob(f"{sample_id}.src*"):
+                safe = _safe_voice_path(data_root, profile_id, leftover)
+                if safe is not None:
+                    _unlink_quietly(safe)
+    preview_dir = data_root / "voices" / profile_id / "previews"
+    if preview_dir.is_dir():
+        for leftover in preview_dir.glob("*"):
+            safe = _safe_voice_path(data_root, profile_id, leftover)
+            if safe is not None:
+                _unlink_quietly(safe)
 
 
 def _counts(session: Any, profile_id: str) -> dict[str, int]:
@@ -95,11 +146,32 @@ def _counts(session: Any, profile_id: str) -> dict[str, int]:
     return {str(emotion): int(count) for emotion, count in rows}
 
 
-@router.get("/voice/profiles")
+@router.get("/voice/profiles", response_model=list[VoiceProfileOut])
 def list_profiles() -> list[dict[str, Any]]:
     with session_scope() as session:
         profiles = session.scalars(select(VoiceProfile).order_by(VoiceProfile.created_at)).all()
         return [_profile_out(profile, _counts(session, profile.id)) for profile in profiles]
+
+
+@router.get("/voice/profiles/{profile_id}", response_model=VoiceProfileOut)
+def get_profile(profile_id: str) -> dict[str, Any]:
+    with session_scope() as session:
+        profile = session.get(VoiceProfile, profile_id)
+        if profile is None:
+            raise HTTPException(404, "profile not found")
+        samples = list(
+            session.scalars(
+                select(VoiceSample)
+                .where(VoiceSample.profile_id == profile_id)
+                .order_by(VoiceSample.created_at)
+            )
+        )
+        payload = _profile_out(profile, _counts(session, profile.id))
+        payload["samples"] = [_sample_out(sample) for sample in samples]
+        payload["dependents"] = voice_dependents(session, profile_id)
+        payload["local_only"] = True
+        payload["builtin"] = _is_builtin(profile)
+        return payload
 
 
 @router.post("/voice/profiles")
@@ -146,6 +218,47 @@ def patch_profile(profile_id: str, body: ProfilePatch) -> dict[str, Any]:
         session.add(profile)
         session.flush()
         return _profile_out(profile, _counts(session, profile.id))
+
+
+@router.delete("/voice/profiles/{profile_id}", response_model=VoiceDeleteOut)
+def delete_profile(profile_id: str) -> dict[str, Any]:
+    settings = get_settings()
+    with session_scope() as session:
+        profile = session.get(VoiceProfile, profile_id)
+        if profile is None:
+            raise HTTPException(404, "profile not found")
+        if _is_builtin(profile):
+            raise HTTPException(409, "The built-in profile cannot be deleted.")
+        samples = list(
+            session.scalars(select(VoiceSample).where(VoiceSample.profile_id == profile_id))
+        )
+        dependents = voice_dependents(session, profile_id)
+        sample_ids = [sample.id for sample in samples]
+        paths = [sample.path for sample in samples]
+        for sample in samples:
+            session.delete(sample)
+        session.delete(profile)
+        session.flush()
+    data_root = Path(settings.data_dir)
+    for sample_id, rel in zip(sample_ids, paths, strict=True):
+        _remove_sample_files(data_root, profile_id, sample_id, rel)
+    voice_dir = data_root / "voices" / profile_id
+    if voice_dir.is_dir():
+        for leftover in voice_dir.rglob("*"):
+            if leftover.is_file():
+                leftover.unlink()
+        for folder in sorted(voice_dir.rglob("*"), reverse=True):
+            if folder.is_dir():
+                folder.rmdir()
+        if voice_dir.is_dir():
+            voice_dir.rmdir()
+    return {
+        "status": "deleted",
+        "id": profile_id,
+        "deleted_samples": sample_ids,
+        "dependents": dependents,
+        "local_only": True,
+    }
 
 
 def _to_wav_24k(src: Path, dest: Path) -> None:
@@ -232,6 +345,50 @@ async def upload_sample(
         return _sample_out(sample)
 
 
+@router.get("/voice/profiles/{profile_id}/samples", response_model=list[VoiceSampleOut])
+def list_samples(profile_id: str, emotion: str | None = None) -> list[dict[str, Any]]:
+    with session_scope() as session:
+        profile = session.get(VoiceProfile, profile_id)
+        if profile is None:
+            raise HTTPException(404, "profile not found")
+        stmt = (
+            select(VoiceSample)
+            .where(VoiceSample.profile_id == profile_id)
+            .order_by(VoiceSample.created_at)
+        )
+        if emotion:
+            stmt = stmt.where(VoiceSample.emotion == emotion)
+        return [_sample_out(sample) for sample in session.scalars(stmt)]
+
+
+@router.get("/voice/samples/{sample_id}")
+def get_sample(sample_id: str) -> dict[str, Any]:
+    with session_scope() as session:
+        sample = session.get(VoiceSample, sample_id)
+        if sample is None:
+            raise HTTPException(404, "sample not found")
+        return _sample_out(sample)
+
+
+@router.get("/voice/samples/{sample_id}/file")
+def sample_file(sample_id: str) -> FileResponse:
+    settings = get_settings()
+    with session_scope() as session:
+        sample = session.get(VoiceSample, sample_id)
+        if sample is None:
+            raise HTTPException(404, "sample not found")
+        rel = sample.path
+        profile_id = sample.profile_id
+    root = Path(settings.data_dir).resolve()
+    target = (root / rel).resolve() if not Path(rel).is_absolute() else Path(rel).resolve()
+    voices_root = (root / "voices" / profile_id).resolve()
+    if voices_root not in target.parents and target != voices_root:
+        raise HTTPException(400, "sample path is not a local voice file")
+    if not target.is_file():
+        raise HTTPException(404, "sample file not found")
+    return FileResponse(target, media_type="audio/wav")
+
+
 @router.delete("/voice/samples/{sample_id}")
 def delete_sample(sample_id: str) -> Response:
     settings = get_settings()
@@ -239,14 +396,14 @@ def delete_sample(sample_id: str) -> Response:
         sample = session.get(VoiceSample, sample_id)
         if sample is None:
             raise HTTPException(404, "sample not found")
-        path = Path(settings.data_dir) / sample.path
+        stored_path = sample.path
+        profile_id = sample.profile_id
         session.delete(sample)
-    if path.is_file():
-        path.unlink()
+    _remove_sample_files(Path(settings.data_dir), profile_id, sample_id, stored_path)
     return Response(status_code=204)
 
 
-@router.post("/voice/profiles/{profile_id}/preview")
+@router.post("/voice/profiles/{profile_id}/preview", response_model=VoicePreviewOut)
 async def preview(profile_id: str, body: PreviewIn) -> dict[str, Any]:
     settings = get_settings()
     gpu = GpuClient()

@@ -8,11 +8,13 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from kural.db.models import KbChunk, KbDocument, Persona
+from kural.api.contracts import KnowledgeDocOut
+from kural.db.models import KbChunk, KbDocument, Persona, Project
 from kural.db.session import session_scope
 from kural.kb.ingest import ingest_bytes, ingest_repo, ingest_url
 from kural.kb.persona import DEFAULT_PERSONA, persona_to_dict
 from kural.kb.search import kb_search
+from kural.studio_links import kb_exclusions, kb_usage, set_kb_exclusion
 
 router = APIRouter(tags=["kb"])
 
@@ -21,6 +23,11 @@ class KbJsonBody(BaseModel):
     url: str | None = None
     repo: str | None = None
     title: str | None = None
+
+
+class ExclusionBody(BaseModel):
+    excluded: bool = True
+    project_id: str | None = None
 
 
 class PersonaBody(BaseModel):
@@ -33,7 +40,9 @@ class PersonaBody(BaseModel):
     signature_cta: str | None = None
 
 
-def _doc_out(row: KbDocument, chunks: int = 0) -> dict[str, Any]:
+def _doc_out(session: Any, row: KbDocument, chunks: int = 0) -> dict[str, Any]:
+    usage = kb_usage(session, row)
+    exclusions = kb_exclusions(row)
     return {
         "id": row.id,
         "kind": row.kind,
@@ -43,17 +52,22 @@ def _doc_out(row: KbDocument, chunks: int = 0) -> dict[str, Any]:
         "meta": row.meta,
         "chunks": chunks,
         "created_at": row.created_at.isoformat() if row.created_at else None,
+        "ingestion_state": "ready" if chunks > 0 else "incomplete",
+        "provenance": {"kind": row.kind, "source": row.source, "path": row.path},
+        "usage": usage,
+        "usage_count": len(usage),
+        "exclusions": exclusions,
     }
 
 
-@router.get("/kb/documents")
+@router.get("/kb/documents", response_model=list[KnowledgeDocOut])
 def list_documents() -> list[dict[str, Any]]:
     with session_scope() as session:
         docs = list(session.scalars(select(KbDocument).order_by(KbDocument.created_at.desc())))
         out: list[dict[str, Any]] = []
         for doc in docs:
             count = len(list(session.scalars(select(KbChunk).where(KbChunk.doc_id == doc.id))))
-            out.append(_doc_out(doc, count))
+            out.append(_doc_out(session, doc, count))
         return out
 
 
@@ -75,7 +89,7 @@ async def create_document(
         else:
             raise HTTPException(400, "provide a file, url, or repo")
         count = len(list(session.scalars(select(KbChunk).where(KbChunk.doc_id == row.id))))
-        return _doc_out(row, count)
+        return _doc_out(session, row, count)
 
 
 @router.post("/kb/documents/json")
@@ -88,19 +102,47 @@ async def create_document_json(body: KbJsonBody) -> dict[str, Any]:
         else:
             raise HTTPException(400, "provide url or repo")
         count = len(list(session.scalars(select(KbChunk).where(KbChunk.doc_id == row.id))))
-        return _doc_out(row, count)
+        return _doc_out(session, row, count)
 
 
-@router.delete("/kb/documents/{doc_id}")
-def delete_document(doc_id: str) -> dict[str, str]:
+@router.get("/kb/documents/{doc_id}", response_model=KnowledgeDocOut)
+def get_document(doc_id: str) -> dict[str, Any]:
     with session_scope() as session:
         row = session.get(KbDocument, doc_id)
         if row is None:
             raise HTTPException(404, "document not found")
+        count = len(list(session.scalars(select(KbChunk).where(KbChunk.doc_id == row.id))))
+        return _doc_out(session, row, count)
+
+
+@router.post("/kb/documents/{doc_id}/exclusions", response_model=KnowledgeDocOut)
+def exclude_document(doc_id: str, body: ExclusionBody) -> dict[str, Any]:
+    with session_scope() as session:
+        row = session.get(KbDocument, doc_id)
+        if row is None:
+            raise HTTPException(404, "document not found")
+        if body.project_id and session.get(Project, body.project_id) is None:
+            raise HTTPException(404, "project not found")
+        exclusions = set_kb_exclusion(row, excluded=body.excluded, project_id=body.project_id)
+        session.add(row)
+        session.flush()
+        count = len(list(session.scalars(select(KbChunk).where(KbChunk.doc_id == row.id))))
+        payload = _doc_out(session, row, count)
+        payload["exclusions"] = exclusions
+        return payload
+
+
+@router.delete("/kb/documents/{doc_id}")
+def delete_document(doc_id: str) -> dict[str, Any]:
+    with session_scope() as session:
+        row = session.get(KbDocument, doc_id)
+        if row is None:
+            raise HTTPException(404, "document not found")
+        usage = kb_usage(session, row)
         for chunk in session.scalars(select(KbChunk).where(KbChunk.doc_id == doc_id)):
             session.delete(chunk)
         session.delete(row)
-        return {"status": "deleted", "id": doc_id}
+        return {"status": "deleted", "id": doc_id, "usage": usage}
 
 
 @router.get("/kb/search")

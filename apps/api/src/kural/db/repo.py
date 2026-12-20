@@ -5,11 +5,12 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
 from kural.db.models import (
     LlmCall,
+    PostMetric,
     PostRow,
     RenderRow,
     ReportRow,
@@ -56,6 +57,16 @@ def posts_for_run(session: Session, run_id: str) -> list[PostRow]:
         return []
     stmt = select(PostRow).where(PostRow.render_id.in_(render_ids))
     return list(session.scalars(stmt))
+
+
+def live_metrics() -> Select[PostMetric]:
+    """Historical dry-run measurements remain inspectable but never drive live aggregates."""
+    return (
+        select(PostMetric)
+        .join(PostRow, PostMetric.post_id == PostRow.id)
+        .where(PostRow.status == "published")
+        .order_by(PostMetric.ts.asc())
+    )
 
 
 def sources_for(session: Session, run_id: str) -> list[SourceRow]:

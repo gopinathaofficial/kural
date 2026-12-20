@@ -6,13 +6,14 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException
 
+from kural.api.contracts import AccountOut
 from kural.db.session import session_scope
 from kural.publish.accounts import disconnect, list_accounts
 
 router = APIRouter(tags=["accounts"])
 
 
-@router.get("/accounts")
+@router.get("/accounts", response_model=list[AccountOut])
 def accounts() -> list[dict[str, Any]]:
     with session_scope() as session:
         return list_accounts(session)

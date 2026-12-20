@@ -147,7 +147,8 @@ class RunBudget:
             over_tokens = self.used.total_tokens >= self.max_tokens
             if over_calls or over_tokens:
                 self.exhausted = True
-        self._persist(record)
+            # Fan-out research threads share one run session; nested flushes cannot overlap.
+            self._persist(record)
         return record
 
     def charge_search(self) -> None:

@@ -4,24 +4,24 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from pathlib import Path
+from datetime import UTC, datetime, timedelta
 from typing import Any, ClassVar
 
 from arq import cron
 from arq.connections import RedisSettings
-from sqlalchemy import select
+from sqlalchemy import select, update
 
-from kural.agents.pipeline import execute_run
+from kural.agents.pipeline import PipelineDeps, PipelineState, _qa, _render, execute_run
+from kural.agents.research.state import ResearchReport
 from kural.checkpoint import checkpointer_for
 from kural.config import get_settings
-from kural.db.models import TERMINAL_STATUSES, RenderRow, Run, ScriptRow
-from kural.db.repo import set_status
+from kural.db.models import Asset, AssetVersion, Job, Project, RenderRow, Run, ScriptRow
+from kural.db.repo import report_for, set_status
 from kural.db.session import session_scope
+from kural.jobs.service import claim_job, update_job
 from kural.log import configure_logging
-from kural.publish.service import publish_due
-from kural.reel.schema import ReelDoc
+from kural.queue import notify_work
 from kural.render.client import HttpRenderer
-from kural.render.qa import run_qa
 
 log = logging.getLogger("kural.worker")
 
@@ -33,120 +33,72 @@ async def ping(ctx: dict[str, Any]) -> str:
 async def run_pipeline(ctx: dict[str, Any], run_id: str) -> str:
     settings = get_settings()
 
-    def _run() -> None:
+    def _run() -> dict[str, Any]:
         with checkpointer_for(settings) as saver, session_scope() as session:
-            execute_run(run_id, session=session, checkpointer=saver, settings=settings)
+            return execute_run(run_id, session=session, checkpointer=saver, settings=settings)
 
-    await asyncio.to_thread(_run)
+    result = await asyncio.to_thread(_run)
+    if job_id := result.get("pack_job_id"):
+        with session_scope() as session:
+            job = session.get(Job, job_id)
+            if job is None or job.status != "queued":
+                return run_id
+            payload = job.payload
+        await notify_work(job_id, "generate_pack", payload["project_id"], payload["formats"],
+                          job_id, run_id, redis=ctx.get("redis"))
     return run_id
 
 
 async def resume_pipeline(ctx: dict[str, Any], run_id: str) -> str:
-    settings = get_settings()
-    with session_scope() as session:
-        run = session.get(Run, run_id)
-        payload = (
-            dict(run.resume_payload or {"action": "approve"}) if run else {"action": "approve"}
-        )
-        if run is not None:
-            run.resume_payload = None
-            session.add(run)
-
-    def _run() -> None:
-        with checkpointer_for(settings) as saver, session_scope() as session:
-            execute_run(
-                run_id,
-                session=session,
-                checkpointer=saver,
-                settings=settings,
-                resume=payload,
-            )
-
-    await asyncio.to_thread(_run)
+    # A pre-upgrade queue item is not evidence of a reviewed version.
+    log.warning("Ignoring obsolete resume; review required", extra={"run_id": run_id})
     return run_id
 
 
 async def render_script(ctx: dict[str, Any], script_id: str, render_id: str) -> str:
-    log.info("render_script", extra={"job_id": render_id, "run_id": script_id})
-    settings = get_settings()
-    with session_scope() as session:
-        script = session.get(ScriptRow, script_id)
-        render = session.get(RenderRow, render_id)
-        if script is None or render is None:
-            return render_id
-        reel = dict(script.reel_doc)
-        from kural.agents.pipeline import PipelineDeps, _maybe_prebuilt_voice
-        from kural.brand.inject import inject_active_brand
+    def _run() -> None:
+        settings = get_settings()
+        with session_scope() as session:
+            render = session.scalar(
+                update(RenderRow).where(RenderRow.id == render_id,
+                    RenderRow.script_id == script_id, RenderRow.status == "queued")
+                .values(status="running").returning(RenderRow)
+            )
+            if render is None:
+                return
+            script = session.get(ScriptRow, script_id)
+            run = session.get(Run, script.run_id) if script else None
+            if (not script or not run or not script.approved
+                or render.reviewed_version != script.version
+                or script.reviewed_version != script.version):
+                render.status = "failed"
+                if run and run.status == "rendering":
+                    set_status(session, run, "awaiting_script_approval")
+                return
+            deps = PipelineDeps(settings, session, None, None, None, HttpRenderer(settings))
+            state: PipelineState = {"run_id": run.id, "script_id": script_id,
+                                    "render_id": render_id, "brief": run.brief}
+            try:
+                _render(state, deps)
+                _qa(state, deps)
+                set_status(session, run, "awaiting_publish_approval")
+            except Exception as exc:
+                session.rollback()
+                render.status = "failed"
+                set_status(session, run, "failed", error=str(exc))
+                session.commit()
+                raise
 
-        reel = inject_active_brand(session, reel)
-        ReelDoc.model_validate(reel)
-        deps = PipelineDeps(
-            settings=settings,
-            session=session,
-            checkpointer=None,
-            chat=None,
-            reasoner=None,
-            renderer=HttpRenderer(settings),
-        )
-        reel = _maybe_prebuilt_voice(deps, reel, render_id)
-        script.reel_doc = reel
-        session.add(script)
-        run = session.get(Run, script.run_id)
-        target = 45.0
-        if run is not None:
-            raw_target = (run.brief or {}).get("target_seconds") or 45
-            target = float(raw_target) if isinstance(raw_target, (int, float, str)) else 45.0
-            set_status(session, run, "rendering")
-    result = await asyncio.to_thread(HttpRenderer(settings).render, render_id, reel)
-    with session_scope() as session:
-        render = session.get(RenderRow, render_id)
-        script = session.get(ScriptRow, script_id)
-        if render is None or script is None:
-            return render_id
-        render.status = result.status
-        render.progress = result.progress
-        render.mp4_path = result.mp4_path
-        render.thumb_path = result.thumb_path
-        session.add(render)
-        run = session.get(Run, script.run_id)
-        if result.status != "done" or not result.mp4_path:
-            if run is not None:
-                set_status(session, run, "failed", error=result.error or "render failed")
-            return render_id
-        mp4 = Path(settings.data_dir) / result.mp4_path
-        qa = run_qa(mp4, target_seconds=target, timeline_path=mp4.with_name("timeline.json"))
-        render.qa = qa
-        session.add(render)
-        if run is not None:
-            set_status(session, run, "awaiting_publish_approval" if qa.get("passed") else "failed")
-            if not qa.get("passed"):
-                run.error = "QA failed"
+    await asyncio.to_thread(_run)
     return render_id
 
 
 async def publish_scheduled(ctx: dict[str, Any]) -> int:
-    # --- ws:F ---
+    from kural.publish.service import publish_due
+
+    del ctx
     with session_scope() as session:
         return await publish_due(session)
-    # --- ws:F end ---
-
-
-async def analytics_sync_cron(ctx: dict[str, Any]) -> int:
-    # --- ws:F ---
-    from kural.analytics.sync import sync_due
-
-    with session_scope() as session:
-        return await sync_due(session)
-    # --- ws:F end ---
-
-
-async def inbox_sync_cron(ctx: dict[str, Any]) -> int:
-    # --- ws:F ---
-    from kural.inbox.sync import sync_inbox
-
-    with session_scope() as session:
-        return await sync_inbox(session)
-    # --- ws:F end ---
 
 
 async def weekly_insights_cron(ctx: dict[str, Any]) -> str:
@@ -157,27 +109,6 @@ async def weekly_insights_cron(ctx: dict[str, Any]) -> str:
         report = generate_insights(session)
         return report.summary
     # --- ws:F end ---
-
-
-async def instagram_refresh_cron(ctx: dict[str, Any]) -> None:
-    # --- ws:F ---
-    from kural.publish.accounts import refresh_instagram
-
-    with session_scope() as session:
-        await refresh_instagram(session)
-    # --- ws:F end ---
-
-
-# --- ws:B ---
-async def radar_scan(ctx: dict[str, Any]) -> str:
-    del ctx
-    settings = get_settings()
-    if not settings.radar_enabled:
-        return "disabled"
-    from kural.radar.scan import scan
-
-    result = await scan()
-    return f"ideas:{result.created}"
 
 
 async def release_watch(ctx: dict[str, Any]) -> str:
@@ -192,20 +123,59 @@ async def release_watch(ctx: dict[str, Any]) -> str:
 
 
 async def recover_runs(ctx: dict[str, Any]) -> None:
-    settings = get_settings()
+    """Retry missed notifications, never replay old render/publish checkpoints."""
+    pending: list[tuple[Any, ...]] = []
     with session_scope() as session:
-        stmt = select(Run).where(Run.status.notin_(list(TERMINAL_STATUSES)))
-        runs = list(session.scalars(stmt))
-    redis = ctx["redis"]
-    for run in runs:
-        if run.status in {"awaiting_script_approval", "awaiting_publish_approval"}:
-            continue
-        if run.status == "queued":
-            await redis.enqueue_job("run_pipeline", run.id)
-            continue
-        log.info("recovering run", extra={"run_id": run.id, "status": run.status})
-        await redis.enqueue_job("run_pipeline", run.id)
-    del settings
+        for rid in session.scalars(select(Run.id).where(Run.status == "queued")):
+            pending.append((rid, "run_pipeline", rid))
+        for row in session.scalars(select(RenderRow).where(
+            RenderRow.status == "queued", RenderRow.reviewed_version.is_not(None)
+        )):
+            pending.append((row.id, "render_script", row.script_id, row.id))
+        for job in session.scalars(select(Job).where(
+            Job.kind.in_(("pack.generate", "asset.render", "pack.regenerate", "footage_render")),
+            Job.status == "queued",
+        )):
+            data = job.payload
+            if job.kind == "pack.generate":
+                pending.append((job.id, "generate_pack", data.get("project_id"),
+                                data.get("formats"), job.id, data.get("run_id", "")))
+            elif job.kind == "pack.regenerate":
+                pending.append((job.id, "regenerate_asset", data.get("asset_id"),
+                                data.get("instruction"), data.get("part"), job.id))
+            elif job.kind == "asset.render":
+                pending.append((job.id, "render_asset", data.get("asset_id"), job.id))
+            else:
+                pending.append((job.id, "footage_render", data.get("edit_id"), job.id))
+        # An interrupted worker requeues claimed work. Duplicate delivery is ignored.
+        expired = datetime.now(UTC) - timedelta(seconds=WorkerSettings.job_timeout + 60)
+        from kural.jobs.service import requeue_expired_job
+
+        for job in session.scalars(select(Job).where(
+            Job.kind.in_(("run.research", "pack.generate", "asset.render",
+                          "pack.regenerate", "footage_render")),
+            Job.status == "running", Job.started_at < expired,
+        ).with_for_update(skip_locked=True)):
+            requeue_expired_job(session, job)
+            if job.kind == "run.research":
+                run = session.scalar(select(Run).where(Run.research_job_id == job.id))
+                if run and run.status not in {"cancelled", "done"}:
+                    run.status = "queued"
+                    pending.append((run.id, "run_pipeline", run.id))
+            elif job.kind == "pack.generate":
+                data = job.payload
+                pending.append((job.id, "generate_pack", data.get("project_id"),
+                                data.get("formats"), job.id, data.get("run_id", "")))
+            elif job.kind == "pack.regenerate":
+                data = job.payload
+                pending.append((job.id, "regenerate_asset", data.get("asset_id"),
+                                data.get("instruction"), data.get("part"), job.id))
+            elif job.kind == "asset.render":
+                pending.append((job.id, "render_asset", job.payload.get("asset_id"), job.id))
+            else:
+                pending.append((job.id, "footage_render", job.payload.get("edit_id"), job.id))
+    for args in pending:
+        await notify_work(*args, redis=ctx["redis"])
 
 
 async def startup(ctx: dict[str, Any]) -> None:
@@ -231,7 +201,14 @@ async def footage_render(ctx: dict[str, Any], edit_id: str, job_id: str) -> str:
     from kural.edit.render import render_footage
 
     del ctx
-    await render_footage(edit_id, job_id)
+    try:
+        await render_footage(edit_id, job_id)
+    except Exception as exc:
+        with session_scope() as session:
+            job = session.get(Job, job_id)
+            if job and job.kind == "footage_render" and job.status in {"queued", "running"}:
+                update_job(session, job.id, status="error", error=str(exc))
+        raise
     return edit_id
 
 
@@ -247,58 +224,61 @@ async def generate_pack(
     run_id: str = "",
 ) -> str:
     from kural.agents.pack.graph import run_pack
-    from kural.db.models import Project, ReportRow
-    from kural.jobs.service import update_job
-
-    del ctx
-    log.info("generate_pack", extra={"job_id": job_id, "run_id": run_id})
-    deadline = asyncio.get_running_loop().time() + 50 * 60
-    while run_id and asyncio.get_running_loop().time() < deadline:
-        with session_scope() as session:
-            report = session.get(ReportRow, run_id)
-            run = session.get(Run, run_id)
-            if report is not None:
-                break
-            if run is not None and run.status == "failed":
-                update_job(session, job_id, status="error", error=run.error or "research failed")
-                return job_id
-        await asyncio.sleep(3)
     with session_scope() as session:
-        update_job(session, job_id, status="running", progress=0.1)
+        job = claim_job(session, job_id, "pack.generate")
+        if job is None:
+            return job_id
+        if (not run_id or not formats or job.payload.get("run_id") != run_id
+            or job.payload.get("project_id") != project_id
+            or job.payload.get("formats") != formats):
+            update_job(session, job_id, status="error", error="Draft inputs missing or mismatched.")
+            return job_id
         project = session.get(Project, project_id)
-        if project is not None:
-            project.status = "generating"
-            session.add(project)
+        run = session.get(Run, run_id)
+        if (not project or not run or run.project_id != project_id or run.status != "done"
+            or (job.parent_id and job.parent_id != run.research_job_id)
+            or (not job.payload.get("manual") and (
+                project.brief.get("auto_pack") is not True
+                or project.brief.get("formats") != formats
+            ))):
+            update_job(session, job_id, status="error", error="Complete research before drafting.")
+            return job_id
+        project.status = "generating"
 
-    def _run() -> dict[str, Any]:
+    def _run() -> None:
         with session_scope() as session:
-            update_job(session, job_id, progress=0.3)
-            result = run_pack(project_id, formats, session)
-            update_job(session, job_id, progress=0.9)
-            return result
+            run = session.get(Run, run_id)
+            raw = report_for(session, run_id)
+            report = ResearchReport.model_validate(raw) if raw else None
+            if not run or not report or not report.summary.strip():
+                raise RuntimeError("Research report missing or empty. Retry research.")
+            result = run_pack(
+                project_id, formats, session, report=report.model_dump(), brief=run.brief,
+                source_run_id=run_id,
+            )
+            current = session.get(Job, job_id, populate_existing=True, with_for_update=True)
+            if not current or current.status != "running":
+                session.rollback()
+                return
+            update_job(session, job_id, status="done", progress=1,
+                       result={"assets": result["assets"]})
+            project = session.get(Project, project_id)
+            if project:
+                project.status = "ready"
 
     try:
-        result = await asyncio.to_thread(_run)
+        await asyncio.to_thread(_run)
     except Exception as exc:
         with session_scope() as session:
+            job = session.get(Job, job_id, with_for_update=True)
+            if not job or job.status != "running":
+                return job_id
             update_job(session, job_id, status="error", error=str(exc), progress=1.0)
             project = session.get(Project, project_id)
             if project is not None:
                 project.status = "failed"
                 session.add(project)
         raise
-    with session_scope() as session:
-        update_job(
-            session,
-            job_id,
-            status="done",
-            progress=1.0,
-            result={"assets": result.get("assets")},
-        )
-        project = session.get(Project, project_id)
-        if project is not None:
-            project.status = "ready"
-            session.add(project)
     return job_id
 
 
@@ -309,23 +289,64 @@ async def regenerate_asset(
     part: int | None,
     job_id: str,
 ) -> str:
-    from kural.agents.pack.graph import run_pack
-    from kural.db.models import Asset
-    from kural.jobs.service import update_job
+    from kural.assets.regenerate import apply_scoped_regenerate
 
-    del ctx, instruction, part
+    del ctx
     with session_scope() as session:
-        update_job(session, job_id, status="running", progress=0.2)
+        job = claim_job(session, job_id, "pack.regenerate")
+        if not job:
+            return job_id
         asset = session.get(Asset, asset_id)
-        if asset is None:
+        if asset is None or job.payload.get("asset_id") != asset_id:
             update_job(session, job_id, status="error", error="asset not found")
             return job_id
-        project_id = asset.project_id
+        payload_instruction = str(job.payload.get("instruction") or instruction or "")
+        payload_part = job.payload.get("part") if job.payload.get("part") is not None else part
         kind = asset.kind
+        current_version = asset.current_version
 
     def _run() -> None:
         with session_scope() as session:
-            run_pack(project_id, [kind], session)
+            asset = session.get(Asset, asset_id)
+            version = None
+            if asset is not None:
+                version = session.scalars(
+                    select(AssetVersion).where(
+                        AssetVersion.asset_id == asset.id,
+                        AssetVersion.version == asset.current_version,
+                    )
+                ).first()
+            job = session.get(Job, job_id, with_for_update=True)
+            if not job or job.status != "running":
+                session.rollback()
+                return
+            if asset is None or version is None:
+                update_job(session, job_id, status="error", error="asset not found")
+                return
+            if asset.current_version != current_version:
+                update_job(
+                    session, job_id, status="error",
+                    error="The draft changed before regenerate finished.",
+                )
+                return
+            before = dict(version.doc or {})
+            after = apply_scoped_regenerate(kind, before, payload_instruction, payload_part)
+            update_job(
+                session,
+                job_id,
+                status="done",
+                progress=1.0,
+                result={
+                    "status": "proposed",
+                    "asset_id": asset_id,
+                    "kind": kind,
+                    "part": payload_part,
+                    "instruction": payload_instruction,
+                    "base_version": current_version,
+                    "before": before,
+                    "after": after,
+                },
+            )
 
     try:
         await asyncio.to_thread(_run)
@@ -333,62 +354,51 @@ async def regenerate_asset(
         with session_scope() as session:
             update_job(session, job_id, status="error", error=str(exc), progress=1.0)
         raise
-    with session_scope() as session:
-        update_job(session, job_id, status="done", progress=1.0)
     return job_id
 
 
 async def render_asset(ctx: dict[str, Any], asset_id: str, job_id: str) -> str:
-    from kural.assets.render import render_asset
-    from kural.db.models import Asset, RenderRow, ScriptRow
-    from kural.jobs.service import update_job
+    from kural.assets.render import render_asset as render_stills
+    from kural.assets.render import render_reel_revision
+    from kural.assets.schema import RENDERABLE_FORMATS
 
     del ctx
     with session_scope() as session:
-        update_job(session, job_id, status="running", progress=0.2)
-        asset = session.get(Asset, asset_id)
-        if asset is None:
-            update_job(session, job_id, status="error", error="asset not found")
+        job = claim_job(session, job_id, "asset.render")
+        if job is None:
             return job_id
-        kind = asset.kind
-        project_id = asset.project_id
+        reviewed = job.payload.get("reviewed_version")
+        version_id = job.payload.get("asset_version_id")
+        if not reviewed or job.payload.get("asset_id") != asset_id:
+            update_job(session, job_id, status="error", error="Explicit review required.")
+            return job_id
     try:
-        if kind == "reel":
-            with session_scope() as session:
-                run = session.scalars(
-                    select(Run).where(Run.project_id == project_id).order_by(Run.created_at.desc())
-                ).first()
-                script = None
-                if run is not None:
-                    script = session.scalars(
-                        select(ScriptRow)
-                        .where(ScriptRow.run_id == run.id)
-                        .order_by(ScriptRow.version.desc())
-                    ).first()
-                if script is None:
-                    raise RuntimeError("no reel script to render")
-                render_id = script.id[:12] + "r"
-                existing = session.get(RenderRow, render_id)
-                if existing is None:
-                    session.add(RenderRow(id=render_id, script_id=script.id, status="queued"))
-                script_id = script.id
-            await render_script({}, script_id, render_id)
-        else:
-            with session_scope() as session:
-                asset = session.get(Asset, asset_id)
-                if asset is None:
-                    raise RuntimeError("asset not found")
-                await render_asset(session, asset)
+        with session_scope() as session:
+            asset = session.get(Asset, asset_id, with_for_update=True)
+            version = session.get(AssetVersion, version_id) if version_id else None
+            if version is None and asset is not None:
+                version = session.scalars(select(AssetVersion).where(
+                    AssetVersion.asset_id == asset_id, AssetVersion.version == reviewed
+                )).first()
+            if (not asset or version is None or not version.approved
+                or version.version != reviewed or asset.kind not in RENDERABLE_FORMATS):
+                update_job(
+                    session, job_id, status="error", error="Review the chosen revision first."
+                )
+                return job_id
+            if asset.kind == "reel":
+                manifest = await render_reel_revision(session, asset, version, job_id)
+            else:
+                manifest = await render_stills(session, asset, version, job_id)
+            version.manifest = manifest
+            version.files = list(manifest.get("files") or [])
+            if asset.current_version == version.version:
+                asset.status = "rendered"
+            update_job(session, job_id, status="done", progress=1, result=manifest)
     except Exception as exc:
         with session_scope() as session:
             update_job(session, job_id, status="error", error=str(exc), progress=1.0)
         raise
-    with session_scope() as session:
-        update_job(session, job_id, status="done", progress=1.0)
-        asset = session.get(Asset, asset_id)
-        if asset is not None:
-            asset.status = "rendered"
-            session.add(asset)
     return job_id
 
 
@@ -403,29 +413,18 @@ class WorkerSettings:
         render_script,
         media_ingest,
         footage_render,
-        radar_scan,
         release_watch,
         generate_pack,
         regenerate_asset,
         render_asset,
-        # --- ws:F ---
-        analytics_sync_cron,
-        inbox_sync_cron,
+        publish_scheduled,
         weekly_insights_cron,
-        instagram_refresh_cron,
-        # --- ws:F end ---
     ]
     cron_jobs: ClassVar[list[Any]] = [
-        cron(publish_scheduled, second={0, 30}),
-        # --- ws:B ---
-        cron(radar_scan, hour={0, 6, 12, 18}, minute=5),
+        cron(recover_runs, second={0, 30}),
+        cron(publish_scheduled, second={0}),
         cron(release_watch, minute={0, 30}),
-        # --- ws:F ---
-        cron(analytics_sync_cron, hour={0, 3, 6, 9, 12, 15, 18, 21}, minute=0),
-        cron(inbox_sync_cron, minute={0, 30}),
         cron(weekly_insights_cron, weekday=0, hour=3, minute=30),
-        cron(instagram_refresh_cron, hour=4, minute=0),
-        # --- ws:F end ---
     ]
     on_startup = startup
     redis_settings = RedisSettings.from_dsn(get_settings().redis_url)

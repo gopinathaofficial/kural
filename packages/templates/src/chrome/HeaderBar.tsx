@@ -75,7 +75,7 @@ export const HeaderBar: React.FC = () => {
           {title}
         </div>
         <PillarChip label={category} />
-        <div
+        {brand.handle.trim() ? <div
           data-qa="headerHandle"
           style={{
             marginLeft: 8,
@@ -87,7 +87,7 @@ export const HeaderBar: React.FC = () => {
           }}
         >
           {brand.handle}
-        </div>
+        </div> : null}
       </div>
     </div>
   );

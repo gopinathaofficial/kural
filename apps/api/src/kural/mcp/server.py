@@ -29,6 +29,13 @@ def _load_mcp_server() -> Any:
 FastMCP: Any = _load_mcp_server()
 
 
+def _call(name: str, args: dict[str, Any]) -> Any:
+    from kural.db.session import session_scope
+
+    with session_scope() as session:
+        return asyncio.run(dispatch(name, args, session=session))
+
+
 def build_server() -> Any:
     if FastMCP is None:
         raise RuntimeError("mcp SDK is not installed")
@@ -36,74 +43,68 @@ def build_server() -> Any:
 
     @mcp.tool()
     def search_ideas(q: str) -> Any:
-        return asyncio.run(dispatch("search_ideas", {"q": q}))
+        return _call("search_ideas", {"q": q})
 
     @mcp.tool()
     def create_project(
         title: str, pillar: str = "", formats: list[str] | None = None, source: str = ""
     ) -> Any:
-        return asyncio.run(
-            dispatch(
-                "create_project",
-                {"title": title, "pillar": pillar, "formats": formats or [], "source": source},
-            )
+        return _call(
+            "create_project",
+            {"title": title, "pillar": pillar, "formats": formats or [], "source": source},
         )
 
     @mcp.tool()
     def run_research(topic: str) -> Any:
-        return asyncio.run(dispatch("run_research", {"topic": topic}))
+        return _call("run_research", {"topic": topic})
 
     @mcp.tool()
     def generate_pack(project_id: str, formats: list[str] | None = None) -> Any:
-        return asyncio.run(
-            dispatch("generate_pack", {"project_id": project_id, "formats": formats or []})
-        )
+        return _call("generate_pack", {"project_id": project_id, "formats": formats or []})
 
     @mcp.tool()
     def list_assets(project_id: str) -> Any:
-        return asyncio.run(dispatch("list_assets", {"project_id": project_id}))
+        return _call("list_assets", {"project_id": project_id})
 
     @mcp.tool()
     def render_asset(asset_id: str) -> Any:
-        return asyncio.run(dispatch("render_asset", {"asset_id": asset_id}))
+        return _call("render_asset", {"asset_id": asset_id})
 
     @mcp.tool()
     def schedule_asset(asset_id: str, platform: str, format: str, at_iso: str) -> Any:
-        return asyncio.run(
-            dispatch(
-                "schedule_asset",
-                {
-                    "asset_id": asset_id,
-                    "platform": platform,
-                    "format": format,
-                    "at_iso": at_iso,
-                },
-            )
+        return _call(
+            "schedule_asset",
+            {
+                "asset_id": asset_id,
+                "platform": platform,
+                "format": format,
+                "at_iso": at_iso,
+            },
         )
 
     @mcp.tool()
     def suggest_slots(platform: str) -> Any:
-        return asyncio.run(dispatch("suggest_slots", {"platform": platform}))
+        return _call("suggest_slots", {"platform": platform})
 
     @mcp.tool()
     def publish_dry_run(post_id: str) -> Any:
-        return asyncio.run(dispatch("publish_dry_run", {"post_id": post_id}))
+        return _call("publish_dry_run", {"post_id": post_id})
 
     @mcp.tool()
     def search_media(q: str) -> Any:
-        return asyncio.run(dispatch("search_media", {"q": q}))
+        return _call("search_media", {"q": q})
 
     @mcp.tool()
     def kb_search(q: str) -> Any:
-        return asyncio.run(dispatch("kb_search", {"q": q}))
+        return _call("kb_search", {"q": q})
 
     @mcp.tool()
     def get_analytics_overview(range: str = "28d") -> Any:
-        return asyncio.run(dispatch("get_analytics_overview", {"range": range}))
+        return _call("get_analytics_overview", {"range": range})
 
     @mcp.tool()
     def draft_reply(comment_id: str) -> Any:
-        return asyncio.run(dispatch("draft_reply", {"comment_id": comment_id}))
+        return _call("draft_reply", {"comment_id": comment_id})
 
     return mcp
 

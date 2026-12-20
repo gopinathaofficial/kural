@@ -22,7 +22,7 @@ const HOST = process.env.RENDERER_HOST ?? "0.0.0.0";
 const DATA_DIR = process.env.DATA_DIR ?? "/data";
 const ROOT = process.env.RENDERER_ROOT ?? process.cwd();
 const ORIGIN = process.env.RENDERER_ORIGIN ?? `http://127.0.0.1:${PORT}`;
-const CONCURRENCY = Math.max(1, Number(process.env.RENDER_CONCURRENCY ?? 6) || 6);
+const CONCURRENCY = Math.max(1, Number(process.env.RENDER_CONCURRENCY ?? 2) || 2);
 
 const app = Fastify({ logger: true, bodyLimit: 2 * 1024 * 1024 });
 

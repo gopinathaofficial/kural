@@ -29,10 +29,13 @@ export type RunSummary = {
 
 export type Source = {
   id: string;
+  publishedAt?: string | null;
+  retrievedAt?: string | null;
   url: string;
   title: string;
   domain: string;
   score: number | null;
+  scoreRationale?: string | null;
   excerpt: string | null;
   sourceType?: string | null;
   engagement?: Record<string, number> | null;
@@ -124,6 +127,10 @@ export type Post = {
 };
 
 export type RunDetail = RunSummary & {
+  projectId?: string | null;
+  error?: string | null;
+  scripts?: Script[];
+  renders?: Render[];
   brief: {
     topic: string | null;
     audience: string | null;

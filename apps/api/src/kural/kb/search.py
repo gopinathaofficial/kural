@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from kural.db.models import KbChunk, KbDocument
 from kural.kb.embed import cosine, keyword_embed
 from kural.kb.ingest import embed_chunks
+from kural.studio_links import kb_excluded
 
 
 async def kb_search(
@@ -31,10 +32,10 @@ async def kb_search(
             .join(KbDocument, KbDocument.id == KbChunk.doc_id)
             .where(KbChunk.embedding.is_not(None))
             .order_by(KbChunk.embedding.cosine_distance(query_vec))
-            .limit(k)
+            .limit(max(k * 4, k))
         )
-        rows = list(session.execute(stmt))
-        return [_hit(chunk, doc) for chunk, doc in rows]
+        rows = [(chunk, doc) for chunk, doc in session.execute(stmt) if not kb_excluded(doc)]
+        return [_hit(chunk, doc) for chunk, doc in rows[:k]]
     except Exception:
         session.rollback()
         return _search_python(session, query_vec, k)
@@ -44,6 +45,8 @@ def _search_python(session: Session, query_vec: list[float], k: int) -> list[dic
     stmt = select(KbChunk, KbDocument).join(KbDocument, KbDocument.id == KbChunk.doc_id)
     scored: list[tuple[float, KbChunk, KbDocument]] = []
     for chunk, doc in session.execute(stmt):
+        if kb_excluded(doc):
+            continue
         embedding = list(chunk.embedding or keyword_embed(chunk.text))
         scored.append((cosine(query_vec, embedding), chunk, doc))
     scored.sort(key=lambda item: item[0], reverse=True)
@@ -81,7 +84,9 @@ def _hit(chunk: KbChunk, doc: KbDocument, score: float | None = None) -> dict[st
     }
 
 
-def top_chunks_for_topic(session: Session, topic: str, k: int = 6) -> list[dict[str, Any]]:
+def top_chunks_for_topic(
+    session: Session, topic: str, k: int = 6, project_id: str | None = None
+) -> list[dict[str, Any]]:
     """Synchronous helper used by the pack context node."""
     query_vec = keyword_embed(topic)
     try:
@@ -90,9 +95,26 @@ def top_chunks_for_topic(session: Session, topic: str, k: int = 6) -> list[dict[
             .join(KbDocument, KbDocument.id == KbChunk.doc_id)
             .where(KbChunk.embedding.is_not(None))
             .order_by(KbChunk.embedding.cosine_distance(query_vec))
-            .limit(k)
+            .limit(max(k * 4, k))
         )
-        return [_hit(chunk, doc) for chunk, doc in session.execute(stmt)]
+        hits = [
+            _hit(chunk, doc)
+            for chunk, doc in session.execute(stmt)
+            if not kb_excluded(doc, project_id)
+        ]
+        return hits[:k]
     except Exception:
         session.rollback()
-        return _search_python(session, query_vec, k)
+        return [
+            hit
+            for hit in _search_python(session, query_vec, max(k * 4, k))
+            if not _hit_excluded(session, hit, project_id)
+        ][:k]
+
+
+def _hit_excluded(session: Session, hit: dict[str, Any], project_id: str | None) -> bool:
+    doc_id = hit.get("doc_id")
+    if not isinstance(doc_id, str):
+        return False
+    doc = session.get(KbDocument, doc_id)
+    return bool(doc is not None and kb_excluded(doc, project_id))

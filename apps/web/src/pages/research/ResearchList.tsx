@@ -1,112 +1,56 @@
-import { useEffect, useMemo, useState } from "react";
-import { getClient } from "../../api/client";
-import type { RunDetail, RunSummary } from "../../api/types";
-import { Link } from "../../components/Link";
-import { Badge, EmptyState, ErrorState, LoadingState } from "../../components/ui";
-import { formatStatus, formatWhen, statusTone } from "../../lib/format";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router";
+import { studio } from "../../api/studio";
+import { ProjectsHeader } from "../../components/ProjectHeader";
+import { AsyncPanel, Pagination, SearchField } from "../../components/Studio";
+import { formatStatus } from "../../lib/format";
+import { useFilters } from "../../lib/router";
+import { dateLabel } from "../../lib/work";
+import { reportPath } from "../../nav";
 
-const SOURCE_TYPES = [
-  "web",
-  "reddit",
-  "github",
-  "hn",
-  "youtube",
-  "stackoverflow",
-  "devto",
-  "arxiv",
-  "hf_papers",
-  "lobsters",
-  "rss",
-  "x",
-  "linkedin",
-];
+const sources = ["web", "reddit", "github", "hn", "youtube", "stackoverflow", "devto", "arxiv", "hf_papers", "lobsters", "rss", "x", "linkedin"];
 
 export function ResearchList() {
-  const [runs, setRuns] = useState<RunSummary[] | null>(null);
-  const [details, setDetails] = useState<Record<string, RunDetail>>({});
-  const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<string | null>(null);
+  const { params, page, change, clear } = useFilters();
+  const q = params.get("q") ?? "";
+  const source = params.get("source") ?? "";
+  const sort = params.get("sort") === "oldest" ? "oldest" : "newest";
+  const history = useQuery(studio.history({ q, source, page, sort }));
+  const data = history.data;
+  return <section className="work-page studio-stack">
+    <ProjectsHeader />
+    <div className="list-filters">
+      <SearchField value={q} label="Search research topics…" change={change} />
+      <label>Source<select value={source} onChange={e => change("source", e.target.value)}>
+        <option value="">All sources</option>
+        {sources.map(kind => <option key={kind} value={kind}>{kind === "github" ? "GitHub" : kind}</option>)}
+      </select></label>
+      <label>Run date<select value={sort} onChange={e => change("sort", e.target.value)}>
+        <option value="newest">Newest first</option><option value="oldest">Oldest first</option>
+      </select></label>
 
-  useEffect(() => {
-    let cancelled = false;
-    getClient()
-      .listRuns()
-      .then(async (next) => {
-        if (cancelled) return;
-        setRuns(next);
-        const loaded: Record<string, RunDetail> = {};
-        await Promise.all(
-          next.slice(0, 20).map(async (run) => {
-            try {
-              loaded[run.id] = await getClient().getRun(run.id);
-            } catch {
-              // keep the summary even if detail fails
-            }
-          }),
-        );
-        if (!cancelled) setDetails(loaded);
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load research");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const visible = useMemo(() => {
-    if (!runs) return [];
-    if (!filter) return runs;
-    return runs.filter((run) =>
-      (details[run.id]?.sources ?? []).some((source) => (source.sourceType ?? "web") === filter),
-    );
-  }, [runs, details, filter]);
-
-  if (error) return <ErrorState title="Could not load research" detail={error} />;
-  if (!runs) return <LoadingState label="Loading research runs…" />;
-
-  return (
-    <section className="space-y-4">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">Research</h1>
-        <p className="text-sm text-zinc-500">Past runs with source-type filters.</p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          className={`rounded-full border px-2 py-0.5 text-xs ${filter === null ? "border-sky-500 text-sky-300" : "border-zinc-700 text-zinc-400"}`}
-          onClick={() => setFilter(null)}
-        >
-          all
-        </button>
-        {SOURCE_TYPES.map((kind) => (
-          <button
-            key={kind}
-            type="button"
-            className={`rounded-full border px-2 py-0.5 text-xs ${filter === kind ? "border-sky-500 text-sky-300" : "border-zinc-700 text-zinc-400"}`}
-            onClick={() => setFilter(kind)}
-          >
-            {kind}
-          </button>
-        ))}
-      </div>
-      {visible.length === 0 ? (
-        <EmptyState title="No matching runs" detail="Start a run or clear the source filter." />
-      ) : (
-        <ul className="divide-y divide-zinc-800 rounded-lg border border-zinc-800">
-          {visible.map((run) => (
-            <li key={run.id} className="flex items-center justify-between gap-3 px-3 py-2">
-              <div>
-                <Link to={`/runs/${run.id}`} className="text-sm text-sky-300 hover:text-sky-200">
-                  {run.topic}
-                </Link>
-                <p className="font-mono text-[11px] text-zinc-500">{formatWhen(run.createdAt)}</p>
-              </div>
-              <Badge className={statusTone(run.status)}>{formatStatus(run.status)}</Badge>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
+    </div>
+    <AsyncPanel name="research history" query={history}>
+      {data && (!data.items.length ? <div className="notice">
+        {params.size ? <>No matching runs. <button className="quiet" onClick={clear}>Clear filters</button></> : "No research yet. Start a project to see its report here."}
+      </div> : <div>
+        <div className="work-row row-head"><span>Topic and project</span><span>Sources and status</span><span>Run date</span><span>Report</span></div>
+        {data.items.map(run => {
+          const to = reportPath(run.id, run.project_id);
+          return <article key={run.id} className="work-row">
+            <div>
+              <Link className="row-title" to={to}>{run.topic}</Link>
+              <p className="meta">{run.project_id ? <>Project <code>{run.project_id}</code></> : "Standalone"} · <code>{run.id}</code></p>
+            </div>
+            <div><p>{run.source_types.join(" · ") || "No sources"}</p>
+              <span className={["failed", "error"].includes(run.status) ? "failure" : "meta"}>{formatStatus(run.status)}</span>
+            </div>
+            <time className="meta" dateTime={run.created_at ?? undefined}>{dateLabel(run.created_at)}</time>
+            <Link className="quiet" to={to}>Open report</Link>
+          </article>;
+        })}
+      </div>)}
+      {data && <Pagination total={data.total} page={data.page} size={data.page_size} change={change} />}
+    </AsyncPanel>
+  </section>;
 }

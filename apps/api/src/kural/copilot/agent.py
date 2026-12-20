@@ -72,7 +72,7 @@ async def run_turn(
     llm: Any | None = None,
 ) -> AsyncIterator[dict[str, Any]]:
     conv = conversation_id or str(ULID())
-    store = memory or MemoryStudio()
+    store = None if session is not None else (memory or MemoryStudio())
     yield {"event": "meta", "conversation_id": conv}
     _persist(session, conv, "user", message)
     plan = _scripted_plan(message)
@@ -109,11 +109,14 @@ async def run_turn(
             tool_args=args,
             tool_result=_as_dict(result),
         )
-        final_bits.append(name)
+        if isinstance(result, dict) and result.get("status") == "review_required":
+            final_bits.append(f"{name}: blocked; review the draft in Studio first.")
+        else:
+            final_bits.append(name)
     if not plan:
-        text = "I can search ideas, create a project, schedule a dry-run, or draft a reply."
+        text = "I can search ideas, prepare drafts, or draft a reply."
     else:
-        text = "Done: " + ", ".join(final_bits)
+        text = "Results: " + ", ".join(final_bits)
     for token in text.split():
         yield {"event": "token", "text": token + " "}
     _persist(session, conv, "assistant", text)

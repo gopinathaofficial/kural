@@ -23,7 +23,6 @@ from kural.publish.x import XPublisher
 from kural.publish.youtube import YouTubePublisher
 
 MAX_ATTEMPTS = 3
-BACKOFF_MINUTES = (1, 5, 15)
 
 KIND_FORMAT: dict[str, tuple[str, str]] = {
     "reel": ("instagram", "reel"),
@@ -204,7 +203,7 @@ async def publish_request(
         row.caption = stored
     session.add(row)
     session.flush()
-    if result.status in {"published", "dry_run_published"}:
+    if result.status == "published":
         from kural.analytics.features import write_features
 
         write_features(session, row)
@@ -242,18 +241,10 @@ async def publish_render(
         }:
             results.append(existing)
             continue
-        if (
-            scheduled_at is not None
-            and scheduled_at > datetime.now(UTC)
-            and platform == "instagram"
+        if scheduled_at is not None and scheduled_at > datetime.now(UTC) and not (
+            cfg.publish_dry_run or cfg.fake_social
         ):
-            row = existing or _new_post(render.id, platform)
-            row.status = "scheduled"
-            row.scheduled_at = scheduled_at
-            row.captions = stored_captions
-            session.add(row)
-            results.append(row)
-            continue
+            raise RuntimeError("Live scheduling requires a reviewed delivery.")
         publisher = publisher_for(session, platform, cfg)
         video = str(Path(cfg.data_dir) / render.mp4_path)
         thumb = str(Path(cfg.data_dir) / render.thumb_path) if render.thumb_path else None
@@ -271,85 +262,159 @@ async def publish_render(
     return results
 
 
-async def publish_due(session: Session, settings: Settings | None = None) -> int:
+def _caption_dict(value: object) -> dict[str, Any]:
+    return dict(value) if isinstance(value, dict) else {}
+
+
+def delivery_key(row: PostRow) -> str:
+    snapshot = dict(row.snapshot or {})
+    return f"{row.id}:{snapshot.get('asset_version_id')}"
+
+
+def _files_from_snapshot(snapshot: dict[str, Any]) -> list[MediaFile]:
+    files: list[MediaFile] = []
+    for item in snapshot.get("files") or []:
+        if not isinstance(item, dict):
+            continue
+        path = str(item.get("path") or "")
+        if not path:
+            continue
+        files.append(
+            MediaFile(
+                path=path,
+                mime=str(item.get("mime") or "application/octet-stream"),
+                alt=str(item.get("alt") or ""),
+                role=str(item.get("role") or item.get("kind") or ""),
+            )
+        )
+    return files
+
+
+def _apply_result(row: PostRow, result: PostResult) -> None:
+    row.status = "dry_run_published"
+    row.external_id = result.external_id
+    row.url = result.url
+    row.error = result.error or result.warning
+    row.mode = "dry_run"
+    row.outcome = "accepted"
+    if result.external_ids:
+        row.external_ids = {"ids": result.external_ids}
+
+
+async def _lookup_outcome(session: Session, row: PostRow, settings: Settings) -> PostResult | None:
+    publisher = publisher_for(session, row.platform, settings)
+    lookup = getattr(publisher, "lookup", None)
+    if lookup is None:
+        return None
+    found = lookup(delivery_key(row))
+    if hasattr(found, "__await__"):
+        found = await found
+    return found if isinstance(found, PostResult) else None
+
+
+async def reconcile_delivery(
+    session: Session, row: PostRow, settings: Settings | None = None
+) -> str:
+    """Resolve an unknown provider outcome before any retry."""
     cfg = settings or get_settings()
-    from sqlalchemy import select
+    found = await _lookup_outcome(session, row, cfg)
+    if found is not None:
+        _apply_result(row, found)
+        session.add(row)
+        return "accepted"
+    publisher = publisher_for(session, row.platform, cfg)
+    lookup_supported = getattr(publisher, "lookup", None) is not None
+    if not lookup_supported:
+        row.status = "needs_reconciliation"
+        row.outcome = "unknown"
+        session.add(row)
+        return "unresolved"
+    row.status = "dry_run_scheduled"
+    row.outcome = None
+    row.claimed_at = None
+    row.error = None
+    session.add(row)
+    return "retryable"
+
+
+def _claim_due(session: Session, post_id: str, now: datetime) -> PostRow | None:
+    from sqlalchemy import or_, update
+
+    claimed = session.execute(
+        update(PostRow)
+        .where(
+            PostRow.id == post_id,
+            PostRow.status == "dry_run_scheduled",
+            PostRow.mode == "dry_run",
+            or_(PostRow.outcome.is_(None), PostRow.outcome == ""),
+        )
+        .values(status="publishing", claimed_at=now, attempts=PostRow.attempts + 1)
+        .returning(PostRow)
+    ).scalar_one_or_none()
+    return claimed
+
+
+async def publish_due(session: Session, settings: Settings | None = None) -> int:
+    """Dispatch frozen dry-run snapshots only. Live conversion is never inferred."""
+    cfg = settings or get_settings()
+    if not (cfg.publish_dry_run or cfg.fake_social):
+        return 0
+    from sqlalchemy import or_, select
 
     now = datetime.now(UTC)
-    stmt = select(PostRow).where(PostRow.status.in_(("scheduled", "publishing")))
-    count = 0
-    for post in session.scalars(stmt):
-        if post.status == "scheduled" and (post.scheduled_at is None or post.scheduled_at > now):
-            continue
-        retry_at = None
-        caption = post.caption or post.captions or {}
-        if isinstance(caption, dict):
-            raw_retry = caption.get("_retry_at")
-            if isinstance(raw_retry, str):
-                retry_at = datetime.fromisoformat(raw_retry)
-        if retry_at is not None and retry_at > now:
-            continue
-        post.attempts = int(post.attempts or 0) + 1
-        post.status = "publishing"
-        session.add(post)
-        session.flush()
-        try:
-            if post.asset_id:
-                asset = session.get(Asset, post.asset_id)
-                if asset is None:
-                    raise RuntimeError("asset missing")
-                fmt = post.format or KIND_FORMAT.get(asset.kind, (post.platform, "text"))[1]
-                req = request_for_asset(
-                    session,
-                    asset,
-                    post.platform,
-                    fmt,
-                    caption=post.caption if isinstance(post.caption, dict) else None,
-                    settings=cfg,
-                )
-                await publish_request(session, req, post=post, settings=cfg)
-            else:
-                render = session.get(RenderRow, post.render_id)
-                if render is None:
-                    continue
-                await publish_render(
-                    session,
-                    render,
-                    [post.platform],
-                    captions=post.captions,
-                    scheduled_at=None,
-                    settings=cfg,
-                )
-            count += 1
-        except Exception as exc:
-            post.error = str(exc)
-            if post.attempts >= MAX_ATTEMPTS:
-                post.status = "failed"
-                _notify_failure(session, post)
-            else:
-                delay = BACKOFF_MINUTES[min(post.attempts - 1, len(BACKOFF_MINUTES) - 1)]
-                stored = dict(post.caption or {})
-                stored["_retry_at"] = (
-                    now + __import__("datetime").timedelta(minutes=delay)
-                ).isoformat()
-                post.caption = stored
-                post.status = "scheduled"
-            session.add(post)
-    return count
-
-
-def _notify_failure(session: Session, post: PostRow) -> None:
-    from kural.db.models import Notification
-
-    session.add(
-        Notification(
-            id=str(ULID()),
-            level="error",
-            title="Publish failed",
-            body=post.error or "Publish failed after 3 attempts",
-            link="/queue",
+    pending = list(
+        session.scalars(
+            select(PostRow).where(
+                PostRow.mode == "dry_run",
+                PostRow.snapshot.is_not(None),
+                or_(
+                    PostRow.status == "needs_reconciliation",
+                    PostRow.outcome == "unknown",
+                ),
+            )
         )
     )
+    for row in pending:
+        await reconcile_delivery(session, row, cfg)
+    due_ids = list(
+        session.scalars(
+            select(PostRow.id).where(
+                PostRow.status == "dry_run_scheduled",
+                PostRow.mode == "dry_run",
+                PostRow.scheduled_at.is_not(None),
+                PostRow.scheduled_at <= now,
+                PostRow.snapshot.is_not(None),
+            )
+        )
+    )
+    published = 0
+    for post_id in due_ids:
+        row = _claim_due(session, post_id, now)
+        if row is None:
+            continue
+        session.flush()
+        snapshot = dict(row.snapshot or {})
+        req = PublishRequest(
+            platform=row.platform,
+            format=str(row.format or snapshot.get("format") or ""),
+            files=_files_from_snapshot(snapshot),
+            caption=_caption_dict(snapshot.get("caption") or row.caption),
+            schedule_at=row.scheduled_at,
+            idempotency_key=delivery_key(row),
+        )
+        try:
+            result_row = await publish_request(session, req, post=row, settings=cfg)
+            result_row.status = "dry_run_published"
+            result_row.mode = "dry_run"
+            result_row.outcome = "accepted"
+            published += 1
+        except Exception as exc:
+            row.outcome = "unknown"
+            row.status = "needs_reconciliation"
+            row.error = str(exc)
+            session.add(row)
+    session.flush()
+    return published
 
 
 def _existing(session: Session, render_id: str, platform: str) -> PostRow | None:

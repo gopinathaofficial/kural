@@ -16,6 +16,17 @@ def new_id() -> str:
     return str(ULID())
 
 
+def _idea_source(item: object) -> dict[str, Any]:
+    if not isinstance(item, dict):
+        return {"id": None, "source_type": "web", "url": "", "title": str(item)}
+    return {
+        "id": item.get("id"),
+        "source_type": str(item.get("source_type") or "web"),
+        "url": str(item.get("url") or ""),
+        "title": str(item.get("title") or ""),
+    }
+
+
 def idea_out(row: Idea) -> dict[str, Any]:
     return {
         "id": row.id,
@@ -24,7 +35,7 @@ def idea_out(row: Idea) -> dict[str, Any]:
         "pillar": row.pillar,
         "status": row.status,
         "score": row.score or {},
-        "sources": row.sources or [],
+        "sources": [_idea_source(item) for item in (row.sources or [])],
         "kind": row.kind,
         "detected_at": row.detected_at.isoformat() if row.detected_at else None,
         "position": row.position,

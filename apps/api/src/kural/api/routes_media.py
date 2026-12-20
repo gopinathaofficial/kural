@@ -11,8 +11,9 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from ulid import ULID
 
+from kural.api.contracts import MediaOut
 from kural.config import get_settings
-from kural.db.models import Edit, Media
+from kural.db.models import Edit, Media, Project
 from kural.db.session import session_scope
 from kural.edit.build import build_edl
 from kural.edit.clipper import find_clips
@@ -21,6 +22,7 @@ from kural.jobs.service import create_job
 from kural.media.ingest import media_dir
 from kural.media.upload import CHUNK_SIZE, UploadError, assemble, create_upload, write_chunk
 from kural.queue import enqueue
+from kural.studio_links import attach_media, media_usage, projects_for_media
 
 router = APIRouter(tags=["media"])
 
@@ -33,6 +35,10 @@ class UploadInit(BaseModel):
 
 class MediaPatch(BaseModel):
     tags: list[str] = Field(default_factory=list)
+
+
+class AttachBody(BaseModel):
+    project_id: str
 
 
 def _payload(row: Media) -> dict[str, Any]:
@@ -51,7 +57,16 @@ def _payload(row: Media) -> dict[str, Any]:
         "created_at": row.created_at.isoformat() if row.created_at else None,
         "proxy_url": f"/api/media/{row.id}/file?kind=proxy" if row.proxy_path else None,
         "thumb_url": f"/api/media/{row.id}/file?kind=thumb",
+        "project_ids": [],
     }
+
+
+def _payload_with_usage(session: Any, row: Media) -> dict[str, Any]:
+    payload = _payload(row)
+    usage = media_usage(session, row.id)
+    payload["project_ids"] = [item.id for item in projects_for_media(session, row.id)]
+    payload["usage"] = usage
+    return payload
 
 
 def _kind_for(filename: str, mime: str) -> str:
@@ -125,7 +140,7 @@ async def complete_upload(upload_id: str) -> dict[str, Any]:
     return payload
 
 
-@router.get("/media")
+@router.get("/media", response_model=list[MediaOut])
 def list_media(kind: str | None = None, q: str | None = None) -> list[dict[str, Any]]:
     with session_scope() as session:
         stmt = select(Media).order_by(Media.created_at.desc())
@@ -150,7 +165,7 @@ def list_media(kind: str | None = None, q: str | None = None) -> list[dict[str, 
                 if len(words) >= 3 and row.embedding is not None:
                     filtered.append(row)
             rows = filtered
-        return [_payload(row) for row in rows]
+        return [_payload_with_usage(session, row) for row in rows]
 
 
 def json_text(transcript: dict[str, object] | None) -> str:
@@ -166,13 +181,31 @@ def json_text(transcript: dict[str, object] | None) -> str:
     return " ".join(parts)
 
 
-@router.get("/media/{media_id}")
+@router.get("/media/{media_id}", response_model=MediaOut)
 def get_media(media_id: str) -> dict[str, Any]:
     with session_scope() as session:
         row = session.get(Media, media_id)
         if row is None:
             raise HTTPException(404, "media not found")
-        return _payload(row)
+        return _payload_with_usage(session, row)
+
+
+@router.post("/media/{media_id}/attach")
+def attach_media_to_project(media_id: str, body: AttachBody) -> dict[str, Any]:
+    with session_scope() as session:
+        media = session.get(Media, media_id)
+        if media is None:
+            raise HTTPException(404, "media not found")
+        project = session.get(Project, body.project_id)
+        if project is None:
+            raise HTTPException(404, "project not found")
+        ids = attach_media(session, project, media)
+        return {
+            "media_id": media_id,
+            "project_id": project.id,
+            "media_ids": ids,
+            "status": "attached",
+        }
 
 
 @router.patch("/media/{media_id}")

@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
-import { createBrowserRouter, useParams } from "react-router";
+import { lazy } from "react";
+import { createBrowserRouter } from "react-router";
 import { Layout } from "./components/Layout";
-import { EmptyState } from "./components/ui";
-import { Link } from "./components/Link";
+import { NotFound } from "./components/Studio";
+import { paths } from "./nav";
 import { Dashboard } from "./pages/Dashboard";
 import { NewRun } from "./pages/NewRun";
 import { RunDetail } from "./pages/RunDetail";
@@ -13,77 +13,59 @@ import { Page as CalendarPage } from "./pages/calendar";
 import { Page as CreatePage } from "./pages/create";
 import { Page as ProjectsPage } from "./pages/projects";
 import { ProjectDetail } from "./pages/projects/ProjectDetail";
-import { Page as EditorPage } from "./pages/editor";
-import { Page as AutoeditPage } from "./pages/autoedit";
-import { Page as PostsPage } from "./pages/posts";
 import { Page as VoicePage } from "./pages/voice";
 import { Page as MediaPage } from "./pages/media";
 import { Page as QueuePage } from "./pages/queue";
 import { Page as AnalyticsPage } from "./pages/analytics";
 import { Page as InboxPage } from "./pages/inbox";
-import { Page as BrandPage } from "./pages/brand";
 import { Page as KbPage } from "./pages/kb";
 import { Page as ConnectionsPage } from "./pages/connections";
 
-function RunDetailRoute() {
-  const { id } = useParams();
-  return (
-    <Layout>
-      <RunDetail runId={id ?? ""} />
-    </Layout>
-  );
-}
-
-function Shell({ children }: { children: ReactNode }) {
-  return <Layout>{children}</Layout>;
-}
+// Keep Remotion, template fonts and syntax highlighting off ordinary studio routes.
+const mediaTools = {
+  Editor: lazy(async () => ({ default: (await import("./pages/editor")).Page })),
+  AutoEdit: lazy(async () => ({ default: (await import("./pages/autoedit")).Page })),
+  Posts: lazy(async () => ({ default: (await import("./pages/posts")).Page })),
+  Brand: lazy(async () => ({ default: (await import("./pages/brand")).Page })),
+};
 
 export const router = createBrowserRouter([
   {
-    path: "/",
-    element: (
-      <Shell>
-        <Dashboard />
-      </Shell>
-    ),
-  },
-  { path: "/ideas", element: <Shell><IdeasPage /></Shell> },
-  { path: "/research", element: <Shell><ResearchPage /></Shell> },
-  { path: "/calendar", element: <Shell><CalendarPage /></Shell> },
-  { path: "/create", element: <Shell><CreatePage /></Shell> },
-  { path: "/projects", element: <Shell><ProjectsPage /></Shell> },
-  { path: "/projects/:id", element: <Shell><ProjectDetail /></Shell> },
-  { path: "/editor/script/:scriptId", element: <Shell><EditorPage /></Shell> },
-  { path: "/editor/:assetId?", element: <Shell><EditorPage /></Shell> },
-  { path: "/autoedit/edit/:editId", element: <Shell><AutoeditPage /></Shell> },
-  { path: "/autoedit/:mediaId?", element: <Shell><AutoeditPage /></Shell> },
-  { path: "/posts/:assetId?", element: <Shell><PostsPage /></Shell> },
-  { path: "/voice", element: <Shell><VoicePage /></Shell> },
-  { path: "/media", element: <Shell><MediaPage /></Shell> },
-  { path: "/media/:mediaId", element: <Shell><MediaPage /></Shell> },
-  { path: "/queue", element: <Shell><QueuePage /></Shell> },
-  { path: "/analytics", element: <Shell><AnalyticsPage /></Shell> },
-  { path: "/inbox", element: <Shell><InboxPage /></Shell> },
-  { path: "/brand", element: <Shell><BrandPage /></Shell> },
-  { path: "/kb", element: <Shell><KbPage /></Shell> },
-  { path: "/connections", element: <Shell><ConnectionsPage /></Shell> },
-  { path: "/settings", element: <Shell><Settings /></Shell> },
-  { path: "/runs/new", element: <Shell><NewRun /></Shell> },
-  { path: "/runs/:id", element: <Shell><RunDetailRoute /></Shell> },
-  {
-    path: "*",
-    element: (
-      <Shell>
-        <EmptyState
-          title="Page not found"
-          detail="That route is not part of the studio."
-          action={
-            <Link to="/" className="text-sm text-sky-400">
-              Back to dashboard
-            </Link>
-          }
-        />
-      </Shell>
-    ),
+    element: <Layout />,
+    children: [
+      { path: paths.home, element: <Dashboard /> },
+      { path: paths.ideas, element: <IdeasPage /> },
+      { path: paths.research, element: <ResearchPage /> },
+      { path: paths.calendar, element: <CalendarPage /> },
+      { path: paths.create, element: <CreatePage /> },
+      { path: paths.projects, element: <ProjectsPage /> },
+      { path: "/projects/:projectId", children: [
+        { index: true, element: <ProjectDetail /> },
+        { path: "research/:runId", element: <RunDetail /> },
+        { path: "research", element: <ProjectDetail section="research" /> },
+        { path: "drafts", element: <ProjectDetail section="drafts" /> },
+        { path: "publishing", element: <ProjectDetail section="publishing" /> },
+        { path: "results", element: <ProjectDetail section="results" /> },
+        { path: "assets/:assetId/edit", element: <mediaTools.Editor />, handle: "editor" },
+      ] },
+      { path: "/editor/script/:scriptId", element: <mediaTools.Editor />, handle: "editor" },
+      { path: "/editor/:assetId", element: <mediaTools.Editor />, handle: "editor" },
+      { path: paths.editor, element: <mediaTools.Editor /> },
+      { path: "/autoedit/edit/:editId", element: <mediaTools.AutoEdit />, handle: "editor" },
+      { path: "/autoedit/:mediaId?", element: <mediaTools.AutoEdit /> },
+      { path: "/posts/:assetId?", element: <mediaTools.Posts /> },
+      { path: paths.voice, element: <VoicePage /> },
+      { path: "/media/:mediaId?", element: <MediaPage /> },
+      { path: paths.queue, element: <QueuePage /> },
+      { path: paths.insights, element: <AnalyticsPage /> },
+      { path: paths.inbox, element: <InboxPage /> },
+      { path: paths.brand, element: <mediaTools.Brand /> },
+      { path: paths.knowledge, element: <KbPage /> },
+      { path: paths.connections, element: <ConnectionsPage /> },
+      { path: paths.settings, element: <Settings /> },
+      { path: paths.newRun, element: <NewRun /> },
+      { path: "/runs/:runId", element: <RunDetail /> },
+      { path: "*", element: <NotFound title="Page not found" /> },
+    ],
   },
 ]);

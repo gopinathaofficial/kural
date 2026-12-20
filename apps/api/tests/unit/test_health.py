@@ -24,7 +24,11 @@ def _boom() -> Check:
 
 
 @pytest.fixture
-def client() -> Iterator[TestClient]:
+def client(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+    async def _no_gpu(_settings):
+        return None
+
+    monkeypatch.setattr("kural.api.routes_health.fetch_gpu_detail", _no_gpu)
     with TestClient(create_app()) as c:
         yield c
 
@@ -48,6 +52,38 @@ def test_health_all_ok(client: TestClient) -> None:
     assert body["renderer"] is True
     assert body["gpu"] is True
     assert body["browser"] is True
+
+
+def test_health_distinguishes_asr_failure_from_gpu_presence(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from kural.api.routes_health import GpuDetail
+
+    async def _gpu_present_asr_failed(_settings):
+        return GpuDetail(
+            cuda=True,
+            device="NVIDIA GeForce RTX 4070 SUPER",
+            vram_total_mb=12282,
+            status="degraded",
+            asr_ok=False,
+            asr_error="Could not load library libcudnn_ops_infer.so.8",
+        )
+
+    monkeypatch.setattr("kural.api.routes_health.fetch_gpu_detail", _gpu_present_asr_failed)
+    _override(
+        client,
+        {n: _const(True) for n in ("db", "redis", "searxng", "renderer", "gpu", "browser")},
+    )
+    body = client.get("/api/health").json()
+    assert body["gpu"] is True
+    assert body["asr"] is False
+    assert body["status"] == "degraded"
+    assert body["gpu_detail"]["cuda"] is True
+    assert body["gpu_detail"]["asr_ok"] is False
+    ready = client.get("/api/health/ready").json()
+    assert ready["gpu"] is True
+    assert ready["asr"] is False
+    assert "ffmpeg" in ready["cpu_alternatives"]
 
 
 def test_health_degraded_when_a_check_fails_or_raises(client: TestClient) -> None:

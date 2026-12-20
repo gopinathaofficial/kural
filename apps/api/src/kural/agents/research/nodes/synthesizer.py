@@ -69,12 +69,20 @@ def repair_report(report: ResearchReport, state: ResearchState) -> ResearchRepor
         known = {
             str(note.get("source_id")) for note in state.get("notes") or [] if note.get("source_id")
         }
+    notes = list(state.get("notes") or [])
     repaired: list[KeyFact] = []
     for fact in report.key_facts:
         ids = [sid for sid in fact.source_ids if sid in known]
-        if not ids and known:
-            ids = [next(iter(known))]
         if not ids:
+            # Recover only from a stored note for the same claim. Never borrow another source.
+            ids = [
+                str(note.get("source_id"))
+                for note in notes
+                if str(note.get("claim") or "") == fact.claim
+                and str(note.get("source_id") or "") in known
+            ]
+        if not ids:
+            repaired.append(fact.model_copy(update={"source_ids": [], "support": "unsupported"}))
             continue
         repaired.append(fact.model_copy(update={"source_ids": ids}))
     return report.model_copy(update={"key_facts": repaired})
