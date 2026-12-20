@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "slug": "metaphor",
+    "brand": "C/",
+    "handle": "@yourhandle",
+    "category": "PATTERNS",
+    "title": "Gradient descent",
+    "hashtags": [
+      "#kural"
+    ],
+    "voice": "af_heart",
+    "speed": 1.1,
+    "theme": "light"
+  },
+  "scenes": [
+    {
+      "id": "title",
+      "type": "title",
+      "narration": "Gradient descent.",
+      "eyebrow": "PATTERN",
+      "headline": "Gradient descent",
+      "sub": "metaphor"
+    },
+    {
+      "id": "metaphor",
+      "type": "metaphor",
+      "narration": "The ball rolls down the curve, takes another step, and the loss falls toward the minimum.",
+      "title": "Gradient descent",
+      "elements": [
+        { "id": "curve", "kind": "curve", "d": "M 120 760 C 300 320, 720 320, 900 720", "stroke": "primary", "strokeWidth": 6 },
+        { "id": "axisY", "kind": "axis", "x1": 120, "y1": 720, "x2": 120, "y2": 320, "label": "loss" },
+        { "id": "ball", "kind": "ball", "x": 130, "y": 740, "r": 26, "accent": "primary" },
+        { "id": "loss", "kind": "counter", "x": 720, "y": 340, "value": 0.9, "label": "loss", "accent": "primary", "size": 88 }
+      ],
+      "moves": [
+        { "target": "curve", "to": { "opacity": 1 }, "dur": 0.5, "at": 0.2 },
+        { "target": "axisY", "to": { "opacity": 1 }, "dur": 0.4, "at": 0.3 },
+        { "target": "ball", "from": { "opacity": 0, "scale": 0.4 }, "to": { "opacity": 1, "scale": 1 }, "dur": 0.4, "ease": "back", "at": 0.5 },
+        { "target": "ball", "to": { "x": 240, "y": -40 }, "dur": 0.7, "ease": "out", "at": "word:down" },
+        { "target": "ball", "to": { "x": 460, "y": -10 }, "dur": 0.7, "ease": "out", "at": "word:step" },
+        { "target": "loss", "to": { "opacity": 1 }, "dur": 0.3, "at": "word:loss" },
+        { "target": "loss", "run": "count", "countFrom": 0.9, "countTo": 0.05, "dur": 1.2, "at": "word:minimum" }
+      ]
+    },
+    {
+      "id": "takeaway",
+      "type": "keypoint",
+      "narration": "That is the pattern.",
+      "eyebrow": "TAKEAWAY",
+      "term": "Gradient descent",
+      "definition": "fixture still"
+    },
+    {
+      "id": "cta",
+      "type": "cta",
+      "narration": "Follow for more simple tech recipes.",
+      "kicker": "DONE",
+      "line1": "Pattern",
+      "line2": "ok.",
+      "follow": "Follow"
+    }
+  ]
+}
