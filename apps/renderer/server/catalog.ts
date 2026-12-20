@@ -30,6 +30,7 @@ export const PATTERN_CATALOG: PatternCatalogEntry[] = [
   { name: "terminal", summary: "typed shell commands and output", props: ["title", "lines"] },
   { name: "complexity", summary: "Big-O curve chart with one highlight", props: ["title", "highlight", "curves"] },
   { name: "codeDiff", summary: "before and after code panes", props: ["before", "after"] },
+  { name: "metaphor", summary: "procedural diagram: primitives + word-anchored tweens", props: ["title", "elements", "moves"] },
 ];
 
 export function registeredPatternNames(root: string): string[] {

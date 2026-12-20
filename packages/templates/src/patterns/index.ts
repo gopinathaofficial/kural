@@ -18,6 +18,7 @@ import { QuizPattern } from "./QuizPattern";
 import { TerminalPattern } from "./TerminalPattern";
 import { ComplexityPattern } from "./ComplexityPattern";
 import { CodeDiffPattern } from "./CodeDiffPattern";
+import { MetaphorPattern } from "./MetaphorPattern";
 
 export type PatternComponent = FC<{ scene: SceneT }>;
 
@@ -42,4 +43,5 @@ export const PATTERNS: Record<string, PatternComponent> = {
   terminal: TerminalPattern,
   complexity: ComplexityPattern,
   codeDiff: CodeDiffPattern,
+  metaphor: MetaphorPattern,
 };
