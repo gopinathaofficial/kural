@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError, model_validator
 
 # Names registered in packages/templates/src/icons.tsx.
 ICON_NAMES: tuple[str, ...] = (
@@ -418,3 +418,44 @@ def within_word_budget(doc: ReelDoc, target_seconds: int) -> bool:
     _target, low, high = word_budget_bounds(target_seconds)
     words = narration_word_count(doc)
     return low <= words <= high
+
+
+def reel_validation_message(doc: object, exc: ValidationError) -> str:
+    scenes = doc.get("scenes") if isinstance(doc, dict) else None
+    parts: list[str] = []
+    for err in exc.errors():
+        loc = tuple(err.get("loc") or ())
+        msg = str(err.get("msg") or "invalid")
+        if loc and loc[0] == "scenes" and len(loc) >= 2 and isinstance(loc[1], int):
+            index = loc[1]
+            scene: dict[str, Any] = {}
+            if isinstance(scenes, list) and 0 <= index < len(scenes) and isinstance(scenes[index], dict):
+                scene = scenes[index]
+            scene_type = str(scene.get("type") or "")
+            rest = [str(item) for item in loc[2:] if str(item) != scene_type]
+            label = f"Scene {index + 1}"
+            if scene.get("id"):
+                label += f" ({scene['id']})"
+            if scene_type:
+                label += f" {scene_type}"
+            if rest and err.get("type") == "missing":
+                parts.append(f"{label} is missing {'.'.join(rest)}")
+            elif rest:
+                parts.append(f"{label} {'.'.join(rest)}: {msg}")
+            else:
+                parts.append(f"{label}: {msg}")
+        else:
+            path = ".".join(str(item) for item in loc) or "reel"
+            parts.append(f"{path}: {msg}")
+    if not parts:
+        parts.append(str(exc))
+    return "This reel is incomplete: " + "; ".join(parts)
+
+
+def require_valid_reel(doc: object) -> ReelDoc:
+    if not isinstance(doc, dict):
+        raise ValueError("This reel is incomplete: reel document must be an object")
+    try:
+        return ReelDoc.model_validate(doc)
+    except ValidationError as exc:
+        raise ValueError(reel_validation_message(doc, exc)) from exc

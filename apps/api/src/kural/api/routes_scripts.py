@@ -8,7 +8,7 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException
 from langchain_core.messages import HumanMessage
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict
 
 from kural.api.contracts import ScriptOut
 from kural.api.serialize import render_payload, script_payload
@@ -17,7 +17,7 @@ from kural.db.session import session_scope
 from kural.llm.client import structured
 from kural.llm.runtime import llm_pair
 from kural.queue import notify_work
-from kural.reel.schema import ReelDoc
+from kural.reel.schema import require_valid_reel
 
 router = APIRouter(tags=["scripts"])
 
@@ -29,8 +29,8 @@ class RegenBody(BaseModel):
 @router.put("/scripts/{script_id}", response_model=ScriptOut)
 def save_script(script_id: str, doc: dict[str, Any]) -> dict[str, Any]:
     try:
-        parsed = ReelDoc.model_validate(doc)
-    except ValidationError as exc:
+        parsed = require_valid_reel(doc)
+    except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
     with session_scope() as session:
         row = session.get(ScriptRow, script_id)
@@ -77,8 +77,8 @@ def regenerate_scene(script_id: str, scene_id: str, body: RegenBody) -> dict[str
         scenes[index] = merged
         reel["scenes"] = scenes
         try:
-            parsed = ReelDoc.model_validate(reel)
-        except ValidationError as exc:
+            parsed = require_valid_reel(reel)
+        except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
         row.reel_doc = parsed.model_dump()
         row.version = int(row.version or 1) + 1

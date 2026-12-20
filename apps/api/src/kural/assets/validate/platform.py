@@ -8,6 +8,7 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from kural.assets.schema import parse_asset_doc
+from kural.reel.schema import require_valid_reel
 
 _URL = re.compile(r"https?://\S+", re.IGNORECASE)
 _HASHTAG = re.compile(r"(?<!\w)#\w+")
@@ -82,6 +83,10 @@ def _reel(data: dict[str, Any]) -> list[Violation]:
     if not isinstance(scenes, list) or not scenes:
         out.append(Violation(code="reel.scenes", message="reel needs scenes"))
         return out
+    try:
+        require_valid_reel(reel)
+    except ValueError as exc:
+        out.append(Violation(code="reel.schema", message=str(exc)))
     seconds = 0.0
     for scene in scenes:
         if isinstance(scene, dict):

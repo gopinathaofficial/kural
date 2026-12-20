@@ -16,6 +16,7 @@ from kural.api.contracts import AssetOut, ExportOut, JobIdOut, VersionOut
 from kural.api.project_creation import CreationKey
 from kural.assets.schema import RENDERABLE_FORMATS, TEXT_FORMATS, parse_asset_doc
 from kural.assets.validate.platform import validate
+from kural.reel.schema import require_valid_reel
 from kural.db.models import Asset, AssetVersion, Job, Run
 from kural.db.session import session_scope
 from kural.jobs.service import create_job
@@ -361,6 +362,12 @@ async def render(
         current = _current_version(session, asset)
         if current is None or not current.approved:
             raise HTTPException(409, "Approve the current asset before rendering.")
+        if asset.kind == "reel":
+            reel = dict(current.doc or {}).get("reel")
+            try:
+                require_valid_reel(reel if isinstance(reel, dict) else {})
+            except ValueError as exc:
+                raise HTTPException(400, str(exc)) from exc
         if asset.kind in TEXT_FORMATS:
             raise HTTPException(409, "Text drafts skip rendering.")
         if asset.kind not in RENDERABLE_FORMATS:
@@ -394,6 +401,12 @@ def approve(asset_id: str, body: RevisionBody | None = None) -> dict[str, Any]:
         current = _current_version(session, asset)
         if current is None:
             raise HTTPException(409, "Cannot identify a unique version for review.")
+        if asset.kind == "reel":
+            reel = dict(current.doc or {}).get("reel")
+            try:
+                require_valid_reel(reel if isinstance(reel, dict) else {})
+            except ValueError as exc:
+                raise HTTPException(400, str(exc)) from exc
         current.approved = True
         current.approved_at = datetime.now(UTC)
         asset.status = "approved"

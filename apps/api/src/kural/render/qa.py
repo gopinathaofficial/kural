@@ -388,14 +388,23 @@ def _caption_band_issue(path: Path) -> str | None:
     if len(data) != width * height * 3:
         return f"unexpected still size {len(data)}"
     # Caption band sits near the bottom. Content should stay inside the side margins.
+    # Detect ink against the local background so dark-theme reels are not treated as overflow.
     y0, y1 = 1600, 1860
+    samples: list[float] = []
+    for y in range(y0, y1, 4):
+        row = y * width * 3
+        for x in range(0, width, 8):
+            i = row + x * 3
+            samples.append(0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2])
+    samples.sort()
+    background = samples[len(samples) // 2] if samples else 255.0
     min_x, max_x = width, -1
     for y in range(y0, y1):
         row = y * width * 3
         for x in range(width):
             i = row + x * 3
             lum = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]
-            if lum < 200:
+            if abs(lum - background) >= 36:
                 min_x = min(min_x, x)
                 max_x = max(max_x, x)
     if max_x < 0:

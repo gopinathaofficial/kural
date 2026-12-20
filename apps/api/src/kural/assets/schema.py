@@ -6,6 +6,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from kural.reel.schema import require_valid_reel
+
 ASSET_KINDS: tuple[str, ...] = (
     "reel",
     "carousel",
@@ -260,7 +262,11 @@ def parse_asset_doc(kind: str, doc: dict[str, Any]) -> BaseModel:
         and isinstance(doc.get("slide"), dict)
     ):
         doc = {**doc, "slides": [doc["slide"]]}
-    return model.model_validate(doc)
+    parsed = model.model_validate(doc)
+    if kind == "reel":
+        reel = parsed.reel if isinstance(parsed, ReelAssetDoc) else None
+        require_valid_reel(reel if isinstance(reel, dict) else {})
+    return parsed
 
 
 def assets_json_schema() -> dict[str, Any]:

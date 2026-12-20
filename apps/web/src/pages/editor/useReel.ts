@@ -5,6 +5,7 @@ import { getClient } from "../../api/client";
 import { isRecord } from "../../api/normalize";
 import { studio, type Asset } from "../../api/studio";
 import { ApiError } from "../../api/types";
+import { reelIssues } from "./sceneShape";
 
 export type Scene = Record<string, unknown> & {
   id: string; type: string; narration?: string; duration?: number; tail_s?: number; emotion?: string;
@@ -85,6 +86,11 @@ export function useReel(initial: SavedReel) {
     setSaving(true);
     setError("");
     try {
+      const problems = reelIssues(doc);
+      if (problems.length) {
+        setError(problems[0] + (problems.length > 1 ? ` (+${problems.length - 1} more)` : ""));
+        return;
+      }
       // Check before review too, even when the working copy has not changed.
       const fresh = await current();
       if (fresh.version !== saved.version) {

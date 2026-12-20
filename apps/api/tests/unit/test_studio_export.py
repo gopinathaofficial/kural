@@ -303,3 +303,20 @@ async def test_visual_kind_edit_save_reopen_and_missing_export_fails(studio_app,
     reopened_again = client.get(path).json()
     assert reopened_again["current_version"] == 2
     assert marker[:70] in str(reopened_again["doc"])
+
+
+async def test_incomplete_added_title_scene_is_rejected_with_a_clear_error(studio_app):
+    client, _ = studio_app
+    path, asset, _ = await _draft(studio_app, "reel")
+    edited = deepcopy(asset["doc"])
+    edited["reel"]["scenes"].insert(
+        1, {"id": "title-stub", "type": "title", "narration": "", "tail_s": 0.5}
+    )
+    saved = client.post(f"{path}/versions", json={"doc": edited, "expected_version": 1})
+    assert saved.status_code == 400, saved.text
+    detail = saved.json()["detail"]
+    assert "headline" in detail
+    assert "Scene 2" in detail
+    assert "oneOf" not in detail
+    current = client.get(path).json()
+    assert current["current_version"] == 1

@@ -114,6 +114,44 @@ async def render_asset(
     return _manifest(job_id or f"asset-{asset.id}-v{version.version}", version, files, data_dir)
 
 
+async def _prepare_reel_voice(
+    session: Session, reel: dict[str, Any], job_id: str, data_dir: Path
+) -> dict[str, Any]:
+    from sqlalchemy import select
+
+    from kural.db.models import VoiceProfile, VoiceSample
+    from kural.voice.synth import synthesize_reel
+
+    meta = dict(reel.get("meta") or {})
+    voice = str(meta.get("voice") or "")
+    profile = session.get(VoiceProfile, voice) if voice else None
+    if profile is None:
+        return reel
+    prepared = dict(reel)
+    if (profile.engine or "kokoro") == "kokoro":
+        meta["voice"] = profile.base_voice or "am_michael"
+        prepared["meta"] = meta
+        return prepared
+    samples = session.scalars(select(VoiceSample).where(VoiceSample.profile_id == profile.id)).all()
+    job_dir = data_dir / "jobs" / job_id
+    job_dir.mkdir(parents=True, exist_ok=True)
+    await synthesize_reel(
+        {
+            "id": profile.id,
+            "engine": profile.engine,
+            "default_emotion": profile.default_emotion,
+            "emotion_params": profile.emotion_params,
+            "lexicon": profile.lexicon,
+        },
+        reel,
+        job_dir,
+        samples=[{"path": sample.path, "emotion": sample.emotion, "qa": sample.qa} for sample in samples],
+    )
+    meta["audioMode"] = "prebuilt"
+    prepared["meta"] = meta
+    return prepared
+
+
 async def render_reel_revision(
     session: Session, asset: Asset, version: AssetVersion, job_id: str
 ) -> dict[str, Any]:
@@ -125,6 +163,13 @@ async def render_reel_revision(
     reel = dict(version.doc or {}).get("reel")
     if not isinstance(reel, dict):
         raise RuntimeError("Reel revision is missing its composition document.")
+    from kural.reel.schema import require_valid_reel
+
+    try:
+        require_valid_reel(reel)
+    except ValueError as exc:
+        raise RuntimeError(str(exc)) from exc
+    reel = await _prepare_reel_voice(session, reel, job_id, data_dir)
     result = HttpRenderer(settings).render(job_id, reel)
     if result.status != "done" or not result.mp4_path:
         raise RuntimeError(result.error or "Reel render failed.")
@@ -133,7 +178,13 @@ async def render_reel_revision(
         raise RuntimeError("Reel render produced no usable MP4.")
     qa = run_qa(mp4, target_seconds=None)
     if not qa.get("passed"):
-        raise RuntimeError(str(qa.get("reason") or "Reel QA failed."))
+        failed = [
+            f"{item.get('name')}: {item.get('detail')}"
+            for item in qa.get("checks") or []
+            if isinstance(item, dict) and not item.get("passed")
+        ]
+        detail = "; ".join(failed) if failed else "Reel QA failed."
+        raise RuntimeError(detail if detail.startswith("Reel QA failed") else f"Reel QA failed: {detail}")
     files = [{
         "path": result.mp4_path,
         "url": f"/api/files/{result.mp4_path}",

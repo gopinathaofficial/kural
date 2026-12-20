@@ -8,6 +8,7 @@ import { Overlay } from "../../components/Studio";
 import { useMedia } from "../../lib/router";
 import { revision } from "../../lib/work";
 import { draftPath } from "../../nav";
+import { reelIssues } from "./sceneShape";
 import type { useReel } from "./useReel";
 
 type Props = { reel: ReturnType<typeof useReel> };
@@ -72,13 +73,18 @@ function ReviewDialog({ reel }: Props) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
   const [error, setError] = useState("");
-  const issues = asset ? revision(asset)?.validation?.violations ?? [] : [];
+  const issues = [
+    ...(asset ? revision(asset)?.validation?.violations ?? [] : []),
+    ...reelIssues(doc).map(message => ({ message })),
+  ];
   async function confirm() {
     setBusy(true);
     setError("");
     try {
       const fresh = await current();
       if (fresh.version !== version) throw new Error("The saved version changed. Close and compare before reviewing again.");
+      const problems = reelIssues(fresh.doc);
+      if (problems.length) throw new Error(problems[0]);
       if (asset) {
         const response = await studio.assetAction(asset.id, "approve", { expected_version: version });
         if (response.current_version !== version) throw new Error("This approval could not be verified. Reload the draft.");

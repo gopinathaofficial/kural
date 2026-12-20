@@ -122,3 +122,33 @@ def test_m6_quiet_footage_level_is_normalized(tmp_path: Path) -> None:
     peak = report["loudness"]["true_peak"]
     assert integrated is not None and -18.0 <= float(integrated) <= -12.0
     assert peak is not None and float(peak) <= -1.0
+
+
+def test_dark_theme_caption_band_is_not_treated_as_overflow(tmp_path: Path) -> None:
+    mp4 = tmp_path / "dark.mp4"
+    _ffmpeg(
+        [
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=0x0b1020:s=1080x1920:r=30:d=4",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=f=440:d=4",
+            "-vf",
+            "drawtext=text='One space':x=(w-text_w)/2:y=1700:fontsize=64:fontcolor=white",
+            "-c:v",
+            "libx264",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-shortest",
+            str(mp4),
+        ]
+    )
+    _timeline(tmp_path / "timeline.json", 4.0)
+    report = run_qa(mp4, target_seconds=4, timeline_path=tmp_path / "timeline.json")
+    names = {item["name"]: item for item in report["checks"]}
+    assert names["layout"]["passed"] is True, names["layout"]

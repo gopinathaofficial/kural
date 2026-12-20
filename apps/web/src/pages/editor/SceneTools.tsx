@@ -10,6 +10,7 @@ import { Icon } from "../../components/Icon";
 import { AsyncPanel } from "../../components/Studio";
 import { formatStatus, wordCount } from "../../lib/format";
 import { SchemaForm } from "./SchemaForm";
+import { blankScene, sceneStyleSchema } from "./sceneShape";
 import type { Scene, useReel } from "./useReel";
 
 function SceneRow({ scene, index, selected, select, seconds }: {
@@ -37,8 +38,12 @@ export function SceneTools({ reel, index, timeline, select, reorder }: ToolsProp
   const scene = scenes[index];
   function add(type: string) {
     if (!type) return;
-    const id = `${type}-${crypto.randomUUID().slice(0, 6)}`;
-    const next: Scene = type === "duplicate" ? { ...scene, id } : { id, type, narration: "", tail_s: 0.5 };
+    if (scenes.length >= 10) {
+      window.alert("A reel can have at most 10 scenes.");
+      return;
+    }
+    const id = `${type === "duplicate" ? scene.type : type}-${crypto.randomUUID().slice(0, 6)}`;
+    const next: Scene = type === "duplicate" ? { ...scene, id } : blankScene(type, id);
     const items = [...scenes];
     items.splice(index + 1, 0, next);
     reel.edit({ ...reel.doc, scenes: items });
@@ -83,7 +88,7 @@ export function Inspector({ reel, index, audio = false }: Pick<ToolsProps, "reel
   });
   const meta = (patch: Record<string, unknown>) => reel.edit({ ...doc, meta: { ...doc.meta, ...patch } });
   const narration = scene.narration ?? "";
-  const properties = Object.fromEntries(Object.entries(scene).map(([key, value]) => [key, { type: typeof value }]));
+  const properties = sceneStyleSchema(scene);
   return <div className="inspector studio-stack">
     <h2>Scene {index + 1} · {formatStatus(scene.id)}</h2>
     <div className="action-row">
