@@ -36,8 +36,8 @@
         { "target": "curve", "to": { "opacity": 1 }, "dur": 0.5, "at": 0.2 },
         { "target": "axisY", "to": { "opacity": 1 }, "dur": 0.4, "at": 0.3 },
         { "target": "ball", "from": { "opacity": 0, "scale": 0.4 }, "to": { "opacity": 1, "scale": 1 }, "dur": 0.4, "ease": "back", "at": 0.5 },
-        { "target": "ball", "to": { "x": 240, "y": -40 }, "dur": 0.7, "ease": "out", "at": "word:down" },
-        { "target": "ball", "to": { "x": 460, "y": -10 }, "dur": 0.7, "ease": "out", "at": "word:step" },
+    { "target": "ball", "to": { "x": 204, "y": -258 }, "dur": 0.7, "ease": "out", "at": "word:down" },
+    { "target": "ball", "to": { "x": 598, "y": -244 }, "dur": 0.7, "ease": "out", "at": "word:step" },
         { "target": "loss", "to": { "opacity": 1 }, "dur": 0.3, "at": "word:loss" },
         { "target": "loss", "run": "count", "countFrom": 0.9, "countTo": 0.05, "dur": 1.2, "at": "word:minimum" }
       ]
