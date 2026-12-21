@@ -104,3 +104,6 @@
   }
   .tool-switch button { padding-inline: 6px; }
 }
+.shot-list { display: grid; gap: 8px; list-style: none; padding: 0; }
+.shot { display: grid; gap: 4px; padding: 8px; border: 1px solid var(--color-line); border-radius: 8px; }
+.shot[aria-current=true] { border-color: var(--color-accent); }

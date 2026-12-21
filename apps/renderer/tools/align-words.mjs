@@ -28,7 +28,7 @@ if (!bin) {
 
 const audioDir = path.join(jobDir, "audio");
 const scenes = {};
-for (const file of fs.readdirSync(audioDir).filter((f) => f.endsWith(".wav") && f !== "music.wav")) {
+for (const file of fs.readdirSync(audioDir).filter((f) => f.endsWith(".wav") && f !== "music.wav" && f !== "sfx.wav")) {
   const id = file.replace(/\.wav$/, "");
   const wav = path.join(audioDir, file);
   const outDir = path.join(jobDir, "whisper");

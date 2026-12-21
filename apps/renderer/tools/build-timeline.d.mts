@@ -3,6 +3,7 @@ export function buildTimeline(
   jobDir: string,
   options?: {
     audioBaseUrl?: string;
+    assetBaseUrl?: string;
     audioPathPrefix?: string;
     wordTimings?: unknown;
   },

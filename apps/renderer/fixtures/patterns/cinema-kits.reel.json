@@ -1,0 +1,14 @@
+{
+  "meta": { "slug": "cinema-kits", "brand": "C/", "handle": "@yourhandle", "category": "PATTERNS", "title": "World kits", "hashtags": ["#kural"], "voice": "af_heart", "speed": 1.1, "theme": "dark" },
+  "scenes": [
+    { "id": "field", "type": "title", "narration": "Millions of knobs, nudged at once.", "eyebrow": "FIELD", "headline": "175B", "sub": "knobs",
+      "visual": { "world": { "kit": "field", "params": { "count": 1600, "revealAt": 0.3, "revealDur": 2.2 } }, "grade": { "look": "film", "grain": 0.2 }, "transitionOut": { "kind": "whip", "hue": 210 } } },
+    { "id": "network", "type": "keypoint", "narration": "The error travels backward through every layer.", "eyebrow": "BACKPROP", "term": "Backward", "definition": "error flows back",
+      "visual": { "world": { "kit": "network", "params": { "direction": "backward", "pulseAt": "word:backward", "pulseDur": 2.2 } }, "camera": [{ "move": "orbit", "at": 0.2, "dur": 4, "amount": 0.05 }], "transitionOut": { "kind": "filmBurn", "hue": 20 } } },
+    { "id": "corridor", "type": "bullets", "narration": "Pillar after pillar, one prime at a time.", "title": "Primes", "items": [{ "label": "2", "text": "first" }],
+      "visual": { "world": { "kit": "corridor", "params": { "pillars": 24, "highlightAt": 0.8 } }, "grade": { "look": "cool", "vignette": 0.5 } } },
+    { "id": "stack", "type": "stat", "narration": "Layer on layer, the system rises.", "value": "5", "label": "layers",
+      "visual": { "world": { "kit": "stack", "params": { "blocks": 5, "riseAt": 0.3, "riseDur": 2 } } } },
+    { "id": "cta", "type": "cta", "narration": "Follow for more.", "kicker": "DONE", "line1": "Kits", "line2": "ok.", "follow": "Follow" }
+  ]
+}

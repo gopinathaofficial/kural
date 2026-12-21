@@ -10,6 +10,7 @@ import { Icon } from "../../components/Icon";
 import { AsyncPanel } from "../../components/Studio";
 import { formatStatus, wordCount } from "../../lib/format";
 import { SchemaForm } from "./SchemaForm";
+import { ShotList } from "./ShotList";
 import { blankScene, sceneStyleSchema } from "./sceneShape";
 import type { Scene, useReel } from "./useReel";
 
@@ -92,7 +93,7 @@ export function Inspector({ reel, index, audio = false }: Pick<ToolsProps, "reel
   return <div className="inspector studio-stack">
     <h2>Scene {index + 1} · {formatStatus(scene.id)}</h2>
     <div className="action-row">
-      {["Script", "Style", "Audio"].map(name => <button className="tool-tab" key={name} aria-pressed={tab === name}
+      {["Script", "Style", "Shots", "Audio"].map(name => <button className="tool-tab" key={name} aria-pressed={tab === name}
         onClick={() => setTab(name)}>{name}</button>)}
     </div>
     {tab === "Script" && <>
@@ -118,6 +119,7 @@ export function Inspector({ reel, index, audio = false }: Pick<ToolsProps, "reel
       <SchemaForm schema={{ properties }} value={scene} onChange={update} />
       <Link className="quiet" to="/brand">Manage caption presets</Link>
     </>}
+    {tab === "Shots" && <ShotList reel={reel} scene={scene} />}
     {tab === "Audio" && <>
       <Voice key={JSON.stringify([scene.id, narration, scene.emotion, doc.meta.voice])}
         scene={scene} voice={String(doc.meta.voice ?? "")} change={voice => meta({ voice })}

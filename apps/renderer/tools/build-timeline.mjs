@@ -4,6 +4,7 @@
 // buildTimeline(doc, jobDir, options?)
 //   options.audioBaseUrl     absolute prefix, e.g. http://127.0.0.1:3100/files/jobs/<id>
 //                            audio URLs become `${audioBaseUrl}/audio/<scene>.wav`
+//   options.assetBaseUrl     absolute prefix for relative backdrop assets, e.g. http://host/files/data
 //   options.audioPathPrefix  relative static prefix for studio, e.g. "studio/multithreading"
 //                            audio paths become `${prefix}/audio/<scene>.wav` (Remotion staticFile)
 //
@@ -12,6 +13,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { planSfx } from "./sfx.mjs";
 import { ROOT, isDirectRun, loadContent, slugFromEnv, studioJobDir, validateContent } from "./content.mjs";
 
 const FPS = 30;
@@ -37,10 +39,33 @@ function wavDuration(file) {
 
 const display = (s) => (s.caption ?? s.narration ?? "").replaceAll("V S Code", "VS Code");
 
-function authorProps(sc) {
+// Backdrop files live under the shared data dir as relative paths (assets/<key>.png).
+// Remotion needs absolute URLs, so resolve them against options.assetBaseUrl.
+function resolveAsset(options, value) {
+  if (typeof value !== "string" || !value || !options.assetBaseUrl) return value;
+  if (/^(https?:|data:|blob:)/.test(value)) return value;
+  if (value.includes("..")) throw new Error(`asset path escapes data dir: ${value}`);
+  return `${String(options.assetBaseUrl).replace(/\/$/, "")}/${value.replace(/^\//, "")}`;
+}
+
+function authorProps(sc, options = {}) {
   const RESERVED = ["id", "type", "narration", "caption", "duration"];
   const p = {};
   for (const [k, v] of Object.entries(sc)) if (!RESERVED.includes(k)) p[k] = v;
+  const fix = (backdrop) =>
+    backdrop && {
+      ...backdrop,
+      ...Object.fromEntries(
+        ["src", "depth", "matte"].filter((k) => backdrop[k]).map((k) => [k, resolveAsset(options, backdrop[k])]),
+      ),
+    };
+  if (p.visual?.backdrop) p.visual = { ...p.visual, backdrop: fix(p.visual.backdrop) };
+  if (Array.isArray(p.visual?.shots)) {
+    p.visual = { ...p.visual, shots: p.visual.shots.map((sh) => (sh.backdrop ? { ...sh, backdrop: fix(sh.backdrop) } : sh)) };
+  }
+  if (Array.isArray(p.visual?.motifs)) {
+    p.visual = { ...p.visual, motifs: p.visual.motifs.map((m) => (m.src ? { ...m, src: resolveAsset(options, m.src) } : m)) };
+  }
   return p;
 }
 
@@ -163,7 +188,7 @@ export function buildTimeline(doc, jobDir, options = {}) {
       start: round3(cursor),
       duration,
       contentDur: round3(contentDur),
-      authorProps: authorProps(sc),
+      authorProps: authorProps(sc, options),
     });
     cursor += duration;
   }
@@ -228,6 +253,8 @@ export function buildTimeline(doc, jobDir, options = {}) {
     scenes: outScenes,
     chunks,
   };
+
+  if (planSfx(out).length > 0) out.meta.sfx = mediaUrl(options, "sfx.wav");
 
   fs.mkdirSync(jobDir, { recursive: true });
   const target = path.join(jobDir, "timeline.json");

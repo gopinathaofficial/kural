@@ -20,3 +20,4 @@ backup/
 apps/renderer/public/audio/
 apps/renderer/public/studio/
 apps/renderer/public/m9/
+apps/manim/out/

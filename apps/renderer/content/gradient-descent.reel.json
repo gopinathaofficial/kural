@@ -1,0 +1,614 @@
+{
+  "meta": {
+    "slug": "gradient-descent",
+    "brand": "C/",
+    "handle": "@yourhandle",
+    "category": "ML BASICS",
+    "title": "Gradient descent, explained simply",
+    "hashtags": [
+      "#machinelearning",
+      "#ai",
+      "#gradientdescent",
+      "#deeplearning",
+      "#tech"
+    ],
+    "voice": "am_michael",
+    "speed": 1.15,
+    "theme": "dark",
+    "hook": "Every AI you've used was trained by a ball rolling downhill."
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "title",
+      "narration": "Every AI you've ever used was trained by a ball rolling downhill. This is gradient descent.",
+      "eyebrow": "ML BASICS",
+      "headline": "Gradient descent",
+      "sub": "the ball that trains every AI",
+      "chips": [
+        {
+          "icon": "cpu",
+          "label": "how AI learns"
+        },
+        {
+          "icon": "layers",
+          "label": "no maths needed"
+        }
+      ]
+    },
+    {
+      "id": "knobs",
+      "type": "metaphor",
+      "narration": "A model is just millions of knobs. Set them right, and the answers are good. Set them wrong, and the error, called the loss, is huge.",
+      "title": "A model is knobs",
+      "elements": [
+        {
+          "id": "knob",
+          "kind": "bar",
+          "x": 195,
+          "y": 560,
+          "w": 90,
+          "h": 260,
+          "accent": "blue",
+          "label": "w1"
+        },
+        {
+          "id": "knob",
+          "kind": "bar",
+          "x": 345,
+          "y": 680,
+          "w": 90,
+          "h": 140,
+          "accent": "blue",
+          "label": "w2"
+        },
+        {
+          "id": "knob",
+          "kind": "bar",
+          "x": 495,
+          "y": 490,
+          "w": 90,
+          "h": 330,
+          "accent": "blue",
+          "label": "w3"
+        },
+        {
+          "id": "knob",
+          "kind": "bar",
+          "x": 645,
+          "y": 620,
+          "w": 90,
+          "h": 200,
+          "accent": "blue",
+          "label": "w4"
+        },
+        {
+          "id": "knob",
+          "kind": "bar",
+          "x": 795,
+          "y": 730,
+          "w": 90,
+          "h": 90,
+          "accent": "blue",
+          "label": "w5"
+        },
+        {
+          "id": "loss",
+          "kind": "counter",
+          "x": 450,
+          "y": 900,
+          "value": 0.08,
+          "label": "loss",
+          "accent": "red",
+          "size": 88
+        }
+      ],
+      "moves": [
+        {
+          "target": "knob",
+          "from": {
+            "opacity": 0,
+            "y": 40
+          },
+          "to": {
+            "opacity": 1,
+            "y": 0
+          },
+          "dur": 0.4,
+          "ease": "back",
+          "stagger": 0.12,
+          "at": "word:knobs"
+        },
+        {
+          "target": "loss",
+          "to": {
+            "opacity": 1
+          },
+          "dur": 0.3,
+          "at": "word:right"
+        },
+        {
+          "target": "knob",
+          "to": {
+            "y": 24
+          },
+          "dur": 0.3,
+          "ease": "back",
+          "stagger": 0.06,
+          "at": "word:wrong"
+        },
+        {
+          "target": "loss",
+          "run": "count",
+          "countFrom": 0.08,
+          "countTo": 0.92,
+          "dur": 1.0,
+          "at": "word:wrong"
+        }
+      ]
+    },
+    {
+      "id": "valley",
+      "type": "metaphor",
+      "narration": "Picture the loss as a valley. The lowest point is the best model. But you're blindfolded. You can only feel the slope.",
+      "title": "The loss valley",
+      "elements": [
+        {
+          "id": "curve",
+          "kind": "curve",
+          "d": "M 140 430 C 320 900, 700 900, 880 430",
+          "stroke": "primary",
+          "strokeWidth": 6
+        },
+        {
+          "id": "axisY",
+          "kind": "axis",
+          "x1": 120,
+          "y1": 430,
+          "x2": 120,
+          "y2": 800,
+          "label": "loss"
+        },
+        {
+          "id": "best",
+          "kind": "ring",
+          "x": 510,
+          "y": 782,
+          "r": 44,
+          "accent": "green",
+          "strokeWidth": 5
+        },
+        {
+          "id": "bestLabel",
+          "kind": "label",
+          "x": 432,
+          "y": 846,
+          "text": "best model",
+          "accent": "green",
+          "size": 30
+        },
+        {
+          "id": "ball",
+          "kind": "ball",
+          "x": 168,
+          "y": 497,
+          "r": 26,
+          "accent": "primary"
+        },
+        {
+          "id": "slope",
+          "kind": "arrow",
+          "x1": 222,
+          "y1": 500,
+          "x2": 272,
+          "y2": 606,
+          "accent": "amber"
+        }
+      ],
+      "moves": [
+        {
+          "target": "axisY",
+          "to": {
+            "opacity": 1
+          },
+          "dur": 0.4,
+          "at": "word:loss"
+        },
+        {
+          "target": "curve",
+          "to": {
+            "opacity": 1
+          },
+          "dur": 0.5,
+          "at": "word:valley"
+        },
+        {
+          "target": "best",
+          "from": {
+            "opacity": 0,
+            "y": 20
+          },
+          "to": {
+            "opacity": 1,
+            "y": 0
+          },
+          "dur": 0.4,
+          "ease": "back",
+          "at": "word:lowest"
+        },
+        {
+          "target": "bestLabel",
+          "to": {
+            "opacity": 1
+          },
+          "dur": 0.3,
+          "at": "word:best"
+        },
+        {
+          "target": "ball",
+          "from": {
+            "opacity": 0,
+            "y": -40
+          },
+          "to": {
+            "opacity": 1,
+            "y": 0
+          },
+          "dur": 0.45,
+          "ease": "back",
+          "at": "word:blindfolded"
+        },
+        {
+          "target": "slope",
+          "to": {
+            "opacity": 1
+          },
+          "dur": 0.35,
+          "at": "word:slope"
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "type": "metaphor",
+      "narration": "So you take a small step downhill, feel the slope again, and step again. Cauchy wrote this down in 1847. Every step, the loss drops.",
+      "title": "1847 · Cauchy",
+      "elements": [
+        {
+          "id": "curve",
+          "kind": "curve",
+          "d": "M 140 430 C 320 900, 700 900, 880 430",
+          "stroke": "primary",
+          "strokeWidth": 6
+        },
+        {
+          "id": "axisY",
+          "kind": "axis",
+          "x1": 120,
+          "y1": 430,
+          "x2": 120,
+          "y2": 800,
+          "label": "loss"
+        },
+        {
+          "id": "best",
+          "kind": "ring",
+          "x": 510,
+          "y": 782,
+          "r": 44,
+          "accent": "green",
+          "strokeWidth": 5
+        },
+        {
+          "id": "ball",
+          "kind": "ball",
+          "x": 168,
+          "y": 497,
+          "r": 26,
+          "accent": "primary"
+        },
+        {
+          "id": "loss",
+          "kind": "counter",
+          "x": 450,
+          "y": 880,
+          "value": 0.92,
+          "label": "loss",
+          "accent": "red",
+          "size": 88
+        }
+      ],
+      "moves": [
+        {
+          "target": "curve",
+          "to": {
+            "opacity": 1
+          },
+          "dur": 0.3,
+          "at": 0.1
+        },
+        {
+          "target": "axisY",
+          "to": {
+            "opacity": 1
+          },
+          "dur": 0.3,
+          "at": 0.1
+        },
+        {
+          "target": "best",
+          "to": {
+            "opacity": 1
+          },
+          "dur": 0.3,
+          "at": 0.1
+        },
+        {
+          "target": "ball",
+          "to": {
+            "opacity": 1
+          },
+          "dur": 0.3,
+          "at": 0.1
+        },
+        {
+          "target": "loss",
+          "to": {
+            "opacity": 1
+          },
+          "dur": 0.3,
+          "at": 0.2
+        },
+        {
+          "target": "ball",
+          "to": {
+            "x": 101,
+            "y": 159
+          },
+          "dur": 0.6,
+          "ease": "out",
+          "at": "word:step"
+        },
+        {
+          "target": "ball",
+          "to": {
+            "x": 217,
+            "y": 254
+          },
+          "dur": 0.6,
+          "ease": "out",
+          "at": "word:again"
+        },
+        {
+          "target": "ball",
+          "to": {
+            "x": 342,
+            "y": 285
+          },
+          "dur": 0.7,
+          "ease": "out",
+          "at": "word:every"
+        },
+        {
+          "target": "loss",
+          "run": "count",
+          "countFrom": 0.92,
+          "countTo": 0.05,
+          "dur": 1.2,
+          "at": "word:every"
+        }
+      ]
+    },
+    {
+      "id": "stepSize",
+      "type": "metaphor",
+      "narration": "But step size matters. Too big, and you leap over the valley and the loss explodes. Too small, and you never arrive.",
+      "title": "Step size",
+      "elements": [
+        {
+          "id": "curve",
+          "kind": "curve",
+          "d": "M 140 430 C 320 900, 700 900, 880 430",
+          "stroke": "primary",
+          "strokeWidth": 6
+        },
+        {
+          "id": "axisY",
+          "kind": "axis",
+          "x1": 120,
+          "y1": 430,
+          "x2": 120,
+          "y2": 800,
+          "label": "loss"
+        },
+        {
+          "id": "best",
+          "kind": "ring",
+          "x": 510,
+          "y": 782,
+          "r": 44,
+          "accent": "green",
+          "strokeWidth": 5
+        },
+        {
+          "id": "big",
+          "kind": "ball",
+          "x": 168,
+          "y": 497,
+          "r": 26,
+          "accent": "red"
+        },
+        {
+          "id": "small",
+          "kind": "ball",
+          "x": 168,
+          "y": 497,
+          "r": 26,
+          "accent": "blue"
+        },
+        {
+          "id": "loss",
+          "kind": "counter",
+          "x": 450,
+          "y": 880,
+          "value": 0.92,
+          "label": "loss",
+          "accent": "red",
+          "size": 88
+        }
+      ],
+      "moves": [
+        {
+          "target": "curve",
+          "to": {
+            "opacity": 1
+          },
+          "dur": 0.3,
+          "at": 0.1
+        },
+        {
+          "target": "axisY",
+          "to": {
+            "opacity": 1
+          },
+          "dur": 0.3,
+          "at": 0.1
+        },
+        {
+          "target": "best",
+          "to": {
+            "opacity": 1
+          },
+          "dur": 0.3,
+          "at": 0.1
+        },
+        {
+          "target": "big",
+          "to": {
+            "opacity": 1
+          },
+          "dur": 0.3,
+          "at": 0.2
+        },
+        {
+          "target": "loss",
+          "to": {
+            "opacity": 1
+          },
+          "dur": 0.3,
+          "at": 0.2
+        },
+        {
+          "target": "big",
+          "to": {
+            "x": 652,
+            "y": 60
+          },
+          "dur": 0.6,
+          "ease": "out",
+          "at": "word:big"
+        },
+        {
+          "target": "big",
+          "to": {
+            "x": 772,
+            "y": -187
+          },
+          "dur": 0.5,
+          "ease": "in",
+          "at": "word:explodes"
+        },
+        {
+          "target": "loss",
+          "run": "count",
+          "countFrom": 0.92,
+          "countTo": 9.99,
+          "dur": 0.6,
+          "at": "word:explodes"
+        },
+        {
+          "target": "small",
+          "to": {
+            "opacity": 1
+          },
+          "dur": 0.3,
+          "at": "word:small"
+        },
+        {
+          "target": "small",
+          "to": {
+            "x": 32,
+            "y": 60
+          },
+          "dur": 1.5,
+          "ease": "outSoft",
+          "at": "word:never"
+        }
+      ]
+    },
+    {
+      "id": "scale",
+      "type": "stat",
+      "narration": "Now scale it up. GPT-3 has 175 billion knobs, and every step nudges all of them at once.",
+      "value": "175B",
+      "label": "knobs nudged on every step",
+      "delta": "GPT-3 · 2020"
+    },
+    {
+      "id": "rule",
+      "type": "code",
+      "narration": "And the whole algorithm is one line: weights minus learning rate, times the gradient.",
+      "lang": "python",
+      "file": "train.py",
+      "lines": [
+        "for batch in data:",
+        "    loss = model(batch)",
+        "    grad = slope(loss, weights)",
+        "    weights -= lr * grad"
+      ],
+      "highlight": 3
+    },
+    {
+      "id": "backprop",
+      "type": "steps",
+      "narration": "The hard part is finding the slope for billions of knobs. In 1986, backpropagation made that practical, sending the error backwards, layer by layer.",
+      "title": "1986 · backpropagation",
+      "steps": [
+        {
+          "label": "Forward",
+          "text": "make a guess"
+        },
+        {
+          "label": "Loss",
+          "text": "measure how wrong"
+        },
+        {
+          "label": "Backward",
+          "text": "send the error back"
+        },
+        {
+          "label": "Step",
+          "text": "nudge every knob"
+        }
+      ]
+    },
+    {
+      "id": "callback",
+      "type": "keypoint",
+      "narration": "So next time a chatbot answers you, remember: underneath, it's still a ball rolling downhill.",
+      "eyebrow": "THE WHOLE TRICK",
+      "term": "A ball rolling downhill",
+      "definition": "Feel the slope. Take a small step. Repeat, billions of times.",
+      "accent": "primary"
+    },
+    {
+      "id": "cta",
+      "type": "cta",
+      "narration": "Follow for more AI, explained simply.",
+      "kicker": "ONE MORE THING",
+      "line1": "AI,",
+      "line2": "explained simply.",
+      "follow": "Follow"
+    }
+  ]
+}

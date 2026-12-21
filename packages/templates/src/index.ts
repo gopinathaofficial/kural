@@ -1,4 +1,5 @@
 export { Reel } from "./Reel";
+export { WorldShot } from "./cinema/SceneFrame";
 export { PATTERNS, type PatternComponent } from "./patterns";
 export { TimelineProvider, useTimeline } from "./timeline-context";
 export { applyTheme, C, type ThemeColors, type ThemeName } from "./theme";

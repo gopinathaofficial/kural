@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { renderMedia, renderStill, selectComposition } from "@remotion/renderer";
 import { ensureBundle, type PipelineConfig } from "./pipeline";
+import { glMode } from "./gl";
 import { jobDir, patchJob, putJob, type JobRecord } from "./jobs";
 
 type Logger = { info: (msg: string) => void; error: (err: unknown) => void };
@@ -76,7 +77,7 @@ export async function runFootageJob(
       outputLocation: reelPath,
       inputProps,
       concurrency: cfg.concurrency,
-      chromiumOptions: { gl: "swangle" },
+      chromiumOptions: { gl: glMode() },
       logLevel: "error",
       onProgress: ({ progress }) => {
         patchJob(cfg.dataDir, job.jobId, { progress: Math.min(0.94, 0.2 + progress * 0.7), phase: "render" });
@@ -90,7 +91,7 @@ export async function runFootageJob(
       frame: 0,
       inputProps,
       imageFormat: "png",
-      chromiumOptions: { gl: "swangle" },
+      chromiumOptions: { gl: glMode() },
       logLevel: "error",
     });
     const outDir = body.outDir ? path.resolve(body.outDir) : dir;

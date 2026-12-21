@@ -29,9 +29,17 @@ const app = Fastify({ logger: true, bodyLimit: 2 * 1024 * 1024 });
 const MIME: Record<string, string> = {
   ".mp4": "video/mp4",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
   ".wav": "audio/wav",
   ".json": "application/json",
 };
+
+// Three.js loads textures through CORS-enabled image requests from the bundle's origin.
+app.addHook("onSend", async (req, reply) => {
+  if (req.url.startsWith("/files/")) reply.header("Access-Control-Allow-Origin", "*");
+});
 
 function httpError(statusCode: number, message: string) {
   return Object.assign(new Error(message), { statusCode });

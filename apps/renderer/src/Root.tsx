@@ -8,6 +8,7 @@ import {
   Slide,
   Story,
   Thumbnail,
+  WorldShot,
   XCard,
   footageDurationFrames,
   outputSize,
@@ -16,6 +17,7 @@ import {
   type ReelProps,
   type SlideProps,
   type ThumbnailProps,
+  type SceneT,
   type TimelineT,
 } from "@kural/templates";
 import defaultTimeline from "./timeline.generated.json";
@@ -62,6 +64,21 @@ export const RemotionRoot: React.FC = () => {
             height: tl?.height ?? 1920,
           };
         }}
+      />
+      <Composition
+        id="WorldShot"
+        component={WorldShot}
+        durationInFrames={30}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ scene: studioTimeline.scenes[0] as SceneT }}
+        calculateMetadata={({ props }: { props: { scene: SceneT } }) => ({
+          durationInFrames: Math.max(1, props.scene.durationInFrames),
+          fps: 30,
+          width: 1080,
+          height: 1920,
+        })}
       />
       <Composition
         id="Footage"

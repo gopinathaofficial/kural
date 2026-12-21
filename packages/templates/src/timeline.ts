@@ -26,6 +26,8 @@ export type MetaT = {
   title: string;
   hashtags: string[];
   music: string;
+  /** Procedural sound design track, present when scenes carry `visual` cues. */
+  sfx?: string;
   voice?: string;
   speed?: number;
   /** light (default) or dark. */

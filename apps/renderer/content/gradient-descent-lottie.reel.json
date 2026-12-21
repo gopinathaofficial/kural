@@ -1,0 +1,755 @@
+{
+  "meta": {
+    "slug": "gradient-descent-lottie",
+    "brand": "C/",
+    "handle": "@yourhandle",
+    "category": "AI EXPLAINED",
+    "title": "Gradient descent, in sixty seconds",
+    "hashtags": [
+      "#ai",
+      "#machinelearning",
+      "#gradientdescent",
+      "#chatgpt",
+      "#tech"
+    ],
+    "voice": "am_michael",
+    "speed": 1.15,
+    "theme": "dark",
+    "hook": "Every AI you've used was trained by a ball rolling downhill."
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "title",
+      "eyebrow": "HOW AI LEARNS",
+      "headline": "Gradient descent",
+      "sub": "in sixty seconds",
+      "narration": "Every AI you've ever used was trained by a ball rolling downhill. Here's how that works.",
+      "visual": {
+        "hero": {
+          "text": "A ball rolling downhill",
+          "emph": "downhill",
+          "sub": "how AI learns",
+          "at": 0.2
+        },
+        "backdrop": {
+          "kind": "gradient",
+          "grade": "dusk"
+        },
+        "motifs": [
+          {
+            "kind": "icon",
+            "icon": "cpu",
+            "at": "word:AI",
+            "x": 0.27,
+            "y": 0.36,
+            "size": 300,
+            "color": "#6FA0FF",
+            "dur": 12
+          },
+          {
+            "kind": "icon",
+            "icon": "trending-down",
+            "at": "word:downhill",
+            "x": 0.55,
+            "y": 0.47,
+            "size": 500,
+            "color": "#FFC24A",
+            "dur": 12
+          },
+          {
+            "kind": "icon",
+            "icon": "settings",
+            "at": "word:works",
+            "x": 0.78,
+            "y": 0.34,
+            "size": 250,
+            "color": "#3DE0C0",
+            "dur": 12
+          }
+        ],
+        "grade": {
+          "look": "dusk",
+          "grain": 0.15,
+          "vignette": 0.4
+        },
+        "transitionOut": {
+          "kind": "lightLeak",
+          "hue": 210
+        }
+      }
+    },
+    {
+      "id": "knobs",
+      "type": "keypoint",
+      "eyebrow": "THE MODEL",
+      "term": "Knobs",
+      "definition": "Millions of them.",
+      "narration": "A model is just millions of knobs. Turn them right, and it works. Turn them wrong, and it's nonsense.",
+      "visual": {
+        "hero": {
+          "text": "A model is just knobs",
+          "emph": "knobs",
+          "at": 0.2
+        },
+        "backdrop": {
+          "kind": "gradient",
+          "grade": "cool"
+        },
+        "motifs": [
+          {
+            "kind": "icon",
+            "icon": "settings-v2",
+            "at": "word:knobs",
+            "x": 0.24,
+            "y": 0.36,
+            "size": 250,
+            "color": "#6FA0FF",
+            "dur": 5
+          },
+          {
+            "kind": "icon",
+            "icon": "settings-v2",
+            "at": "word:millions",
+            "x": 0.5,
+            "y": 0.36,
+            "size": 250,
+            "color": "#3DE0C0",
+            "dur": 5
+          },
+          {
+            "kind": "icon",
+            "icon": "settings-v2",
+            "at": "word:just",
+            "x": 0.76,
+            "y": 0.36,
+            "size": 250,
+            "color": "#6FA0FF",
+            "dur": 5
+          },
+          {
+            "kind": "icon",
+            "icon": "check-circle",
+            "at": "word:right",
+            "x": 0.3,
+            "y": 0.5,
+            "size": 330,
+            "color": "#3DE0C0",
+            "dur": 3.4
+          },
+          {
+            "kind": "icon",
+            "icon": "alert-triangle",
+            "at": "word:wrong",
+            "x": 0.7,
+            "y": 0.5,
+            "size": 330,
+            "color": "#FF6B9A",
+            "dur": 4
+          }
+        ],
+        "grade": {
+          "look": "cool",
+          "grain": 0.15,
+          "vignette": 0.4
+        },
+        "transitionOut": {
+          "kind": "whip"
+        }
+      }
+    },
+    {
+      "id": "steps",
+      "type": "keypoint",
+      "eyebrow": "1847",
+      "term": "Cauchy",
+      "definition": "Feel the slope. Step downhill.",
+      "narration": "In 1847, Cauchy found the trick. Feel the slope, take a small step downhill, and repeat.",
+      "visual": {
+        "hero": {
+          "text": "Small steps downhill",
+          "emph": "downhill",
+          "at": 0.2
+        },
+        "backdrop": {
+          "kind": "gradient",
+          "grade": "dusk"
+        },
+        "motifs": [
+          {
+            "kind": "icon",
+            "icon": "book-open",
+            "at": "word:Cauchy",
+            "x": 0.5,
+            "y": 0.38,
+            "size": 420,
+            "color": "#FFC24A",
+            "dur": 4.2
+          },
+          {
+            "kind": "icon",
+            "icon": "trending-down",
+            "at": "word:downhill",
+            "x": 0.27,
+            "y": 0.5,
+            "size": 300,
+            "color": "#6FA0FF",
+            "dur": 5
+          },
+          {
+            "kind": "icon",
+            "icon": "repeat",
+            "at": "word:repeat",
+            "x": 0.74,
+            "y": 0.5,
+            "size": 300,
+            "color": "#3DE0C0",
+            "dur": 4
+          }
+        ],
+        "grade": {
+          "look": "dusk",
+          "grain": 0.15,
+          "vignette": 0.4
+        },
+        "transitionOut": {
+          "kind": "flash"
+        },
+        "cues": [
+          {
+            "at": "word:1847",
+            "do": "eraTicker",
+            "value": "1847 \u00b7 Cauchy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stepsize",
+      "type": "keypoint",
+      "eyebrow": "STEP SIZE",
+      "term": "Too big",
+      "definition": "Overshoot the bottom.",
+      "narration": "Step too small, and you crawl. Step too big, and you overshoot the bottom and the error explodes.",
+      "visual": {
+        "hero": {
+          "text": "The right step size",
+          "emph": "step",
+          "at": 0.2
+        },
+        "backdrop": {
+          "kind": "gradient",
+          "grade": "cool"
+        },
+        "motifs": [
+          {
+            "kind": "icon",
+            "icon": "loading-v2",
+            "at": "word:crawl",
+            "x": 0.3,
+            "y": 0.42,
+            "size": 330,
+            "color": "#3DE0C0",
+            "dur": 3.3
+          },
+          {
+            "kind": "icon",
+            "icon": "zap",
+            "at": "word:big",
+            "x": 0.7,
+            "y": 0.42,
+            "size": 330,
+            "color": "#FFC24A",
+            "dur": 3.2
+          },
+          {
+            "kind": "icon",
+            "icon": "cloud-lightning",
+            "at": "word:explodes",
+            "x": 0.5,
+            "y": 0.45,
+            "size": 520,
+            "color": "#FF6B9A",
+            "dur": 4
+          }
+        ],
+        "grade": {
+          "look": "cool",
+          "grain": 0.15,
+          "vignette": 0.4
+        },
+        "transitionOut": {
+          "kind": "lightLeak",
+          "hue": 30
+        }
+      }
+    },
+    {
+      "id": "backprop",
+      "type": "keypoint",
+      "eyebrow": "1986",
+      "term": "Backpropagation",
+      "definition": "The error flows backwards.",
+      "narration": "In 1986, backpropagation sent the error backwards through the network, telling every knob which way to turn.",
+      "visual": {
+        "hero": {
+          "text": "Backpropagation",
+          "emph": "Backpropagation",
+          "at": 0.2
+        },
+        "backdrop": {
+          "kind": "gradient",
+          "grade": "film"
+        },
+        "motifs": [
+          {
+            "kind": "icon",
+            "icon": "layers",
+            "at": "word:backpropagation",
+            "x": 0.5,
+            "y": 0.39,
+            "size": 400,
+            "color": "#6FA0FF",
+            "dur": 8
+          },
+          {
+            "kind": "icon",
+            "icon": "alert-triangle",
+            "at": "word:error",
+            "x": 0.2,
+            "y": 0.53,
+            "size": 230,
+            "color": "#FF6B9A",
+            "dur": 6
+          },
+          {
+            "kind": "icon",
+            "icon": "refresh",
+            "at": "word:backwards",
+            "x": 0.5,
+            "y": 0.55,
+            "size": 230,
+            "color": "#FFC24A",
+            "dur": 5
+          },
+          {
+            "kind": "icon",
+            "icon": "settings-v2",
+            "at": "word:knob",
+            "x": 0.8,
+            "y": 0.53,
+            "size": 230,
+            "color": "#3DE0C0",
+            "dur": 3.5
+          },
+          {
+            "kind": "icon",
+            "icon": "rotate-cw",
+            "at": "word:turn",
+            "x": 0.8,
+            "y": 0.53,
+            "size": 230,
+            "color": "#ffffff",
+            "dur": 2.5
+          }
+        ],
+        "grade": {
+          "look": "film",
+          "grain": 0.15,
+          "vignette": 0.4
+        },
+        "transitionOut": {
+          "kind": "whip"
+        },
+        "cues": [
+          {
+            "at": "word:1986",
+            "do": "eraTicker",
+            "value": "1986"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scale",
+      "type": "stat",
+      "value": "175B",
+      "label": "knobs nudged on every step",
+      "delta": "GPT-3 \u00b7 2020",
+      "narration": "GPT-3 has 175 billion of them, all nudged at once.",
+      "visual": {
+        "hero": {
+          "text": "175 billion",
+          "emph": "billion",
+          "sub": "knobs, nudged every step",
+          "at": 0.3
+        },
+        "backdrop": {
+          "kind": "gradient",
+          "grade": "cool"
+        },
+        "motifs": [
+          {
+            "kind": "icon",
+            "icon": "cpu",
+            "at": "word:GPT-3",
+            "x": 0.5,
+            "y": 0.4,
+            "size": 420,
+            "color": "#6FA0FF",
+            "dur": 1.6
+          },
+          {
+            "kind": "icon",
+            "icon": "settings-v2",
+            "at": 1.3,
+            "x": 0.17,
+            "y": 0.34,
+            "size": 190,
+            "color": "#6FA0FF",
+            "dur": 8
+          },
+          {
+            "kind": "icon",
+            "icon": "settings-v2",
+            "at": 1.42,
+            "x": 0.39,
+            "y": 0.34,
+            "size": 190,
+            "color": "#3DE0C0",
+            "dur": 8
+          },
+          {
+            "kind": "icon",
+            "icon": "settings-v2",
+            "at": 1.54,
+            "x": 0.61,
+            "y": 0.34,
+            "size": 190,
+            "color": "#FFC24A",
+            "dur": 8
+          },
+          {
+            "kind": "icon",
+            "icon": "settings-v2",
+            "at": 1.66,
+            "x": 0.8300000000000001,
+            "y": 0.34,
+            "size": 190,
+            "color": "#FF6B9A",
+            "dur": 8
+          },
+          {
+            "kind": "icon",
+            "icon": "settings-v2",
+            "at": 1.78,
+            "x": 0.17,
+            "y": 0.44000000000000006,
+            "size": 190,
+            "color": "#3DE0C0",
+            "dur": 8
+          },
+          {
+            "kind": "icon",
+            "icon": "settings-v2",
+            "at": 1.9,
+            "x": 0.39,
+            "y": 0.44000000000000006,
+            "size": 190,
+            "color": "#FFC24A",
+            "dur": 8
+          },
+          {
+            "kind": "icon",
+            "icon": "settings-v2",
+            "at": 2.02,
+            "x": 0.61,
+            "y": 0.44000000000000006,
+            "size": 190,
+            "color": "#FF6B9A",
+            "dur": 8
+          },
+          {
+            "kind": "icon",
+            "icon": "settings-v2",
+            "at": 2.14,
+            "x": 0.8300000000000001,
+            "y": 0.44000000000000006,
+            "size": 190,
+            "color": "#6FA0FF",
+            "dur": 8
+          },
+          {
+            "kind": "icon",
+            "icon": "settings-v2",
+            "at": 2.26,
+            "x": 0.17,
+            "y": 0.54,
+            "size": 190,
+            "color": "#FFC24A",
+            "dur": 8
+          },
+          {
+            "kind": "icon",
+            "icon": "settings-v2",
+            "at": 2.38,
+            "x": 0.39,
+            "y": 0.54,
+            "size": 190,
+            "color": "#FF6B9A",
+            "dur": 8
+          },
+          {
+            "kind": "icon",
+            "icon": "settings-v2",
+            "at": 2.5,
+            "x": 0.61,
+            "y": 0.54,
+            "size": 190,
+            "color": "#6FA0FF",
+            "dur": 8
+          },
+          {
+            "kind": "icon",
+            "icon": "settings-v2",
+            "at": 2.62,
+            "x": 0.8300000000000001,
+            "y": 0.54,
+            "size": 190,
+            "color": "#3DE0C0",
+            "dur": 8
+          }
+        ],
+        "grade": {
+          "look": "cool",
+          "grain": 0.15,
+          "vignette": 0.4
+        },
+        "transitionOut": {
+          "kind": "flash"
+        }
+      }
+    },
+    {
+      "id": "attention",
+      "type": "keypoint",
+      "eyebrow": "INSIDE ChatGPT",
+      "term": "Attention",
+      "definition": "Words look back.",
+      "narration": "The same trick trains ChatGPT. Inside a transformer, every word looks back at the others.",
+      "visual": {
+        "hero": {
+          "text": "Inside ChatGPT",
+          "emph": "ChatGPT",
+          "at": 0.2
+        },
+        "backdrop": {
+          "kind": "gradient",
+          "grade": "dusk"
+        },
+        "motifs": [
+          {
+            "kind": "icon",
+            "icon": "send",
+            "at": "word:ChatGPT",
+            "x": 0.5,
+            "y": 0.38,
+            "size": 380,
+            "color": "#3DE0C0",
+            "dur": 3.6
+          },
+          {
+            "kind": "icon",
+            "icon": "visibility",
+            "at": "word:looks",
+            "x": 0.5,
+            "y": 0.47,
+            "size": 440,
+            "color": "#FFC24A",
+            "dur": 4.5
+          },
+          {
+            "kind": "icon",
+            "icon": "users",
+            "at": "word:others",
+            "x": 0.5,
+            "y": 0.47,
+            "size": 420,
+            "color": "#6FA0FF",
+            "dur": 3
+          }
+        ],
+        "grade": {
+          "look": "dusk",
+          "grain": 0.15,
+          "vignette": 0.4
+        },
+        "transitionOut": {
+          "kind": "whip"
+        }
+      }
+    },
+    {
+      "id": "layers",
+      "type": "keypoint",
+      "eyebrow": "INSIDE ChatGPT",
+      "term": "Layers",
+      "definition": "Highest score wins.",
+      "narration": "Layer after layer, until it scores the next word. Billions of weights, all tuned by those same downhill steps.",
+      "visual": {
+        "hero": {
+          "text": "Layer after layer",
+          "emph": "layer",
+          "at": 0.2
+        },
+        "backdrop": {
+          "kind": "gradient",
+          "grade": "cool"
+        },
+        "motifs": [
+          {
+            "kind": "icon",
+            "icon": "layers",
+            "at": "word:Layer",
+            "x": 0.28,
+            "y": 0.4,
+            "size": 330,
+            "color": "#6FA0FF",
+            "dur": 9
+          },
+          {
+            "kind": "icon",
+            "icon": "bar-chart",
+            "at": "word:scores",
+            "x": 0.72,
+            "y": 0.4,
+            "size": 330,
+            "color": "#FFC24A",
+            "dur": 7
+          },
+          {
+            "kind": "icon",
+            "icon": "target",
+            "at": "word:next",
+            "x": 0.5,
+            "y": 0.54,
+            "size": 260,
+            "color": "#3DE0C0",
+            "dur": 5
+          },
+          {
+            "kind": "icon",
+            "icon": "trending-down",
+            "at": "word:downhill",
+            "x": 0.5,
+            "y": 0.45,
+            "size": 440,
+            "color": "#FF6B9A",
+            "dur": 3
+          }
+        ],
+        "grade": {
+          "look": "cool",
+          "grain": 0.15,
+          "vignette": 0.4
+        },
+        "transitionOut": {
+          "kind": "lightLeak",
+          "hue": 210
+        }
+      }
+    },
+    {
+      "id": "callback",
+      "type": "keypoint",
+      "eyebrow": "THE WHOLE TRICK",
+      "term": "A ball rolling downhill",
+      "definition": "Feel the slope. Step. Repeat.",
+      "narration": "So next time a chatbot answers you, remember: underneath, it's still a ball rolling downhill.",
+      "visual": {
+        "hero": {
+          "text": "Still a ball rolling downhill",
+          "emph": "downhill",
+          "at": 0.3
+        },
+        "backdrop": {
+          "kind": "gradient",
+          "grade": "dusk"
+        },
+        "motifs": [
+          {
+            "kind": "icon",
+            "icon": "send",
+            "at": "word:chatbot",
+            "x": 0.28,
+            "y": 0.38,
+            "size": 300,
+            "color": "#3DE0C0",
+            "dur": 3.5
+          },
+          {
+            "kind": "icon",
+            "icon": "smile",
+            "at": "word:answers",
+            "x": 0.72,
+            "y": 0.38,
+            "size": 300,
+            "color": "#FFC24A",
+            "dur": 3
+          },
+          {
+            "kind": "icon",
+            "icon": "trending-down",
+            "at": "word:downhill",
+            "x": 0.5,
+            "y": 0.47,
+            "size": 500,
+            "color": "#6FA0FF",
+            "dur": 6
+          }
+        ],
+        "grade": {
+          "look": "dusk",
+          "grain": 0.15,
+          "vignette": 0.4
+        },
+        "transitionOut": {
+          "kind": "flash"
+        }
+      }
+    },
+    {
+      "id": "cta",
+      "type": "cta",
+      "kicker": "ONE MORE THING",
+      "line1": "AI,",
+      "line2": "explained simply.",
+      "follow": "Follow",
+      "narration": "Follow for more AI, explained simply.",
+      "visual": {
+        "overlay": "pattern",
+        "backdrop": {
+          "kind": "gradient",
+          "grade": "film"
+        },
+        "motifs": [
+          {
+            "kind": "icon",
+            "icon": "thumb-up",
+            "at": "word:Follow",
+            "x": 0.5,
+            "y": 0.34,
+            "size": 300,
+            "color": "#FFC24A",
+            "dur": 3
+          }
+        ],
+        "grade": {
+          "look": "film",
+          "grain": 0.15,
+          "vignette": 0.4
+        }
+      }
+    }
+  ]
+}

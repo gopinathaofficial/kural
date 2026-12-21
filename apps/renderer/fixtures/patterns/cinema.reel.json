@@ -1,0 +1,72 @@
+{
+  "meta": {
+    "slug": "cinema",
+    "brand": "C/",
+    "handle": "@yourhandle",
+    "category": "PATTERNS",
+    "title": "Cinematic layers",
+    "hashtags": ["#kural"],
+    "voice": "af_heart",
+    "speed": 1.1,
+    "theme": "dark"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "title",
+      "narration": "A ball rolls down the hill, and every step makes the loss smaller.",
+      "eyebrow": "CINEMA",
+      "headline": "Downhill",
+      "sub": "terrain kit",
+      "visual": {
+        "world": { "kit": "terrain", "params": { "surface": "bowl", "steps": 6, "lr": 0.9, "descentAt": "word:rolls", "descentDur": 3.2 } },
+        "camera": [{ "move": "pushIn", "at": 0.2, "dur": 3, "amount": 0.12 }],
+        "grade": { "look": "dusk", "grain": 0.2, "vignette": 0.45 },
+        "transitionOut": { "kind": "lightLeak", "hue": 30 }
+      }
+    },
+    {
+      "id": "era",
+      "type": "keypoint",
+      "narration": "In 1847 Cauchy wrote down the method of steepest descent.",
+      "eyebrow": "HISTORY",
+      "term": "Cauchy",
+      "definition": "steepest descent, 1847",
+      "visual": {
+        "backdrop": { "kind": "gradient", "grade": "sepia" },
+        "camera": [{ "move": "pushIn", "at": "word:Cauchy", "dur": 3, "amount": 0.1 }],
+        "cues": [{ "at": "word:1847", "do": "eraTicker", "value": "1847" }],
+        "grade": { "look": "sepia", "grain": 0.3, "vignette": 0.5 },
+        "transitionOut": { "kind": "flash" }
+      }
+    },
+    {
+      "id": "overshoot",
+      "type": "stat",
+      "narration": "Step too big and the ball overshoots, and the loss explodes.",
+      "value": "9.99",
+      "label": "loss",
+      "visual": {
+        "world": { "kit": "terrain", "params": { "surface": "bowl", "steps": 8, "lr": 7.0, "descentAt": 0.5, "descentDur": 3 } },
+        "camera": [{ "move": "shake", "at": "word:explodes", "dur": 0.8, "amount": 0.2 }],
+        "grade": { "look": "cool", "vignette": 0.4 }
+      }
+    },
+    {
+      "id": "steps",
+      "type": "steps",
+      "narration": "Forward, loss, backward, step.",
+      "title": "Backprop",
+      "steps": [{ "label": "Forward" }, { "label": "Loss" }, { "label": "Backward" }, { "label": "Step" }]
+    },
+    {
+      "id": "cta",
+      "type": "cta",
+      "narration": "Follow for more.",
+      "kicker": "DONE",
+      "line1": "Cinema",
+      "line2": "ok.",
+      "follow": "Follow"
+    }
+  ]
+}

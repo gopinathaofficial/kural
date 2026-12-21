@@ -10,12 +10,17 @@ declare module "../tools/build-timeline.mjs" {
   export function buildTimeline(
     doc: unknown,
     jobDir: string,
-    options?: { audioBaseUrl?: string; audioPathPrefix?: string; wordTimings?: unknown },
+    options?: { audioBaseUrl?: string; assetBaseUrl?: string; audioPathPrefix?: string; wordTimings?: unknown },
   ): unknown;
 }
 
 declare module "../tools/music.mjs" {
   export function music(timeline: unknown, jobDir: string, options?: { mood?: string }): Promise<string>;
+}
+
+declare module "../tools/sfx.mjs" {
+  export function sfx(timeline: unknown, jobDir: string): Promise<{ path: string; events: number }>;
+  export function planSfx(timeline: unknown): Array<{ kind: string; t: number }>;
 }
 
 declare module "pdf-lib" {

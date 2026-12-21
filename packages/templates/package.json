@@ -9,17 +9,27 @@
     "./brand": "./src/brand/types.ts"
   },
   "dependencies": {
+    "@react-three/fiber": "9.0.0",
+    "@react-three/postprocessing": "3.0.4",
+    "@remotion/effects": "4.0.550",
     "@remotion/google-fonts": "4.0.550",
+    "@remotion/lottie": "^4.0.550",
+    "@remotion/three": "4.0.550",
+    "@remotion/transitions": "4.0.550",
     "gsap": "3.15.1",
+    "lottie-web": "^5.13.0",
+    "postprocessing": "6.39.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.550",
     "shiki": "^3.13.0",
-    "simple-icons": "^16.41.0"
+    "simple-icons": "^16.41.0",
+    "three": "0.170.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.170.0",
     "typescript": "^7.1.2"
   }
 }

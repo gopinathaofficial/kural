@@ -1,0 +1,506 @@
+{
+  "meta": {
+    "slug": "gradient-descent-trio",
+    "brand": "C/",
+    "handle": "@yourhandle",
+    "category": "AI EXPLAINED",
+    "title": "Gradient descent, in sixty seconds",
+    "hashtags": [
+      "#ai",
+      "#machinelearning",
+      "#gradientdescent",
+      "#chatgpt",
+      "#tech"
+    ],
+    "voice": "am_michael",
+    "speed": 1.15,
+    "theme": "dark",
+    "hook": "Every AI you've used was trained by a ball rolling downhill."
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "title",
+      "eyebrow": "HOW AI LEARNS",
+      "headline": "Gradient descent",
+      "sub": "in sixty seconds",
+      "narration": "Every AI you've ever used was trained by a ball rolling downhill. Here's how that works.",
+      "visual": {
+        "hero": {
+          "text": "A ball rolling downhill",
+          "emph": "downhill",
+          "sub": "how AI learns",
+          "at": 0.2
+        },
+        "world": {
+          "kit": "terrain",
+          "params": {
+            "descentAt": "word:downhill"
+          }
+        },
+        "camera": [
+          {
+            "move": "pushIn",
+            "at": 0.2,
+            "dur": 3.5,
+            "amount": 0.3
+          }
+        ],
+        "grade": {
+          "look": "dusk",
+          "grain": 0.2,
+          "vignette": 0.45
+        },
+        "shots": [
+          {
+            "at": "word:how",
+            "cut": "flash",
+            "world": {
+              "kit": "terrain",
+              "params": {
+                "descentAt": "word:how"
+              }
+            },
+            "camera": [
+              {
+                "move": "orbit",
+                "at": 0.1,
+                "dur": 3.0,
+                "amount": 0.35
+              }
+            ],
+            "grade": {
+              "look": "dusk",
+              "grain": 0.2,
+              "vignette": 0.45
+            }
+          }
+        ],
+        "transitionOut": {
+          "kind": "lightLeak",
+          "hue": 210
+        }
+      }
+    },
+    {
+      "id": "knobs",
+      "type": "keypoint",
+      "eyebrow": "THE MODEL",
+      "term": "Knobs",
+      "definition": "Millions of them.",
+      "narration": "A model is just millions of knobs. Turn them right, and it works. Turn them wrong, and it's nonsense.",
+      "visual": {
+        "hero": {
+          "text": "A model is just knobs",
+          "emph": "knobs",
+          "at": 0.2
+        },
+        "world": {
+          "kit": "field",
+          "params": {}
+        },
+        "camera": [
+          {
+            "move": "pushIn",
+            "at": 0.2,
+            "dur": 5,
+            "amount": 0.25
+          }
+        ],
+        "grade": {
+          "look": "cool",
+          "grain": 0.2,
+          "vignette": 0.4
+        },
+        "motifs": [
+          {
+            "kind": "sliders",
+            "label": "loss",
+            "at": "word:knobs",
+            "dur": 4.2
+          }
+        ],
+        "transitionOut": {
+          "kind": "whip"
+        }
+      }
+    },
+    {
+      "id": "steps",
+      "type": "keypoint",
+      "eyebrow": "1847",
+      "term": "Cauchy",
+      "definition": "Feel the slope. Step downhill.",
+      "narration": "In 1847, Cauchy found the trick. Feel the slope, take a small step downhill, and repeat.",
+      "visual": {
+        "hero": {
+          "text": "Small steps downhill",
+          "emph": "downhill",
+          "at": 0.2
+        },
+        "world": {
+          "kit": "terrain",
+          "params": {}
+        },
+        "camera": [
+          {
+            "move": "pullOut",
+            "at": 0.2,
+            "dur": 5,
+            "amount": 0.25
+          }
+        ],
+        "grade": {
+          "look": "dusk",
+          "grain": 0.2,
+          "vignette": 0.45
+        },
+        "cues": [
+          {
+            "at": "word:1847",
+            "do": "eraTicker",
+            "value": "1847 \u00b7 Cauchy"
+          }
+        ],
+        "motifs": [
+          {
+            "kind": "clip",
+            "aspect": "4:3",
+            "y": 0.47,
+            "at": 0.35,
+            "width": 900,
+            "template": "descent",
+            "params": {
+              "lr": 0.3
+            }
+          }
+        ],
+        "transitionOut": {
+          "kind": "flash"
+        }
+      }
+    },
+    {
+      "id": "stepsize",
+      "type": "keypoint",
+      "eyebrow": "STEP SIZE",
+      "term": "Too big",
+      "definition": "Overshoot the bottom.",
+      "narration": "Step too small, and you crawl. Step too big, and you overshoot the bottom and the error explodes.",
+      "visual": {
+        "hero": {
+          "text": "The right step size",
+          "emph": "step",
+          "at": 0.2
+        },
+        "world": {
+          "kit": "field",
+          "params": {}
+        },
+        "camera": [
+          {
+            "move": "pushIn",
+            "at": 0.2,
+            "dur": 5,
+            "amount": 0.25
+          }
+        ],
+        "grade": {
+          "look": "cool",
+          "grain": 0.2,
+          "vignette": 0.4
+        },
+        "motifs": [
+          {
+            "kind": "clip",
+            "aspect": "4:3",
+            "y": 0.47,
+            "at": 0.35,
+            "width": 900,
+            "template": "descent",
+            "params": {
+              "lr": 1.3
+            }
+          }
+        ],
+        "transitionOut": {
+          "kind": "lightLeak",
+          "hue": 30
+        }
+      }
+    },
+    {
+      "id": "backprop",
+      "type": "keypoint",
+      "eyebrow": "1986",
+      "term": "Backpropagation",
+      "definition": "The error flows backwards.",
+      "narration": "In 1986, backpropagation sent the error backwards through the network, telling every knob which way to turn.",
+      "visual": {
+        "hero": {
+          "text": "Backpropagation",
+          "emph": "Backpropagation",
+          "at": 0.2
+        },
+        "world": {
+          "kit": "orbit",
+          "params": {}
+        },
+        "camera": [
+          {
+            "move": "crane",
+            "at": 0.2,
+            "dur": 5,
+            "amount": 0.3
+          }
+        ],
+        "grade": {
+          "look": "film",
+          "grain": 0.15,
+          "vignette": 0.3
+        },
+        "cues": [
+          {
+            "at": "word:1986",
+            "do": "eraTicker",
+            "value": "1986"
+          }
+        ],
+        "motifs": [
+          {
+            "kind": "clip",
+            "aspect": "4:3",
+            "y": 0.47,
+            "at": 0.35,
+            "width": 900,
+            "template": "network_flow",
+            "params": {
+              "direction": "backward"
+            }
+          }
+        ],
+        "transitionOut": {
+          "kind": "whip"
+        }
+      }
+    },
+    {
+      "id": "scale",
+      "type": "stat",
+      "value": "175B",
+      "label": "knobs nudged on every step",
+      "delta": "GPT-3 \u00b7 2020",
+      "narration": "GPT-3 has 175 billion of them, all nudged at once.",
+      "visual": {
+        "hero": {
+          "text": "175 billion",
+          "emph": "billion",
+          "sub": "knobs, nudged every step",
+          "at": 0.3
+        },
+        "world": {
+          "kit": "field",
+          "params": {}
+        },
+        "camera": [
+          {
+            "move": "pushIn",
+            "at": 0.2,
+            "dur": 4,
+            "amount": 0.3
+          },
+          {
+            "move": "shake",
+            "at": "word:billion",
+            "dur": 0.5,
+            "amount": 0.6
+          }
+        ],
+        "grade": {
+          "look": "cool",
+          "grain": 0.2,
+          "vignette": 0.4
+        },
+        "transitionOut": {
+          "kind": "flash"
+        }
+      }
+    },
+    {
+      "id": "attention",
+      "type": "keypoint",
+      "eyebrow": "INSIDE ChatGPT",
+      "term": "Attention",
+      "definition": "Words look back.",
+      "narration": "The same trick trains ChatGPT. Inside a transformer, every word looks back at the others.",
+      "visual": {
+        "hero": {
+          "text": "Inside ChatGPT",
+          "emph": "ChatGPT",
+          "at": 0.2
+        },
+        "world": {
+          "kit": "network",
+          "params": {}
+        },
+        "camera": [
+          {
+            "move": "pushIn",
+            "at": 0.2,
+            "dur": 5,
+            "amount": 0.25
+          }
+        ],
+        "grade": {
+          "look": "dusk",
+          "grain": 0.2,
+          "vignette": 0.45
+        },
+        "motifs": [
+          {
+            "kind": "clip",
+            "aspect": "16:9",
+            "y": 0.38,
+            "at": 0.35,
+            "width": 1000,
+            "src": "assets/5f7a2e9c916bfd5b.mp4",
+            "credit": "Transformer visuals: doorlessai/explainer-video (MIT), https://github.com/doorlessai/explainer-video",
+            "locked": true
+          }
+        ],
+        "transitionOut": {
+          "kind": "whip"
+        }
+      }
+    },
+    {
+      "id": "layers",
+      "type": "keypoint",
+      "eyebrow": "INSIDE ChatGPT",
+      "term": "Layers",
+      "definition": "Highest score wins.",
+      "narration": "Layer after layer, until it scores the next word. Billions of weights, all tuned by those same downhill steps.",
+      "visual": {
+        "hero": {
+          "text": "Layer after layer",
+          "emph": "layer",
+          "at": 0.2
+        },
+        "world": {
+          "kit": "orbit",
+          "params": {}
+        },
+        "camera": [
+          {
+            "move": "orbit",
+            "at": 0.2,
+            "dur": 6,
+            "amount": 0.3
+          }
+        ],
+        "grade": {
+          "look": "cool",
+          "grain": 0.2,
+          "vignette": 0.4
+        },
+        "motifs": [
+          {
+            "kind": "clip",
+            "aspect": "16:9",
+            "y": 0.38,
+            "at": 0.35,
+            "width": 1000,
+            "src": "assets/2c17874dce909a3e.mp4",
+            "credit": "Transformer visuals: doorlessai/explainer-video (MIT), https://github.com/doorlessai/explainer-video",
+            "locked": true
+          }
+        ],
+        "transitionOut": {
+          "kind": "lightLeak",
+          "hue": 210
+        }
+      }
+    },
+    {
+      "id": "callback",
+      "type": "keypoint",
+      "eyebrow": "THE WHOLE TRICK",
+      "term": "A ball rolling downhill",
+      "definition": "Feel the slope. Step. Repeat.",
+      "narration": "So next time a chatbot answers you, remember: underneath, it's still a ball rolling downhill.",
+      "visual": {
+        "hero": {
+          "text": "Still a ball rolling downhill",
+          "emph": "downhill",
+          "at": 0.3
+        },
+        "world": {
+          "kit": "terrain",
+          "params": {
+            "descentAt": "word:downhill"
+          }
+        },
+        "camera": [
+          {
+            "move": "pullOut",
+            "at": 0.2,
+            "dur": 4,
+            "amount": 0.35
+          }
+        ],
+        "grade": {
+          "look": "dusk",
+          "grain": 0.2,
+          "vignette": 0.45
+        },
+        "shots": [
+          {
+            "at": "word:underneath",
+            "cut": "flash",
+            "world": {
+              "kit": "orbit",
+              "params": {}
+            },
+            "camera": [
+              {
+                "move": "crane",
+                "at": 0.1,
+                "dur": 3,
+                "amount": 0.3
+              }
+            ],
+            "grade": {
+              "look": "dusk",
+              "grain": 0.2,
+              "vignette": 0.45
+            }
+          }
+        ],
+        "transitionOut": {
+          "kind": "flash"
+        }
+      }
+    },
+    {
+      "id": "cta",
+      "type": "cta",
+      "kicker": "ONE MORE THING",
+      "line1": "AI,",
+      "line2": "explained simply.",
+      "follow": "Follow",
+      "narration": "Follow for more AI, explained simply.",
+      "visual": {
+        "overlay": "pattern",
+        "backdrop": {
+          "kind": "gradient",
+          "grade": "film"
+        },
+        "grade": {
+          "look": "film",
+          "grain": 0.15,
+          "vignette": 0.3
+        }
+      }
+    }
+  ]
+}

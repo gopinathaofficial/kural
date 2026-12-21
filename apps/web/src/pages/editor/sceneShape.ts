@@ -155,7 +155,7 @@ export function sceneStyleSchema(scene: Scene): Record<string, FieldSchema> {
       .filter(([key]) => !(key in known))
       .map(([key, value]) => [key, { type: typeof value }]),
   );
-  return { ...known, ...extra };
+  return { ...known, visual: { type: "object" }, ...extra };
 }
 
 export function reelIssues(doc: { scenes: Scene[] }): string[] {

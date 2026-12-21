@@ -186,6 +186,17 @@
           "default": null,
           "title": "Duration"
         },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneVisual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "type": {
           "const": "bullets",
           "default": "bullets",
@@ -320,6 +331,17 @@
           "default": null,
           "title": "Duration"
         },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneVisual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "type": {
           "const": "codeDiff",
           "default": "codeDiff",
@@ -429,6 +451,17 @@
           ],
           "default": null,
           "title": "Duration"
+        },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneVisual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "type": {
           "const": "code",
@@ -588,6 +621,17 @@
           "default": null,
           "title": "Duration"
         },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneVisual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "type": {
           "const": "comparison",
           "default": "comparison",
@@ -739,6 +783,17 @@
           "default": null,
           "title": "Duration"
         },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneVisual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "type": {
           "const": "complexity",
           "default": "complexity",
@@ -828,6 +883,17 @@
           ],
           "default": null,
           "title": "Duration"
+        },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneVisual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "type": {
           "const": "cta",
@@ -1011,6 +1077,17 @@
           "default": null,
           "title": "Duration"
         },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneVisual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "type": {
           "const": "diagram",
           "default": "diagram",
@@ -1152,6 +1229,17 @@
           "default": null,
           "title": "Duration"
         },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneVisual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "type": {
           "const": "isolation",
           "default": "isolation",
@@ -1232,6 +1320,17 @@
           ],
           "default": null,
           "title": "Duration"
+        },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneVisual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "type": {
           "const": "keypoint",
@@ -1342,6 +1441,17 @@
           "default": null,
           "title": "Duration"
         },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneVisual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "type": {
           "const": "metaphor",
           "default": "metaphor",
@@ -1438,6 +1548,17 @@
           "default": null,
           "title": "Duration"
         },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneVisual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "type": {
           "const": "process",
           "default": "process",
@@ -1524,6 +1645,17 @@
           ],
           "default": null,
           "title": "Duration"
+        },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneVisual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "type": {
           "const": "quiz",
@@ -1624,6 +1756,17 @@
           ],
           "default": null,
           "title": "Duration"
+        },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneVisual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "type": {
           "const": "race",
@@ -1774,6 +1917,114 @@
       "title": "ReelMeta",
       "type": "object"
     },
+    "SceneVisual": {
+      "properties": {
+        "overlay": {
+          "default": "hero",
+          "enum": [
+            "hero",
+            "pattern",
+            "none"
+          ],
+          "title": "Overlay",
+          "type": "string"
+        },
+        "hero": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VisualHero"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "backdrop": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VisualBackdrop"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "world": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VisualWorld"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "camera": {
+          "items": {
+            "$ref": "#/$defs/VisualCamera"
+          },
+          "maxItems": 8,
+          "title": "Camera",
+          "type": "array"
+        },
+        "shots": {
+          "items": {
+            "$ref": "#/$defs/VisualShot"
+          },
+          "maxItems": 5,
+          "title": "Shots",
+          "type": "array"
+        },
+        "motifs": {
+          "items": {
+            "$ref": "#/$defs/VisualMotif"
+          },
+          "maxItems": 14,
+          "title": "Motifs",
+          "type": "array"
+        },
+        "cues": {
+          "items": {
+            "$ref": "#/$defs/VisualCue"
+          },
+          "maxItems": 8,
+          "title": "Cues",
+          "type": "array"
+        },
+        "grade": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VisualGrade"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "transitionOut": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VisualTransition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "locked": {
+          "default": false,
+          "title": "Locked",
+          "type": "boolean"
+        }
+      },
+      "title": "SceneVisual",
+      "type": "object"
+    },
     "StatScene": {
       "properties": {
         "id": {
@@ -1832,6 +2083,17 @@
           ],
           "default": null,
           "title": "Duration"
+        },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneVisual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "type": {
           "const": "stat",
@@ -1953,6 +2215,17 @@
           "default": null,
           "title": "Duration"
         },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneVisual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "type": {
           "const": "steps",
           "default": "steps",
@@ -2039,6 +2312,17 @@
           ],
           "default": null,
           "title": "Duration"
+        },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneVisual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "type": {
           "const": "table",
@@ -2164,6 +2448,17 @@
           ],
           "default": null,
           "title": "Duration"
+        },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneVisual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "type": {
           "const": "terminal",
@@ -2306,6 +2601,17 @@
           "default": null,
           "title": "Duration"
         },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneVisual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "type": {
           "const": "threads",
           "default": "threads",
@@ -2425,6 +2731,17 @@
           "default": null,
           "title": "Duration"
         },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneVisual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "type": {
           "const": "title",
           "default": "title",
@@ -2471,6 +2788,712 @@
         "headline"
       ],
       "title": "TitleScene",
+      "type": "object"
+    },
+    "VisualBackdrop": {
+      "properties": {
+        "kind": {
+          "default": "gradient",
+          "enum": [
+            "archive",
+            "still",
+            "clip",
+            "manim",
+            "gradient",
+            "none"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "src": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Src"
+        },
+        "depth": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Depth"
+        },
+        "matte": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Matte"
+        },
+        "query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query"
+        },
+        "source": {
+          "default": "portrait",
+          "enum": [
+            "portrait",
+            "photo"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "template": {
+          "anyOf": [
+            {
+              "enum": [
+                "descent",
+                "network_flow"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Template"
+        },
+        "params": {
+          "additionalProperties": true,
+          "title": "Params",
+          "type": "object"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seed"
+        },
+        "engine": {
+          "anyOf": [
+            {
+              "enum": [
+                "wan",
+                "ltx"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Engine"
+        },
+        "treatment": {
+          "anyOf": [
+            {
+              "enum": [
+                "kenBurns",
+                "parallax",
+                "cutout"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Treatment"
+        },
+        "grade": {
+          "anyOf": [
+            {
+              "enum": [
+                "none",
+                "film",
+                "sepia",
+                "cool",
+                "dusk"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Grade"
+        },
+        "credit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Credit"
+        },
+        "locked": {
+          "default": false,
+          "title": "Locked",
+          "type": "boolean"
+        }
+      },
+      "title": "VisualBackdrop",
+      "type": "object"
+    },
+    "VisualCamera": {
+      "properties": {
+        "move": {
+          "enum": [
+            "pushIn",
+            "pullOut",
+            "dollyZoom",
+            "orbit",
+            "crane",
+            "pan",
+            "shake",
+            "rackFocus"
+          ],
+          "title": "Move",
+          "type": "string"
+        },
+        "at": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "At"
+        },
+        "dur": {
+          "default": 2.5,
+          "exclusiveMinimum": 0,
+          "maximum": 30,
+          "title": "Dur",
+          "type": "number"
+        },
+        "amount": {
+          "default": 0.1,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Amount",
+          "type": "number"
+        }
+      },
+      "required": [
+        "move"
+      ],
+      "title": "VisualCamera",
+      "type": "object"
+    },
+    "VisualCue": {
+      "properties": {
+        "at": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "At"
+        },
+        "do": {
+          "const": "eraTicker",
+          "title": "Do",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "do"
+      ],
+      "title": "VisualCue",
+      "type": "object"
+    },
+    "VisualGrade": {
+      "properties": {
+        "look": {
+          "anyOf": [
+            {
+              "enum": [
+                "none",
+                "film",
+                "sepia",
+                "cool",
+                "dusk"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Look"
+        },
+        "grain": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Grain",
+          "type": "number"
+        },
+        "vignette": {
+          "default": 0.35,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Vignette",
+          "type": "number"
+        }
+      },
+      "title": "VisualGrade",
+      "type": "object"
+    },
+    "VisualHero": {
+      "description": "Big on-screen line that replaces the pattern card when ``overlay`` is ``hero``.",
+      "properties": {
+        "text": {
+          "maxLength": 60,
+          "title": "Text",
+          "type": "string"
+        },
+        "sub": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sub"
+        },
+        "emph": {
+          "anyOf": [
+            {
+              "maxLength": 30,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emph"
+        },
+        "at": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "At"
+        },
+        "pos": {
+          "default": "top",
+          "enum": [
+            "top",
+            "center"
+          ],
+          "title": "Pos",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "VisualHero",
+      "type": "object"
+    },
+    "VisualMotif": {
+      "description": "A small animated graphic that appears on a spoken word.\n\n``curve`` runs real gradient descent (value = learning rate), ``sliders`` wiggles a knob bank,\n``bars`` grows to ``value``, ``counter`` counts up to ``value``; ``icon`` plays a bundled Lottie icon;\n``lottie`` plays a custom full-colour Lottie (public/lottie/<icon>.json) at ``size`` px wide; ``clip`` is a glass \"diagram card\" playing a video: a Manim ``template`` (rendered on prepare) or a\nready ``src`` (e.g. an explainer-video render).",
+      "properties": {
+        "kind": {
+          "default": "icon",
+          "enum": [
+            "icon",
+            "curve",
+            "sliders",
+            "bars",
+            "counter",
+            "clip",
+            "lottie"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "icon": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Icon"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "maxLength": 24,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "maxLength": 30,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "at": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "At"
+        },
+        "dur": {
+          "anyOf": [
+            {
+              "maximum": 30,
+              "minimum": 0.8,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dur"
+        },
+        "x": {
+          "default": 0.5,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "default": 0.5,
+          "maximum": 0.62,
+          "minimum": 0.3,
+          "title": "Y",
+          "type": "number"
+        },
+        "size": {
+          "default": 300,
+          "maximum": 1060,
+          "minimum": 160,
+          "title": "Size",
+          "type": "integer"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Color"
+        },
+        "template": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Template"
+        },
+        "params": {
+          "additionalProperties": true,
+          "title": "Params",
+          "type": "object"
+        },
+        "src": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Src"
+        },
+        "aspect": {
+          "default": "4:3",
+          "enum": [
+            "4:3",
+            "16:9",
+            "1:1"
+          ],
+          "title": "Aspect",
+          "type": "string"
+        },
+        "width": {
+          "default": 1000,
+          "maximum": 1060,
+          "minimum": 400,
+          "title": "Width",
+          "type": "integer"
+        },
+        "credit": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Credit"
+        },
+        "locked": {
+          "default": false,
+          "title": "Locked",
+          "type": "boolean"
+        }
+      },
+      "title": "VisualMotif",
+      "type": "object"
+    },
+    "VisualShot": {
+      "description": "A cut inside a scene: from ``at`` (seconds or ``word:x``) this shot replaces the scene's base backdrop/world.",
+      "properties": {
+        "at": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "At"
+        },
+        "backdrop": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VisualBackdrop"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "world": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VisualWorld"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "camera": {
+          "items": {
+            "$ref": "#/$defs/VisualCamera"
+          },
+          "maxItems": 6,
+          "title": "Camera",
+          "type": "array"
+        },
+        "grade": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VisualGrade"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "cut": {
+          "default": "flash",
+          "enum": [
+            "flash",
+            "whip",
+            "none"
+          ],
+          "title": "Cut",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at"
+      ],
+      "title": "VisualShot",
+      "type": "object"
+    },
+    "VisualTransition": {
+      "properties": {
+        "kind": {
+          "default": "none",
+          "enum": [
+            "lightLeak",
+            "flash",
+            "whip",
+            "filmBurn",
+            "none"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "hue": {
+          "anyOf": [
+            {
+              "maximum": 360,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hue"
+        }
+      },
+      "title": "VisualTransition",
+      "type": "object"
+    },
+    "VisualWorld": {
+      "properties": {
+        "kit": {
+          "enum": [
+            "terrain",
+            "network",
+            "field",
+            "corridor",
+            "stack",
+            "orbit"
+          ],
+          "title": "Kit",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "title": "Params",
+          "type": "object"
+        }
+      },
+      "required": [
+        "kit"
+      ],
+      "title": "VisualWorld",
       "type": "object"
     }
   },

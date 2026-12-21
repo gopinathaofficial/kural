@@ -1,0 +1,1058 @@
+{
+ "source": "useAnimations (https://useanimations.com)",
+ "license": "MIT",
+ "attribution": "not required",
+ "icons": [
+  {
+   "id": "activity",
+   "title": "Activity",
+   "keywords": [
+    "activity",
+    "other"
+   ],
+   "category": "Other",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "zap",
+   "title": "Zap",
+   "keywords": [
+    "weather",
+    "zap"
+   ],
+   "category": "Weather",
+   "ms": 1133,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "cpu",
+   "title": "CPU",
+   "keywords": [
+    "cpu",
+    "devices"
+   ],
+   "category": "Devices",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "database",
+   "title": "Database",
+   "keywords": [
+    "database",
+    "development"
+   ],
+   "category": "Development",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "server",
+   "title": "Server",
+   "keywords": [
+    "development",
+    "server"
+   ],
+   "category": "Development",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "cloud",
+   "title": "Cloud",
+   "keywords": [
+    "cloud",
+    "weather"
+   ],
+   "category": "Weather",
+   "ms": 1600,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "code",
+   "title": "Code",
+   "keywords": [
+    "code",
+    "development"
+   ],
+   "category": "Development",
+   "ms": 1133,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "terminal",
+   "title": "Terminal",
+   "keywords": [
+    "development",
+    "terminal"
+   ],
+   "category": "Development",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "settings",
+   "title": "Settings",
+   "keywords": [
+    "action",
+    "cog",
+    "gear",
+    "preferences",
+    "settings"
+   ],
+   "category": "Action",
+   "ms": 1667,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "settings-v2",
+   "title": "Settings V2",
+   "keywords": [
+    "action",
+    "cog",
+    "gear",
+    "preferences",
+    "settings",
+    "sliders"
+   ],
+   "category": "Action",
+   "ms": 333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "trending-up",
+   "title": "Trending Up",
+   "keywords": [
+    "charts",
+    "trending",
+    "trending-up",
+    "up"
+   ],
+   "category": "Charts",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "trending-down",
+   "title": "Trending Down",
+   "keywords": [
+    "charts",
+    "down",
+    "trending",
+    "trending-down"
+   ],
+   "category": "Charts",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "target",
+   "title": "Target",
+   "keywords": [
+    "maps & location",
+    "target"
+   ],
+   "category": "Maps & location",
+   "ms": 1200,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "bar-chart",
+   "title": "Bar Chart",
+   "keywords": [
+    "bar",
+    "bar-chart",
+    "chart",
+    "charts"
+   ],
+   "category": "Charts",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "bar-chart-2",
+   "title": "Bar Chart 2",
+   "keywords": [
+    "2",
+    "bar",
+    "bar-chart-2",
+    "chart",
+    "charts"
+   ],
+   "category": "Charts",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "pie-chart",
+   "title": "Pie Chart",
+   "keywords": [
+    "chart",
+    "charts",
+    "pie",
+    "pie-chart"
+   ],
+   "category": "Charts",
+   "ms": 1133,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "layers",
+   "title": "Layers",
+   "keywords": [
+    "design & layout",
+    "layers"
+   ],
+   "category": "Design & layout",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "git-branch",
+   "title": "Git Branch",
+   "keywords": [
+    "branch",
+    "development",
+    "git",
+    "git-branch"
+   ],
+   "category": "Development",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "git-merge",
+   "title": "Git Merge",
+   "keywords": [
+    "development",
+    "git",
+    "git-merge",
+    "merge"
+   ],
+   "category": "Development",
+   "ms": 1467,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "globe",
+   "title": "Globe",
+   "keywords": [
+    "globe",
+    "maps & location"
+   ],
+   "category": "Maps & location",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "key",
+   "title": "Key",
+   "keywords": [
+    "action",
+    "key"
+   ],
+   "category": "Action",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "lock",
+   "title": "Lock / Unlock",
+   "keywords": [
+    "action",
+    "lock",
+    "password",
+    "security",
+    "unlock"
+   ],
+   "category": "Action",
+   "ms": 333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "shield",
+   "title": "Shield",
+   "keywords": [
+    "action",
+    "shield"
+   ],
+   "category": "Action",
+   "ms": 1133,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "award",
+   "title": "Award",
+   "keywords": [
+    "action",
+    "award"
+   ],
+   "category": "Action",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "star",
+   "title": "Star",
+   "keywords": [
+    "action",
+    "favorite",
+    "rating",
+    "star"
+   ],
+   "category": "Action",
+   "ms": 333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "clock",
+   "title": "Clock",
+   "keywords": [
+    "clock",
+    "other"
+   ],
+   "category": "Other",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "refresh",
+   "title": "Refresh",
+   "keywords": [
+    "action",
+    "refresh",
+    "reload",
+    "sync"
+   ],
+   "category": "Action",
+   "ms": 2000,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "repeat",
+   "title": "Repeat",
+   "keywords": [
+    "media",
+    "repeat"
+   ],
+   "category": "Media",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "rotate-cw",
+   "title": "Rotate Cw",
+   "keywords": [
+    "action",
+    "cw",
+    "rotate",
+    "rotate-cw"
+   ],
+   "category": "Action",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "infinity",
+   "title": "Infinity",
+   "keywords": [
+    "infinity",
+    "loader",
+    "loading",
+    "loop",
+    "spinner"
+   ],
+   "category": "Loading",
+   "ms": 4000,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "percent",
+   "title": "Percent",
+   "keywords": [
+    "commerce",
+    "percent"
+   ],
+   "category": "Commerce",
+   "ms": 1200,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "hash",
+   "title": "Hash",
+   "keywords": [
+    "hash",
+    "text editing"
+   ],
+   "category": "Text editing",
+   "ms": 1133,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "box",
+   "title": "Box",
+   "keywords": [
+    "box",
+    "commerce"
+   ],
+   "category": "Commerce",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "package",
+   "title": "Package",
+   "keywords": [
+    "commerce",
+    "package"
+   ],
+   "category": "Commerce",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "grid",
+   "title": "Grid",
+   "keywords": [
+    "design & layout",
+    "grid"
+   ],
+   "category": "Design & layout",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "toggle",
+   "title": "Toggle",
+   "keywords": [
+    "form",
+    "on off",
+    "switch",
+    "toggle",
+    "toggle-left",
+    "toggle-right"
+   ],
+   "category": "Form",
+   "ms": 500,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "tool",
+   "title": "Tool",
+   "keywords": [
+    "other",
+    "tool"
+   ],
+   "category": "Other",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "crosshair",
+   "title": "Crosshair",
+   "keywords": [
+    "crosshair",
+    "maps & location"
+   ],
+   "category": "Maps & location",
+   "ms": 1200,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "aperture",
+   "title": "Aperture",
+   "keywords": [
+    "aperture",
+    "media"
+   ],
+   "category": "Media",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "wifi",
+   "title": "WiFi",
+   "keywords": [
+    "devices",
+    "wifi"
+   ],
+   "category": "Devices",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "battery-charging",
+   "title": "Battery Charging",
+   "keywords": [
+    "battery",
+    "battery-charging",
+    "charging",
+    "devices"
+   ],
+   "category": "Devices",
+   "ms": 1200,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "thermometer",
+   "title": "Thermometer",
+   "keywords": [
+    "thermometer",
+    "weather"
+   ],
+   "category": "Weather",
+   "ms": 1200,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "flag",
+   "title": "Flag",
+   "keywords": [
+    "action",
+    "flag"
+   ],
+   "category": "Action",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "map-pin",
+   "title": "Map Pin",
+   "keywords": [
+    "map",
+    "map-pin",
+    "maps & location",
+    "pin"
+   ],
+   "category": "Maps & location",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "navigation",
+   "title": "Navigation",
+   "keywords": [
+    "maps & location",
+    "navigation"
+   ],
+   "category": "Maps & location",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "explore",
+   "title": "Explore",
+   "keywords": [
+    "action",
+    "compass",
+    "discover",
+    "explore"
+   ],
+   "category": "Action",
+   "ms": 833,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "download-cloud",
+   "title": "Download Cloud",
+   "keywords": [
+    "action",
+    "cloud",
+    "download",
+    "download-cloud",
+    "export",
+    "save"
+   ],
+   "category": "Action",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "upload-cloud",
+   "title": "Upload Cloud",
+   "keywords": [
+    "action",
+    "cloud",
+    "upload",
+    "upload-cloud"
+   ],
+   "category": "Action",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "send",
+   "title": "Send",
+   "keywords": [
+    "communication",
+    "send"
+   ],
+   "category": "Communication",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "check-circle",
+   "title": "Check Circle",
+   "keywords": [
+    "action",
+    "check",
+    "check-circle",
+    "circle"
+   ],
+   "category": "Action",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "alert-triangle",
+   "title": "Alert triangle",
+   "keywords": [
+    "alert",
+    "alert-triangle",
+    "alerts",
+    "attention",
+    "error",
+    "triangle",
+    "warning"
+   ],
+   "category": "Alerts",
+   "ms": 1000,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "help",
+   "title": "Help",
+   "keywords": [
+    "action",
+    "help",
+    "question",
+    "support"
+   ],
+   "category": "Action",
+   "ms": 1500,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "info",
+   "title": "Info",
+   "keywords": [
+    "about",
+    "action",
+    "info",
+    "information"
+   ],
+   "category": "Action",
+   "ms": 333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "visibility",
+   "title": "Visibility",
+   "keywords": [
+    "action",
+    "eye",
+    "eye-off",
+    "hide",
+    "password",
+    "show",
+    "visibility"
+   ],
+   "category": "Action",
+   "ms": 833,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "microphone",
+   "title": "Microphone",
+   "keywords": [
+    "audio",
+    "media",
+    "mic",
+    "mic-off",
+    "microphone",
+    "mute",
+    "record"
+   ],
+   "category": "Media",
+   "ms": 833,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "film",
+   "title": "Film",
+   "keywords": [
+    "film",
+    "media"
+   ],
+   "category": "Media",
+   "ms": 1200,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "music",
+   "title": "Music",
+   "keywords": [
+    "media",
+    "music"
+   ],
+   "category": "Media",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "book-open",
+   "title": "Book Open",
+   "keywords": [
+    "book",
+    "book-open",
+    "content",
+    "open"
+   ],
+   "category": "Content",
+   "ms": 1467,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "users",
+   "title": "Users",
+   "keywords": [
+    "account",
+    "content",
+    "person",
+    "profile",
+    "users"
+   ],
+   "category": "Content",
+   "ms": 1267,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "user",
+   "title": "User",
+   "keywords": [
+    "account",
+    "content",
+    "person",
+    "profile",
+    "user"
+   ],
+   "category": "Content",
+   "ms": 1133,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "smile",
+   "title": "Smile",
+   "keywords": [
+    "other",
+    "smile"
+   ],
+   "category": "Other",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "frown",
+   "title": "Frown",
+   "keywords": [
+    "frown",
+    "other"
+   ],
+   "category": "Other",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "thumb-up",
+   "title": "Thumb up",
+   "keywords": [
+    "action",
+    "like",
+    "thumb",
+    "thumb-up",
+    "up",
+    "upvote"
+   ],
+   "category": "Action",
+   "ms": 733,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "hard-drive",
+   "title": "Hard Drive",
+   "keywords": [
+    "devices",
+    "drive",
+    "hard",
+    "hard-drive"
+   ],
+   "category": "Devices",
+   "ms": 1200,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "monitor",
+   "title": "Monitor",
+   "keywords": [
+    "devices",
+    "monitor"
+   ],
+   "category": "Devices",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "droplet",
+   "title": "Droplet",
+   "keywords": [
+    "droplet",
+    "weather"
+   ],
+   "category": "Weather",
+   "ms": 1200,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "sunrise",
+   "title": "Sunrise",
+   "keywords": [
+    "sunrise",
+    "weather"
+   ],
+   "category": "Weather",
+   "ms": 1200,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "sun",
+   "title": "Sun",
+   "keywords": [
+    "sun",
+    "weather"
+   ],
+   "category": "Weather",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "moon",
+   "title": "Moon",
+   "keywords": [
+    "moon",
+    "weather"
+   ],
+   "category": "Weather",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "wind",
+   "title": "Wind",
+   "keywords": [
+    "weather",
+    "wind"
+   ],
+   "category": "Weather",
+   "ms": 1333,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "cloud-lightning",
+   "title": "Cloud Lightning",
+   "keywords": [
+    "cloud",
+    "cloud-lightning",
+    "lightning",
+    "weather"
+   ],
+   "category": "Weather",
+   "ms": 1200,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "divide",
+   "title": "Divide",
+   "keywords": [
+    "divide",
+    "shapes & math"
+   ],
+   "category": "Shapes & math",
+   "ms": 1133,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "loading-v2",
+   "title": "Loading V2",
+   "keywords": [
+    "loader",
+    "loading",
+    "progress",
+    "spinner"
+   ],
+   "category": "Loading",
+   "ms": 1533,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": "power",
+   "title": "Power",
+   "keywords": [
+    "action",
+    "power"
+   ],
+   "category": "Action",
+   "ms": 1133,
+   "fps": 30,
+   "w": 32,
+   "h": 32
+  }
+ ]
+}

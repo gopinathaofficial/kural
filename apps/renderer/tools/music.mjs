@@ -155,7 +155,8 @@ if (isDirectRun(import.meta.url)) {
   const timelinePath = path.join(jobDir, "timeline.json");
   if (!fs.existsSync(timelinePath)) throw new Error(`Missing ${timelinePath} (run npm run timeline first)`);
   const timeline = JSON.parse(fs.readFileSync(timelinePath, "utf8"));
-  music(timeline, jobDir).catch((err) => {
+  const cli = timeline.meta?.sfx ? import("./sfx.mjs").then((m) => m.sfx(timeline, jobDir)) : Promise.resolve();
+  cli.then(() => music(timeline, jobDir)).catch((err) => {
     console.error(err);
     process.exit(1);
   });

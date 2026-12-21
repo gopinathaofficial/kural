@@ -1,0 +1,364 @@
+{
+  "meta": {
+    "slug": "llm-learns-combo",
+    "brand": "C/",
+    "handle": "@yourhandle",
+    "category": "AI EXPLAINED",
+    "title": "How an LLM learns, in sixty seconds",
+    "hashtags": [
+      "#ai",
+      "#llm",
+      "#machinelearning",
+      "#transformers",
+      "#tech"
+    ],
+    "voice": "am_michael",
+    "speed": 1.15,
+    "theme": "dark",
+    "hook": "Every AI you've used was trained by a ball rolling downhill."
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "title",
+      "eyebrow": "HOW AI LEARNS",
+      "headline": "Gradient descent",
+      "sub": "in sixty seconds",
+      "narration": "Every AI you've ever used was trained by a ball rolling downhill. Let's open one up, in sixty seconds.",
+      "visual": {
+        "hero": {
+          "text": "A ball rolling downhill",
+          "emph": "downhill",
+          "sub": "how AI learns",
+          "at": 0.2
+        },
+        "world": {
+          "kit": "terrain",
+          "params": {
+            "descentAt": "word:downhill"
+          }
+        },
+        "camera": [
+          {
+            "move": "pushIn",
+            "at": 0.2,
+            "dur": 3.5,
+            "amount": 0.3
+          }
+        ],
+        "grade": {
+          "look": "dusk",
+          "grain": 0.2,
+          "vignette": 0.45
+        },
+        "shots": [
+          {
+            "at": "word:open",
+            "cut": "flash",
+            "world": {
+              "kit": "terrain",
+              "params": {
+                "descentAt": "word:downhill"
+              }
+            },
+            "camera": [
+              {
+                "move": "orbit",
+                "at": 0.1,
+                "dur": 3.5,
+                "amount": 0.35
+              }
+            ],
+            "grade": {
+              "look": "dusk",
+              "grain": 0.2,
+              "vignette": 0.45
+            }
+          }
+        ],
+        "transitionOut": {
+          "kind": "lightLeak",
+          "hue": 210
+        }
+      }
+    },
+    {
+      "id": "bowl",
+      "type": "keypoint",
+      "eyebrow": "THE ERROR",
+      "term": "The loss bowl",
+      "definition": "Feel the slope. Step downhill.",
+      "narration": "Picture the error as a bowl. The model feels the slope, steps downhill, and the error drops. Again, and again.",
+      "visual": {
+        "overlay": "none",
+        "backdrop": {
+          "kind": "manim",
+          "template": "descent",
+          "params": {
+            "lr": 0.3
+          }
+        },
+        "grade": {
+          "look": "film",
+          "grain": 0.15,
+          "vignette": 0.3
+        },
+        "transitionOut": {
+          "kind": "whip"
+        }
+      }
+    },
+    {
+      "id": "overshoot",
+      "type": "keypoint",
+      "eyebrow": "STEP SIZE",
+      "term": "Too big a step",
+      "definition": "Overshoot the bottom.",
+      "narration": "But take too big a step, and you overshoot the bottom. The error explodes.",
+      "visual": {
+        "overlay": "none",
+        "backdrop": {
+          "kind": "manim",
+          "template": "descent",
+          "params": {
+            "lr": 1.3
+          }
+        },
+        "grade": {
+          "look": "film",
+          "grain": 0.15,
+          "vignette": 0.3
+        },
+        "transitionOut": {
+          "kind": "flash"
+        }
+      }
+    },
+    {
+      "id": "tokens",
+      "type": "keypoint",
+      "eyebrow": "INSIDE A MODEL",
+      "term": "Tokens",
+      "definition": "Words become numbers.",
+      "narration": "Now look inside a language model. Your words become tokens, and tokens become lists of numbers.",
+      "visual": {
+        "overlay": "none",
+        "backdrop": {
+          "kind": "clip",
+          "src": "assets/1934a199bf7cc4b7.mp4",
+          "locked": true,
+          "credit": "Transformer visuals: doorlessai/explainer-video (MIT), https://github.com/doorlessai/explainer-video"
+        },
+        "grade": {
+          "look": "film",
+          "grain": 0.15,
+          "vignette": 0.3
+        },
+        "transitionOut": {
+          "kind": "lightLeak",
+          "hue": 200
+        }
+      }
+    },
+    {
+      "id": "attention",
+      "type": "keypoint",
+      "eyebrow": "SELF-ATTENTION",
+      "term": "Look back",
+      "definition": "Each word attends to the others.",
+      "narration": "Self-attention lets every word look back, so its finds river.",
+      "visual": {
+        "overlay": "none",
+        "backdrop": {
+          "kind": "clip",
+          "src": "assets/44e66ea20a1716f6.mp4",
+          "locked": true,
+          "credit": "Transformer visuals: doorlessai/explainer-video (MIT), https://github.com/doorlessai/explainer-video"
+        },
+        "grade": {
+          "look": "film",
+          "grain": 0.15,
+          "vignette": 0.3
+        },
+        "transitionOut": {
+          "kind": "whip"
+        }
+      }
+    },
+    {
+      "id": "layers",
+      "type": "keypoint",
+      "eyebrow": "LAYERS",
+      "term": "Stacked layers",
+      "definition": "Highest score wins.",
+      "narration": "Dozens of layers refine the meaning, and the last one scores every possible next word. Highest score wins.",
+      "visual": {
+        "overlay": "none",
+        "backdrop": {
+          "kind": "clip",
+          "src": "assets/4af059df5c26edd9.mp4",
+          "locked": true,
+          "credit": "Transformer visuals: doorlessai/explainer-video (MIT), https://github.com/doorlessai/explainer-video"
+        },
+        "grade": {
+          "look": "film",
+          "grain": 0.15,
+          "vignette": 0.3
+        },
+        "transitionOut": {
+          "kind": "flash"
+        }
+      }
+    },
+    {
+      "id": "learn",
+      "type": "keypoint",
+      "eyebrow": "LEARNING",
+      "term": "Backpropagation",
+      "definition": "The error flows backwards.",
+      "narration": "When the guess is wrong, the error flows backwards through the network, nudging billions of knobs, a tiny bit.",
+      "visual": {
+        "overlay": "none",
+        "backdrop": {
+          "kind": "manim",
+          "template": "network_flow",
+          "params": {
+            "direction": "backward"
+          }
+        },
+        "grade": {
+          "look": "film",
+          "grain": 0.15,
+          "vignette": 0.3
+        },
+        "transitionOut": {
+          "kind": "lightLeak",
+          "hue": 30
+        }
+      }
+    },
+    {
+      "id": "scale",
+      "type": "stat",
+      "value": "175B",
+      "label": "knobs nudged on every step",
+      "delta": "GPT-3 \u00b7 2020",
+      "narration": "GPT-3 has 175 billion of them, all nudged at once.",
+      "visual": {
+        "hero": {
+          "text": "175 billion",
+          "emph": "billion",
+          "sub": "knobs, nudged every step",
+          "at": 0.3
+        },
+        "world": {
+          "kit": "field",
+          "params": {}
+        },
+        "camera": [
+          {
+            "move": "pushIn",
+            "at": 0.2,
+            "dur": 4,
+            "amount": 0.3
+          },
+          {
+            "move": "shake",
+            "at": "word:billion",
+            "dur": 0.5,
+            "amount": 0.6
+          }
+        ],
+        "grade": {
+          "look": "cool",
+          "grain": 0.2,
+          "vignette": 0.4
+        },
+        "transitionOut": {
+          "kind": "whip"
+        }
+      }
+    },
+    {
+      "id": "callback",
+      "type": "keypoint",
+      "eyebrow": "THE WHOLE TRICK",
+      "term": "A ball rolling downhill",
+      "definition": "Feel the slope. Step. Repeat.",
+      "narration": "So next time a chatbot answers you, remember: underneath, it's still a ball rolling downhill.",
+      "visual": {
+        "hero": {
+          "text": "Still a ball rolling downhill",
+          "emph": "downhill",
+          "at": 0.3
+        },
+        "world": {
+          "kit": "terrain",
+          "params": {
+            "descentAt": "word:downhill"
+          }
+        },
+        "camera": [
+          {
+            "move": "pullOut",
+            "at": 0.2,
+            "dur": 4,
+            "amount": 0.35
+          }
+        ],
+        "grade": {
+          "look": "dusk",
+          "grain": 0.2,
+          "vignette": 0.45
+        },
+        "shots": [
+          {
+            "at": "word:underneath",
+            "cut": "flash",
+            "world": {
+              "kit": "orbit",
+              "params": {}
+            },
+            "camera": [
+              {
+                "move": "crane",
+                "at": 0.1,
+                "dur": 3,
+                "amount": 0.3
+              }
+            ],
+            "grade": {
+              "look": "dusk",
+              "grain": 0.2,
+              "vignette": 0.45
+            }
+          }
+        ],
+        "transitionOut": {
+          "kind": "flash"
+        }
+      }
+    },
+    {
+      "id": "cta",
+      "type": "cta",
+      "kicker": "ONE MORE THING",
+      "line1": "AI,",
+      "line2": "explained simply.",
+      "follow": "Follow",
+      "narration": "Follow for more AI, explained simply.",
+      "visual": {
+        "overlay": "pattern",
+        "backdrop": {
+          "kind": "gradient",
+          "grade": "film"
+        },
+        "grade": {
+          "look": "film",
+          "grain": 0.15,
+          "vignette": 0.3
+        }
+      }
+    }
+  ]
+}

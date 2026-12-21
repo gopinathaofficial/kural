@@ -7,6 +7,9 @@ import { tts } from "../tools/tts.mjs";
 import { verifyPrebuiltAudio } from "../tools/prebuilt-audio.mjs";
 import { buildTimeline } from "../tools/build-timeline.mjs";
 import { music } from "../tools/music.mjs";
+import { sfx } from "../tools/sfx.mjs";
+import { glMode } from "./gl";
+import { bakeWorlds } from "./worlds";
 import { jobDir, outputsFor, patchJob, type JobRecord } from "./jobs";
 import type { ReelDoc } from "./schema";
 
@@ -161,13 +164,26 @@ export async function runRenderJob(
       ?? (fs.existsSync(sidecar) ? JSON.parse(fs.readFileSync(sidecar, "utf8")) : undefined);
     const timeline = buildTimeline(doc, dir, {
       audioBaseUrl: `${cfg.origin.replace(/\/$/, "")}/files/jobs/${job.jobId}`,
+      assetBaseUrl: `${cfg.origin.replace(/\/$/, "")}/files/data`,
       wordTimings,
     }) as TimelineT;
     patchJob(cfg.dataDir, job.jobId, { progress: 0.28, phase: "music" });
     await music(timeline, dir);
+    if ((timeline as { meta?: { sfx?: string } }).meta?.sfx) await sfx(timeline, dir);
     fs.writeFileSync(path.join(dir, "timeline.json"), JSON.stringify(timeline, null, 2));
 
     patchJob(cfg.dataDir, job.jobId, { progress: 0.34, phase: "render" });
+    const baked = await bakeWorlds({
+      timeline: timeline as never,
+      serveUrl,
+      dataDir: cfg.dataDir,
+      origin: cfg.origin,
+      concurrency: cfg.concurrency,
+      log: (msg) => log.info(msg),
+      onProgress: (p) => patchJob(cfg.dataDir, job.jobId, { progress: 0.34 + p * 0.1, phase: "worlds" }),
+    });
+    if (baked.skipped.length) log.info(`worlds over budget, rendering live: ${baked.skipped.join(", ")}`);
+    fs.writeFileSync(path.join(dir, "timeline.json"), JSON.stringify(timeline, null, 2));
     const composition = await compositionFor(serveUrl, timeline);
     await renderMedia({
       composition,
@@ -177,11 +193,11 @@ export async function runRenderJob(
       outputLocation: path.join(dir, "reel.mp4"),
       inputProps: { timeline },
       concurrency: cfg.concurrency,
-      chromiumOptions: { gl: "swangle" },
+      chromiumOptions: { gl: glMode() },
       logLevel: "error",
       onProgress: ({ progress }) => {
         patchJob(cfg.dataDir, job.jobId, {
-          progress: Math.min(0.94, 0.34 + progress * 0.6),
+          progress: Math.min(0.94, 0.44 + progress * 0.5),
           phase: "render",
         });
       },
@@ -197,7 +213,7 @@ export async function runRenderJob(
       frame,
       inputProps: { timeline },
       imageFormat: "png",
-      chromiumOptions: { gl: "swangle" },
+      chromiumOptions: { gl: glMode() },
       logLevel: "error",
     });
     writeThumbnail(rawThumb, path.join(dir, "thumb.png"), hookText(doc, timeline));
@@ -246,7 +262,7 @@ export async function renderJobStill(
     frame,
     inputProps: { timeline },
     imageFormat: "png",
-    chromiumOptions: { gl: "swangle" },
+    chromiumOptions: { gl: glMode() },
     logLevel: "error",
   });
   return {

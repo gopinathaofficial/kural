@@ -15,6 +15,11 @@ import { Watermark } from "./chrome/Watermark";
 import { IntroSting } from "./chrome/IntroSting";
 import { OutroCard } from "./chrome/OutroCard";
 import { PATTERNS } from "./patterns";
+import { SceneFrame, hasVisual } from "./cinema/SceneFrame";
+import { TRANSITION_FRAMES, TransitionOverlay } from "./cinema/TransitionOverlay";
+import type { VisualT } from "./cinema/types";
+
+const CHROME_Z = { zIndex: 5 } as const;
 
 function audioSrc(file: string): string {
   return isRemoteSrc(file) ? file : staticFile(file);
@@ -58,11 +63,11 @@ const ReelInner: React.FC = () => {
       <GridBg />
       <ProgressBar />
 
-      <Sequence name="HeaderBar">
+      <Sequence name="HeaderBar" style={CHROME_Z}>
         <HeaderBar />
       </Sequence>
 
-      <Sequence name="Caption">
+      <Sequence name="Caption" style={CHROME_Z}>
         <Caption />
       </Sequence>
 
@@ -74,7 +79,26 @@ const ReelInner: React.FC = () => {
         if (!Pattern) return null;
         return (
           <Sequence key={sc.id} name={sc.id} from={sc.fromFrame} durationInFrames={sc.durationInFrames}>
-            <Pattern scene={sc} />
+            {hasVisual(sc) ? (
+              <SceneFrame scene={sc}>
+                <Pattern scene={sc} />
+              </SceneFrame>
+            ) : (
+              <Pattern scene={sc} />
+            )}
+          </Sequence>
+        );
+      })}
+
+      {/* cinematic cut overlays, centred on the cut so audio timing never moves */}
+      {timeline.scenes.map((sc, i) => {
+        const spec = (sc as { visual?: VisualT }).visual?.transitionOut;
+        if (!spec || spec.kind === "none" || i === timeline.scenes.length - 1) return null;
+        const cut = sc.fromFrame + sc.durationInFrames;
+        const from = Math.max(0, cut - TRANSITION_FRAMES / 2);
+        return (
+          <Sequence key={`tr-${sc.id}`} name={`Cut ${sc.id}`} from={from} durationInFrames={TRANSITION_FRAMES} style={{ zIndex: 8 }}>
+            <TransitionOverlay spec={spec} />
           </Sequence>
         );
       })}
@@ -98,10 +122,12 @@ const ReelInner: React.FC = () => {
             const total = durationInFrames / fps;
             const fadeIn = Math.min(1, t / 0.8);
             const fadeOut = Math.min(1, Math.max(0, (total - t) / 1.8));
-            return 0.5 * Math.min(fadeIn, fadeOut);
+            return 0.42 * Math.min(fadeIn, fadeOut);
           }}
         />
       ) : null}
+
+      {timeline.meta.sfx ? <Audio src={audioSrc(timeline.meta.sfx)} volume={0.95} /> : null}
 
       {outroFrames > 0 ? (
         <Sequence name="OutroCard" from={outroFrom} durationInFrames={outroFrames}>
