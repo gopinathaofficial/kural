@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "kural-manim": {
+      "command": "${userHome}/.cache/kural/manim-env/bin/python",
+      "args": ["${workspaceFolder}/apps/manim/server.py"],
+      "env": {
+        "KURAL_MANIM_BIN": "${userHome}/.cache/kural/manim-env/bin/manim",
+        "PATH": "${userHome}/.cache/kural/manim-env/bin:/usr/local/bin:/usr/bin:/bin"
+      }
+    },
+    "lottiefiles-creator": {
+      "url": "https://creator.mcp.lottiefiles.com/mcp"
+    }
+  }
+}
