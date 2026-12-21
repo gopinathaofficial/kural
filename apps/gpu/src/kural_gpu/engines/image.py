@@ -24,6 +24,16 @@ STYLE_SUFFIX = (
     "clean flat tech illustration, isometric, soft gradients, "
     "no text, high contrast, minimal"
 )
+STYLES = {
+    "flat_tech": STYLE_SUFFIX,
+    "cinematic": (
+        "cinematic film still, shallow depth of field, volumetric light, anamorphic bokeh, "
+        "dramatic color grade, 35mm grain, no text"
+    ),
+    "engraving": "antique steel engraving, cross-hatching, aged paper texture, museum archive plate, no text",
+    "macro": "macro photography, extreme close-up, crisp detail, soft studio rim light, dark background, no text",
+    "dusk_landscape": "wide dusk landscape, long shadows, purple and orange sky, atmospheric haze, epic scale, no text",
+}
 
 
 class GenerateBody(BaseModel):
@@ -33,6 +43,7 @@ class GenerateBody(BaseModel):
     height: int = 1024
     steps: int = 4
     seed: int | None = None
+    style: str | None = None
     out_path: str = Field(min_length=1)
 
 
@@ -104,7 +115,9 @@ def generate_image(body: GenerateBody) -> GenerateResponse:
     started = time.perf_counter()
     pipe, backend = load_pipeline()
     prompt = body.prompt.strip()
-    if "no text" not in prompt.lower():
+    if body.style and body.style in STYLES:
+        prompt = f"{prompt}, {STYLES[body.style]}"
+    elif "no text" not in prompt.lower():
         prompt = f"{prompt}, {STYLE_SUFFIX}"
     width = body.width
     height = body.height

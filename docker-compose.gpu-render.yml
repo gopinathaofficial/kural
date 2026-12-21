@@ -1,0 +1,16 @@
+# Opt-in: lets the renderer use the NVIDIA GPU for WebGL (Three.js) scenes.
+#   docker compose -f docker-compose.yml -f docker-compose.gpu-render.yml up -d renderer
+# Verify inside the container with: npx remotion gpu --gl=angle-egl
+# Falls back to software (swangle) when REMOTION_GL is unset.
+services:
+  renderer:
+    environment:
+      REMOTION_GL: angle-egl
+      NVIDIA_DRIVER_CAPABILITIES: all
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

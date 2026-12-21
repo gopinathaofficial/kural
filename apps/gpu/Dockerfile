@@ -63,6 +63,21 @@ RUN uv venv /venvs/image --python 3.11 \
         -r engines/image/pyproject.toml
 # --- end ws:E ---
 
+# --- ws:F (cinematic visuals) ---
+RUN uv venv /venvs/visual --python 3.11 \
+    && uv pip install --python /venvs/visual/bin/python \
+        --extra-index-url https://download.pytorch.org/whl/cu124 \
+        --index-strategy unsafe-best-match \
+        torch==2.6.0 torchvision==0.21.0 \
+        -r engines/visual/pyproject.toml
+RUN uv venv /venvs/video --python 3.11 \
+    && uv pip install --python /venvs/video/bin/python \
+        --extra-index-url https://download.pytorch.org/whl/cu124 \
+        --index-strategy unsafe-best-match \
+        torch==2.6.0 \
+        -r engines/video/pyproject.toml
+# --- end ws:F ---
+
 COPY . .
 RUN uv sync --no-dev
 

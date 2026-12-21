@@ -1,0 +1,19 @@
+[project]
+name = "kural-gpu-video"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "diffusers>=0.35",
+    "transformers>=4.46",
+    "accelerate>=1.0",
+    "sentencepiece>=0.2",
+    "protobuf>=5.0",
+    "ftfy>=6.2",
+    "imageio[ffmpeg]>=2.34",
+    "opencv-python-headless>=4.9",
+    "pillow>=10.0",
+    "safetensors>=0.4",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pydantic>=2.8",
+]

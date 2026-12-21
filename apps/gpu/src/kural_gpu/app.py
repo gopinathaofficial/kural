@@ -14,14 +14,17 @@ from pydantic import BaseModel
 from kural_gpu.manager import EngineManager
 from kural_gpu.protocol import (
     AlignRequest,
+    DepthRequest,
     DenoiseRequest,
     EmbedRequest,
     EnrollRequest,
     FacesRequest,
     GenerateImageRequest,
+    MatteRequest,
     SimilarityRequest,
     SynthesizeRequest,
     TranscribeRequest,
+    VideoRequest,
 )
 from kural_gpu.queue import JobQueue
 
@@ -238,3 +241,19 @@ async def image_generate(body: GenerateImageRequest) -> dict[str, Any]:
     return await _enqueue(
         "image.generate", 2, lambda: manager.call("image", "/image/generate", payload)
     )
+
+
+@app.post("/image/depth")
+async def image_depth(body: DepthRequest) -> dict[str, Any]:
+    return await _enqueue("image.depth", 2, lambda: manager.call("depth", "/image/depth", body.model_dump()))
+
+
+@app.post("/image/matte")
+async def image_matte(body: MatteRequest) -> dict[str, Any]:
+    return await _enqueue("image.matte", 2, lambda: manager.call("matte", "/image/matte", body.model_dump()))
+
+
+@app.post("/video/generate")
+async def video_generate(body: VideoRequest) -> dict[str, Any]:
+    # Lowest priority: clips take minutes and must never starve voice or captions.
+    return await _enqueue("video.generate", 3, lambda: manager.call("video", "/video/generate", body.model_dump(), timeout_s=2400.0))

@@ -51,6 +51,24 @@ ENGINES: dict[str, dict[str, Any]] = {
         "vram_mb": 8000,
         "gpu": True,
     },
+    "depth": {
+        "venv": "/venvs/visual",
+        "module": "kural_gpu.engines.depth",
+        "vram_mb": 1500,
+        "gpu": True,
+    },
+    "matte": {
+        "venv": "/venvs/visual",
+        "module": "kural_gpu.engines.matte",
+        "vram_mb": 3000,
+        "gpu": True,
+    },
+    "video": {
+        "venv": "/venvs/video",
+        "module": "kural_gpu.engines.video",
+        "vram_mb": 10000,
+        "gpu": True,
+    },
 }
 
 

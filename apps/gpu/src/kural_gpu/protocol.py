@@ -115,7 +115,28 @@ class GenerateImageRequest(BaseModel):
     height: int = 1024
     steps: int = 4
     seed: int | None = None
+    style: str | None = None
     out_path: str
+
+
+class DepthRequest(BaseModel):
+    path: str
+    out_path: str
+
+
+class MatteRequest(BaseModel):
+    path: str
+    out_path: str
+
+
+class VideoRequest(BaseModel):
+    engine: Literal["wan", "ltx"] = "ltx"
+    prompt: str
+    image_path: str
+    seed: int | None = None
+    seconds: float = 5.0
+    out_path: str
+    upscale: bool = True
 
 
 class JobRecord(BaseModel):
