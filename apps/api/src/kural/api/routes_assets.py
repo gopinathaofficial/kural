@@ -16,11 +16,11 @@ from kural.api.contracts import AssetOut, ExportOut, JobIdOut, VersionOut
 from kural.api.project_creation import CreationKey
 from kural.assets.schema import RENDERABLE_FORMATS, TEXT_FORMATS, parse_asset_doc
 from kural.assets.validate.platform import validate
-from kural.reel.schema import require_valid_reel
 from kural.db.models import Asset, AssetVersion, Job, Run
 from kural.db.session import session_scope
 from kural.jobs.service import create_job
 from kural.queue import notify_work
+from kural.reel.schema import require_valid_reel
 
 router = APIRouter(tags=["assets"])
 

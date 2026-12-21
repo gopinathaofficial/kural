@@ -298,3 +298,43 @@ def test_validate_rejects_generated_metaphor() -> None:
     )
     assert result["reel_valid"] is False
     assert any("metaphor" in err for err in result["validate_errors"])
+
+
+def _visual_doc(visual: dict) -> dict:
+    scenes = [
+        {"id": "t", "type": "title", "narration": "A ball rolls down.", "headline": "H"},
+        {
+            "id": "k",
+            "type": "keypoint",
+            "narration": "In 1847 Cauchy wrote it down.",
+            "term": "T",
+            "definition": "D",
+            "visual": visual,
+        },
+        {"id": "s", "type": "stat", "narration": "Big.", "value": "1", "label": "L"},
+        {"id": "b", "type": "bullets", "narration": "Points.", "title": "P", "items": [{"label": "a", "text": "b"}]},
+        {"id": "c", "type": "cta", "narration": "Follow.", "line1": "a", "line2": "b"},
+    ]
+    return {
+        "meta": {"slug": "v", "brand": "C/", "handle": "@h", "category": "X", "title": "T", "hashtags": []},
+        "scenes": scenes,
+    }
+
+
+def test_visual_block_accepts_valid_anchors() -> None:
+    from kural.reel.schema import ReelDoc
+
+    doc = ReelDoc.model_validate(
+        _visual_doc({"camera": [{"move": "pushIn", "at": "word:Cauchy"}], "cues": [{"at": "word:1847", "do": "eraTicker", "value": "1847"}]})
+    )
+    assert doc.scenes[1].visual is not None
+
+
+def test_visual_block_rejects_unknown_anchor() -> None:
+    import pytest
+    from pydantic import ValidationError
+
+    from kural.reel.schema import ReelDoc
+
+    with pytest.raises(ValidationError):
+        ReelDoc.model_validate(_visual_doc({"camera": [{"move": "pushIn", "at": "word:missing"}]}))

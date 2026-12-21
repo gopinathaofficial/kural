@@ -1,0 +1,613 @@
+{
+ "license": "MIT",
+ "source": "useAnimations",
+ "icons": [
+  {
+   "id": "activity",
+   "keywords": [
+    "activity",
+    "other"
+   ]
+  },
+  {
+   "id": "zap",
+   "keywords": [
+    "weather",
+    "zap"
+   ]
+  },
+  {
+   "id": "cpu",
+   "keywords": [
+    "cpu",
+    "devices"
+   ]
+  },
+  {
+   "id": "database",
+   "keywords": [
+    "database",
+    "development"
+   ]
+  },
+  {
+   "id": "server",
+   "keywords": [
+    "development",
+    "server"
+   ]
+  },
+  {
+   "id": "cloud",
+   "keywords": [
+    "cloud",
+    "weather"
+   ]
+  },
+  {
+   "id": "code",
+   "keywords": [
+    "code",
+    "development"
+   ]
+  },
+  {
+   "id": "terminal",
+   "keywords": [
+    "development",
+    "terminal"
+   ]
+  },
+  {
+   "id": "settings",
+   "keywords": [
+    "action",
+    "cog",
+    "gear",
+    "preferences",
+    "settings"
+   ]
+  },
+  {
+   "id": "settings-v2",
+   "keywords": [
+    "action",
+    "cog",
+    "gear",
+    "preferences",
+    "settings",
+    "sliders"
+   ]
+  },
+  {
+   "id": "trending-up",
+   "keywords": [
+    "charts",
+    "trending",
+    "trending-up",
+    "up"
+   ]
+  },
+  {
+   "id": "trending-down",
+   "keywords": [
+    "charts",
+    "down",
+    "trending",
+    "trending-down"
+   ]
+  },
+  {
+   "id": "target",
+   "keywords": [
+    "maps & location",
+    "target"
+   ]
+  },
+  {
+   "id": "bar-chart",
+   "keywords": [
+    "bar",
+    "bar-chart",
+    "chart",
+    "charts"
+   ]
+  },
+  {
+   "id": "bar-chart-2",
+   "keywords": [
+    "2",
+    "bar",
+    "bar-chart-2",
+    "chart",
+    "charts"
+   ]
+  },
+  {
+   "id": "pie-chart",
+   "keywords": [
+    "chart",
+    "charts",
+    "pie",
+    "pie-chart"
+   ]
+  },
+  {
+   "id": "layers",
+   "keywords": [
+    "design & layout",
+    "layers"
+   ]
+  },
+  {
+   "id": "git-branch",
+   "keywords": [
+    "branch",
+    "development",
+    "git",
+    "git-branch"
+   ]
+  },
+  {
+   "id": "git-merge",
+   "keywords": [
+    "development",
+    "git",
+    "git-merge",
+    "merge"
+   ]
+  },
+  {
+   "id": "globe",
+   "keywords": [
+    "globe",
+    "maps & location"
+   ]
+  },
+  {
+   "id": "key",
+   "keywords": [
+    "action",
+    "key"
+   ]
+  },
+  {
+   "id": "lock",
+   "keywords": [
+    "action",
+    "lock",
+    "password",
+    "security",
+    "unlock"
+   ]
+  },
+  {
+   "id": "shield",
+   "keywords": [
+    "action",
+    "shield"
+   ]
+  },
+  {
+   "id": "award",
+   "keywords": [
+    "action",
+    "award"
+   ]
+  },
+  {
+   "id": "star",
+   "keywords": [
+    "action",
+    "favorite",
+    "rating",
+    "star"
+   ]
+  },
+  {
+   "id": "clock",
+   "keywords": [
+    "clock",
+    "other"
+   ]
+  },
+  {
+   "id": "refresh",
+   "keywords": [
+    "action",
+    "refresh",
+    "reload",
+    "sync"
+   ]
+  },
+  {
+   "id": "repeat",
+   "keywords": [
+    "media",
+    "repeat"
+   ]
+  },
+  {
+   "id": "rotate-cw",
+   "keywords": [
+    "action",
+    "cw",
+    "rotate",
+    "rotate-cw"
+   ]
+  },
+  {
+   "id": "infinity",
+   "keywords": [
+    "infinity",
+    "loader",
+    "loading",
+    "loop",
+    "spinner"
+   ]
+  },
+  {
+   "id": "percent",
+   "keywords": [
+    "commerce",
+    "percent"
+   ]
+  },
+  {
+   "id": "hash",
+   "keywords": [
+    "hash",
+    "text editing"
+   ]
+  },
+  {
+   "id": "box",
+   "keywords": [
+    "box",
+    "commerce"
+   ]
+  },
+  {
+   "id": "package",
+   "keywords": [
+    "commerce",
+    "package"
+   ]
+  },
+  {
+   "id": "grid",
+   "keywords": [
+    "design & layout",
+    "grid"
+   ]
+  },
+  {
+   "id": "toggle",
+   "keywords": [
+    "form",
+    "on off",
+    "switch",
+    "toggle",
+    "toggle-left",
+    "toggle-right"
+   ]
+  },
+  {
+   "id": "tool",
+   "keywords": [
+    "other",
+    "tool"
+   ]
+  },
+  {
+   "id": "crosshair",
+   "keywords": [
+    "crosshair",
+    "maps & location"
+   ]
+  },
+  {
+   "id": "aperture",
+   "keywords": [
+    "aperture",
+    "media"
+   ]
+  },
+  {
+   "id": "wifi",
+   "keywords": [
+    "devices",
+    "wifi"
+   ]
+  },
+  {
+   "id": "battery-charging",
+   "keywords": [
+    "battery",
+    "battery-charging",
+    "charging",
+    "devices"
+   ]
+  },
+  {
+   "id": "thermometer",
+   "keywords": [
+    "thermometer",
+    "weather"
+   ]
+  },
+  {
+   "id": "flag",
+   "keywords": [
+    "action",
+    "flag"
+   ]
+  },
+  {
+   "id": "map-pin",
+   "keywords": [
+    "map",
+    "map-pin",
+    "maps & location",
+    "pin"
+   ]
+  },
+  {
+   "id": "navigation",
+   "keywords": [
+    "maps & location",
+    "navigation"
+   ]
+  },
+  {
+   "id": "explore",
+   "keywords": [
+    "action",
+    "compass",
+    "discover",
+    "explore"
+   ]
+  },
+  {
+   "id": "download-cloud",
+   "keywords": [
+    "action",
+    "cloud",
+    "download",
+    "download-cloud",
+    "export",
+    "save"
+   ]
+  },
+  {
+   "id": "upload-cloud",
+   "keywords": [
+    "action",
+    "cloud",
+    "upload",
+    "upload-cloud"
+   ]
+  },
+  {
+   "id": "send",
+   "keywords": [
+    "communication",
+    "send"
+   ]
+  },
+  {
+   "id": "check-circle",
+   "keywords": [
+    "action",
+    "check",
+    "check-circle",
+    "circle"
+   ]
+  },
+  {
+   "id": "alert-triangle",
+   "keywords": [
+    "alert",
+    "alert-triangle",
+    "alerts",
+    "attention",
+    "error",
+    "triangle",
+    "warning"
+   ]
+  },
+  {
+   "id": "help",
+   "keywords": [
+    "action",
+    "help",
+    "question",
+    "support"
+   ]
+  },
+  {
+   "id": "info",
+   "keywords": [
+    "about",
+    "action",
+    "info",
+    "information"
+   ]
+  },
+  {
+   "id": "visibility",
+   "keywords": [
+    "action",
+    "eye",
+    "eye-off",
+    "hide",
+    "password",
+    "show",
+    "visibility"
+   ]
+  },
+  {
+   "id": "microphone",
+   "keywords": [
+    "audio",
+    "media",
+    "mic",
+    "mic-off",
+    "microphone",
+    "mute",
+    "record"
+   ]
+  },
+  {
+   "id": "film",
+   "keywords": [
+    "film",
+    "media"
+   ]
+  },
+  {
+   "id": "music",
+   "keywords": [
+    "media",
+    "music"
+   ]
+  },
+  {
+   "id": "book-open",
+   "keywords": [
+    "book",
+    "book-open",
+    "content",
+    "open"
+   ]
+  },
+  {
+   "id": "users",
+   "keywords": [
+    "account",
+    "content",
+    "person",
+    "profile",
+    "users"
+   ]
+  },
+  {
+   "id": "user",
+   "keywords": [
+    "account",
+    "content",
+    "person",
+    "profile",
+    "user"
+   ]
+  },
+  {
+   "id": "smile",
+   "keywords": [
+    "other",
+    "smile"
+   ]
+  },
+  {
+   "id": "frown",
+   "keywords": [
+    "frown",
+    "other"
+   ]
+  },
+  {
+   "id": "thumb-up",
+   "keywords": [
+    "action",
+    "like",
+    "thumb",
+    "thumb-up",
+    "up",
+    "upvote"
+   ]
+  },
+  {
+   "id": "hard-drive",
+   "keywords": [
+    "devices",
+    "drive",
+    "hard",
+    "hard-drive"
+   ]
+  },
+  {
+   "id": "monitor",
+   "keywords": [
+    "devices",
+    "monitor"
+   ]
+  },
+  {
+   "id": "droplet",
+   "keywords": [
+    "droplet",
+    "weather"
+   ]
+  },
+  {
+   "id": "sunrise",
+   "keywords": [
+    "sunrise",
+    "weather"
+   ]
+  },
+  {
+   "id": "sun",
+   "keywords": [
+    "sun",
+    "weather"
+   ]
+  },
+  {
+   "id": "moon",
+   "keywords": [
+    "moon",
+    "weather"
+   ]
+  },
+  {
+   "id": "wind",
+   "keywords": [
+    "weather",
+    "wind"
+   ]
+  },
+  {
+   "id": "cloud-lightning",
+   "keywords": [
+    "cloud",
+    "cloud-lightning",
+    "lightning",
+    "weather"
+   ]
+  },
+  {
+   "id": "divide",
+   "keywords": [
+    "divide",
+    "shapes & math"
+   ]
+  },
+  {
+   "id": "loading-v2",
+   "keywords": [
+    "loader",
+    "loading",
+    "progress",
+    "spinner"
+   ]
+  },
+  {
+   "id": "power",
+   "keywords": [
+    "action",
+    "power"
+   ]
+  }
+ ]
+}

@@ -67,9 +67,9 @@ class GpuClient:
             payload = resp.json()
         return payload if isinstance(payload, dict) else {}
 
-    async def _post(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
+    async def _post(self, path: str, body: dict[str, Any], timeout_s: float | None = None) -> dict[str, Any]:  # noqa: E501
         await self._track(path, "running", 0.1)
-        async with httpx.AsyncClient(timeout=self.timeout_s) as client:
+        async with httpx.AsyncClient(timeout=timeout_s or self.timeout_s) as client:
             resp = await client.post(f"{self.base_url}{path}", json=body)
             resp.raise_for_status()
             payload = resp.json()
@@ -190,6 +190,7 @@ class GpuClient:
         height: int,
         steps: int = 4,
         seed: int | None = None,
+        style: str | None = None,
         out_path: str,
     ) -> dict[str, Any]:
         if self.fake:
@@ -204,7 +205,46 @@ class GpuClient:
         }
         if seed is not None:
             body["seed"] = seed
+        if style:
+            body["style"] = style
         return await self._post("/image/generate", body)
+
+    async def depth_map(self, *, path: str, out_path: str) -> dict[str, Any]:
+        if self.fake:
+            _write_gradient_png(out_path, 256, 256)
+            return {"out_path": out_path, "ms": 1}
+        return await self._post("/image/depth", {"path": path, "out_path": out_path})
+
+    async def matte(self, *, path: str, out_path: str) -> dict[str, Any]:
+        if self.fake:
+            _write_gradient_png(out_path, 256, 256)
+            return {"out_path": out_path, "ms": 1}
+        return await self._post("/image/matte", {"path": path, "out_path": out_path})
+
+    async def generate_video(
+        self,
+        *,
+        engine: str,
+        prompt: str,
+        image_path: str,
+        out_path: str,
+        seed: int | None = None,
+        seconds: float = 5.0,
+    ) -> dict[str, Any]:
+        if self.fake:
+            Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+            Path(out_path).write_bytes(b"fake-video")  # noqa: ASYNC240
+            return {"out_path": out_path, "ms": 1, "engine": engine}
+        body: dict[str, Any] = {
+            "engine": engine,
+            "prompt": prompt,
+            "image_path": image_path,
+            "out_path": out_path,
+            "seconds": seconds,
+        }
+        if seed is not None:
+            body["seed"] = seed
+        return await self._post("/video/generate", body, timeout_s=2700.0)
 
 
 def _fake_embedding(text: str, dim: int) -> list[float]:

@@ -246,6 +246,8 @@ def default_fake_responses() -> dict[str, Any]:
             },
         },
         "scene_regen": FAKE_REEL["scenes"][2],
+        "beat_analyzer": {"scenes": []},
+        "shot_planner": {"shots": []},
     }
 
 

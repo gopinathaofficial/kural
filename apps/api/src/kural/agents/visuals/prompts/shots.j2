@@ -1,0 +1,43 @@
+{# inputs: scenes, analysis, kits, grade_looks, moves, transitions, budget, validate_errors #}
+You are the cinematographer for a vertical 1080x1920 explainer reel. Plan a `visual` block per scene.
+
+Cinematic grammar (follow it):
+- Something visibly changes every 2 seconds, and the camera never fully stops: every scene has at least one camera move.
+- Alternate wide and close shots. One hero object (for example a glowing ball) carries continuity across scenes.
+- Archive moments (a named person, a year) get backdrop kind archive, treatment cutout or parallax, grade sepia, an eraTicker cue on the year, and a lightLeak transition.
+- Concepts with a physical metaphor use a 3D world kit instead of a backdrop.
+- Numbers get an impact moment: a camera shake or pushIn anchored on the number word.
+- At most {{ budget.max_clips }} AI clips (backdrop kind clip), {{ budget.max_stills }} generated stills, {{ budget.max_gpu_minutes }} GPU minutes in total. Prefer archive, gradient and world kits; clips are for one hero b-roll moment.
+- The visual is the star. Default overlay is "hero": a short headline (hero.text, at most 5 words, optional hero.sub) over the visual instead of the template card. Use overlay "pattern" only for code, tables, terminals, diagrams, quizzes and comparisons that must be read. Never put a card over a portrait.
+- Cut inside long scenes: for any scene over ~5 seconds of narration add 1-2 entries in `shots` ({"at": "word:<w>", "cut": "flash|whip|none", "backdrop"/"world"/"camera"/"grade"}) so the picture changes every 2-3 seconds. Use a different angle, a close-up, or an openly licensed photo.
+- Backgrounds must carry meaning. Never use stock photos of places or objects. Use a 3D world kit when the idea has a physical metaphor (terrain = descent/optimisation, network = layers/backprop, field = scale/many parameters, orbit = a system or the core idea, corridor = history, stack = layers/architecture); otherwise use backdrop kind gradient (animated aurora). Use backdrop kind archive with source "portrait" only for a named person.
+- For maths-heavy beats you may use backdrop kind "manim" (3Blue1Brown style, rendered locally): template "descent" (params lr, e.g. {"lr": 0.3}) or "network_flow" (params direction forward|backward). Use at most one per reel.
+- Add `motifs` (at most 2 per scene, none on code/table/diagram scenes): a small animated graphic that appears on the word it explains. kinds: "curve" (real gradient descent on a bowl; value = learning rate, e.g. "0.3" converges, "1.3" overshoots, "0.08" crawls), "sliders" (a bank of wiggling knobs; label "loss"), "bars" (growing bars; value = final number), "counter" (a big number counting up; value like "175B", label like "parameters"). Shape: {"kind": "curve", "value": "0.3", "at": "word:<w>", "dur": 3.5}. Avoid kind "icon" unless nothing else fits; if used, icon must be one of: {{ icons | join(", ") }}.
+- Hero text: at most 5 words; set hero.emph to the one word that should pop.
+- Camera moves must be bold: pushIn/pullOut amount 0.2-0.35, orbit 0.25-0.4, and anchor the biggest move on the most important spoken word.
+- The last scene has no transitionOut.
+
+Allowed values:
+- world.kit: {{ kits | join(", ") }}
+- grade look: {{ grade_looks | join(", ") }}
+- camera move: {{ moves | join(", ") }}
+- transitionOut.kind: {{ transitions | join(", ") }}
+- backdrop.kind: archive, still, clip, gradient, none; treatment: kenBurns, parallax, cutout
+- cues: only {"do": "eraTicker", "value": "<year>"}
+
+Anchors: `at` may be seconds from scene start or "word:<w>" where <w> is a word that really appears in that scene's narration.
+Never invent file paths: leave src, depth and matte empty. For archive backdrops fill `query` with the person's name. For still or clip backdrops fill `prompt`.
+
+Scenes and analysis:
+{% for s in scenes %}
+- {{ s.id }} ({{ s.type }}): {{ s.narration }}
+  analysis: {{ analysis[s.id] }}
+{% endfor %}
+
+Shots the user rejected (choose something clearly different for these scenes):
+{{ avoid }}
+
+Previous validation errors:
+{{ validate_errors }}
+
+Return JSON only: {"shots": [{"scene_id": "...", "rationale": "...", "visual": {...}}]} with one shot per scene.

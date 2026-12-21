@@ -15,15 +15,16 @@ from kural.agents.pack.fakes import (
     FAKE_CAROUSEL,
     FAKE_IMAGE_POST,
     FAKE_LINKEDIN,
-    FAKE_THUMB,
     FAKE_THREAD,
+    FAKE_THUMB,
     FAKE_YT,
 )
 from kural.db import session as db
 from kural.db.models import Asset, AssetVersion, Project
 from kural.llm.defaults import FAKE_REEL
 from tests.unit.test_studio_creation import studio as studio
-from tests.unit.test_studio_milestones import _draft, studio_app as studio_app
+from tests.unit.test_studio_milestones import _draft
+from tests.unit.test_studio_milestones import studio_app as studio_app
 
 PNG = (
     b"\x89PNG\r\n\x1a\n"

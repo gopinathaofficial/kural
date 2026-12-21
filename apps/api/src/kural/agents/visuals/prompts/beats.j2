@@ -1,0 +1,13 @@
+{# inputs: scenes [{id, type, narration}] #}
+Analyze each scene of this short vertical explainer reel for visual direction.
+For every scene return: people (named historical or real people), entities (places, organisations,
+products), concepts (technical ideas), actions (physical verbs such as rolls, falls, grows), numbers
+(years and quantities exactly as spoken) and tone (calm, tense, wonder, urgent, playful).
+Use only words that appear in the scene narration.
+
+Scenes:
+{% for s in scenes %}
+- {{ s.id }} ({{ s.type }}): {{ s.narration }}
+{% endfor %}
+
+Return JSON only: {"scenes": [{"scene_id": "...", "people": [], "entities": [], "concepts": [], "actions": [], "numbers": [], "tone": "calm"}]}

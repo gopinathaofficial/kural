@@ -209,6 +209,29 @@ def _maybe_prebuilt_voice(
     return updated
 
 
+def _prepare_visuals(deps: PipelineDeps, reel: dict[str, Any], render_id: str) -> dict[str, Any]:
+    """Fetch and generate the approved shot list's assets. A failure keeps the reel renderable."""
+    scenes = reel.get("scenes") or []
+    if not any(((s.get("visual") or {}).get("backdrop") or {}).get("kind") in
+               {"archive", "still", "clip"} for s in scenes):
+        return reel
+    import asyncio
+
+    from kural.gpu.client import GpuClient
+    from kural.visuals.prepare import prepare_visuals
+
+    try:
+        prepared, report = asyncio.run(prepare_visuals(
+            reel, data_dir=deps.settings.data_dir, gpu=GpuClient(),
+        ))
+    except Exception:
+        logging.getLogger(__name__).exception("visual asset preparation failed for %s", render_id)
+        return reel
+    for note in report.notes:
+        logging.getLogger(__name__).info("visuals %s: %s", render_id, note)
+    return prepared
+
+
 def _render(state: PipelineState, deps: PipelineDeps) -> dict[str, Any]:
     run_id = state["run_id"]
     render_id = state["render_id"]
@@ -230,6 +253,7 @@ def _render(state: PipelineState, deps: PipelineDeps) -> dict[str, Any]:
     reel = inject_active_brand(deps.session, reel)
     # --- ws:A ---
     ReelDoc.model_validate(reel)
+    reel = _prepare_visuals(deps, reel, render_id)
     # --- ws:C ---
     reel = _maybe_prebuilt_voice(deps, reel, render_id)
     # --- end ws:C ---

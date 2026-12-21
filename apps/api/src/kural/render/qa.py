@@ -77,8 +77,22 @@ def run_qa(
     else:
         checks.append(_layout_check(mp4_path, stills))
 
+    if timeline and _has_visuals(timeline):
+        checks.extend(_visual_checks(mp4_path, stills))
+
     passed = all(bool(item["passed"]) for item in checks)
     return {"passed": passed, "checks": checks, "probe": probe, "loudness": loudness}
+
+
+def _has_visuals(timeline: dict[str, Any]) -> bool:
+    return any(isinstance(s, dict) and s.get("visual") for s in timeline.get("scenes", []))
+
+
+def _visual_checks(mp4_path: Path, stills: list[Path] | None) -> list[dict[str, Any]]:
+    from kural.visuals.qa import check_stills
+
+    frames = list(stills or []) or _extract_stills(mp4_path)
+    return [check_stills(frames)] if frames else []
 
 
 def _probe(path: Path) -> dict[str, Any]:

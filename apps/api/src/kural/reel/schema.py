@@ -196,6 +196,164 @@ class BulletItem(BaseModel):
 EmotionName = Literal["neutral", "excited", "curious", "serious", "playful", "emphatic"]
 
 
+GradeLook = Literal["none", "film", "sepia", "cool", "dusk"]
+WorldKit = Literal["terrain", "network", "field", "corridor", "stack", "orbit"]
+CameraMove = Literal["pushIn", "pullOut", "dollyZoom", "orbit", "crane", "pan", "shake", "rackFocus"]  # noqa: E501
+CueName = Literal["eraTicker"]
+TransitionKind = Literal["lightLeak", "flash", "whip", "filmBurn", "none"]
+
+
+class VisualBackdrop(BaseModel):
+    kind: Literal["archive", "still", "clip", "manim", "gradient", "none"] = "gradient"
+    src: str | None = None
+    depth: str | None = None
+    matte: str | None = None
+    query: str | None = None
+    # archive only: "portrait" = the Wikidata main image of a person/thing, "photo" = a Commons search for a concept.
+    source: Literal["portrait", "photo"] = "portrait"
+    # manim: a parametric 3Blue1Brown-style clip (descent, network_flow), rendered locally before the reel renders.
+    template: Literal["descent", "network_flow"] | None = None
+    params: dict[str, Any] = Field(default_factory=dict)
+    prompt: str | None = None
+    seed: int | None = None
+    engine: Literal["wan", "ltx"] | None = None
+    treatment: Literal["kenBurns", "parallax", "cutout"] | None = None
+    grade: GradeLook | None = None
+    credit: str | None = None
+    locked: bool = False
+
+
+class VisualWorld(BaseModel):
+    kit: WorldKit
+    params: dict[str, Any] = Field(default_factory=dict)
+
+
+class VisualCamera(BaseModel):
+    move: CameraMove
+    at: float | str | None = None
+    dur: float = Field(default=2.5, gt=0, le=30)
+    amount: float = Field(default=0.1, ge=0, le=1)
+
+
+class VisualCue(BaseModel):
+    at: float | str | None = None
+    do: CueName
+    value: str | None = None
+
+
+class VisualGrade(BaseModel):
+    look: GradeLook | None = None
+    grain: float = Field(default=0.0, ge=0, le=1)
+    vignette: float = Field(default=0.35, ge=0, le=1)
+
+
+class VisualTransition(BaseModel):
+    kind: TransitionKind = "none"
+    hue: float | None = Field(default=None, ge=0, le=360)
+
+
+class VisualHero(BaseModel):
+    """Big on-screen line that replaces the pattern card when ``overlay`` is ``hero``."""
+
+    text: str = Field(max_length=60)
+    sub: str | None = Field(default=None, max_length=80)
+    emph: str | None = Field(default=None, max_length=30)  # the word that pops in the accent colour
+    at: float | str | None = None
+    pos: Literal["top", "center"] = "top"
+
+
+Overlay = Literal["hero", "pattern", "none"]
+
+
+MotifKind = Literal["icon", "curve", "sliders", "bars", "counter", "clip", "lottie"]
+
+
+class VisualMotif(BaseModel):
+    """A small animated graphic that appears on a spoken word.
+
+    ``curve`` runs real gradient descent (value = learning rate), ``sliders`` wiggles a knob bank,
+    ``bars`` grows to ``value``, ``counter`` counts up to ``value``; ``icon`` plays a bundled Lottie icon;
+    ``lottie`` plays a custom full-colour Lottie (public/lottie/<icon>.json) at ``size`` px wide; ``clip`` is a glass "diagram card" playing a video: a Manim ``template`` (rendered on prepare) or a
+    ready ``src`` (e.g. an explainer-video render).
+    """
+
+    kind: MotifKind = "icon"
+    icon: str | None = Field(default=None, max_length=40)
+    value: str | None = Field(default=None, max_length=24)
+    label: str | None = Field(default=None, max_length=30)
+    at: float | str | None = None
+    dur: float | None = Field(default=None, ge=0.8, le=30)
+    x: float = Field(default=0.5, ge=0, le=1)
+    y: float = Field(default=0.5, ge=0.3, le=0.62)
+    size: int = Field(default=300, ge=160, le=1060)
+    color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
+    # clip cards
+    template: str | None = Field(default=None, max_length=40)
+    params: dict[str, Any] = Field(default_factory=dict)
+    src: str | None = Field(default=None, max_length=300)
+    aspect: Literal["4:3", "16:9", "1:1"] = "4:3"
+    width: int = Field(default=1000, ge=400, le=1060)
+    credit: str | None = Field(default=None, max_length=200)
+    locked: bool = False
+
+    @model_validator(mode="after")
+    def _needs(self) -> "VisualMotif":
+        if self.kind in {"icon", "lottie"} and not self.icon:
+            raise ValueError(f"motif kind {self.kind} needs an icon id")
+        if self.kind == "clip" and not (self.template or self.src):
+            raise ValueError("motif kind clip needs a template or a src")
+        return self
+
+
+class VisualShot(BaseModel):
+    """A cut inside a scene: from ``at`` (seconds or ``word:x``) this shot replaces the scene's base backdrop/world."""
+
+    at: float | str
+    backdrop: VisualBackdrop | None = None
+    world: VisualWorld | None = None
+    camera: list[VisualCamera] = Field(default_factory=list, max_length=6)
+    grade: VisualGrade | None = None
+    cut: Literal["flash", "whip", "none"] = "flash"
+
+
+class SceneVisual(BaseModel):
+    # hero: the visual is the star, a short headline overlays it. pattern: keep the full
+    # template card (code, tables, diagrams). none: visual and captions only.
+    overlay: Overlay = "hero"
+    hero: VisualHero | None = None
+    backdrop: VisualBackdrop | None = None
+    world: VisualWorld | None = None
+    camera: list[VisualCamera] = Field(default_factory=list, max_length=8)
+    shots: list[VisualShot] = Field(default_factory=list, max_length=5)
+    motifs: list[VisualMotif] = Field(default_factory=list, max_length=14)
+    cues: list[VisualCue] = Field(default_factory=list, max_length=8)
+    grade: VisualGrade | None = None
+    transitionOut: VisualTransition | None = None
+    locked: bool = False
+
+
+def _norm_word(text: str) -> str:
+    return "".join(ch for ch in text if ch.isalnum() or ch == "'").lower()
+
+
+def anchor_words(visual: SceneVisual) -> list[str]:
+    """Every ``word:`` anchor used by a visual block."""
+    anchors: list[str] = []
+    items: list[Any] = [*visual.camera, *visual.cues, *visual.shots, *visual.motifs]
+    items += [c for sh in visual.shots for c in sh.camera]
+    for item in items:
+        if isinstance(item.at, str) and item.at.startswith("word:"):
+            anchors.append(item.at[5:])
+    if visual.hero and isinstance(visual.hero.at, str) and visual.hero.at.startswith("word:"):
+        anchors.append(visual.hero.at[5:])
+    if visual.world:
+        for key in ("descentAt",):
+            value = visual.world.params.get(key)
+            if isinstance(value, str) and value.startswith("word:"):
+                anchors.append(value[5:])
+    return anchors
+
+
 class SceneBase(BaseModel):
     id: str
     narration: str
@@ -203,6 +361,17 @@ class SceneBase(BaseModel):
     emotion: EmotionName | None = None
     tail_s: float = 0.5
     duration: float | None = None
+    visual: SceneVisual | None = None
+
+    @model_validator(mode="after")
+    def _visual_anchors(self) -> SceneBase:
+        if self.visual is None:
+            return self
+        spoken = {_norm_word(w) for w in self.narration.split()}
+        for word in anchor_words(self.visual):
+            if _norm_word(word) not in spoken:
+                raise ValueError(f"visual anchor word:{word} is not in the narration of scene {self.id}")  # noqa: E501
+        return self
 
 
 class TitleScene(SceneBase):
@@ -438,7 +607,7 @@ def reel_validation_message(doc: object, exc: ValidationError) -> str:
         if loc and loc[0] == "scenes" and len(loc) >= 2 and isinstance(loc[1], int):
             index = loc[1]
             scene: dict[str, Any] = {}
-            if isinstance(scenes, list) and 0 <= index < len(scenes) and isinstance(scenes[index], dict):
+            if isinstance(scenes, list) and 0 <= index < len(scenes) and isinstance(scenes[index], dict):  # noqa: E501
                 scene = scenes[index]
             scene_type = str(scene.get("type") or "")
             rest = [str(item) for item in loc[2:] if str(item) != scene_type]
