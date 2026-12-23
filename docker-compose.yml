@@ -178,7 +178,7 @@ services:
       POSTGRES_PASSWORD: kural
       POSTGRES_DB: kural
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     restart: unless-stopped
@@ -208,7 +208,7 @@ services:
       SEARXNG_SECRET: ${SEARXNG_SECRET:-change-me-kural-searxng}
       SEARXNG_BASE_URL: http://searxng:8080/
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8088:8080"
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)\""]

@@ -35,9 +35,9 @@ data/                           local data (gitignored)
 | `browser`      | 127.0.0.1:6080, 127.0.0.1:7100 | Chromium noVNC and control, `GET /health` on 7100 |
 | `public-media` | none             | Signed `/data` files on port 8090 inside the network     |
 | `web`          | 5173             | nginx serving the UI, proxies `/api` to `api:8000`       |
-| `postgres`     | 5432             | postgres:16, volume `pgdata`                             |
-| `redis`        | 6379             | redis:7                                                  |
-| `searxng`      | 8080             | `/search?q=...&format=json`                              |
+| `postgres`     | 127.0.0.1:5433   | postgres:16, volume `pgdata`                             |
+| `redis`        | 127.0.0.1:6379   | redis:7                                                  |
+| `searxng`      | 127.0.0.1:8088   | `/search?q=...&format=json`                              |
 
 `tunnel` starts only with the `publish` Compose profile. Keep `PUBLISH_DRY_RUN=true` until platform credentials exist.
 
@@ -70,7 +70,7 @@ docker.exe compose up -d --build
 
 `docker.exe` and `docker.exe compose` talk to Docker Desktop. The Linux `docker` binary in this WSL distro is a stub. The stack uses named volumes, so both clients work once the engine is up. The SearXNG settings are baked into the `searxng` image, so run `docker compose build searxng` after editing `infra/searxng/settings.yml`.
 
-Postgres is published on `localhost:5432` and Redis on `localhost:6379` so host-side tests can reach the compose services.
+Postgres is published on `127.0.0.1:5433` and Redis on `127.0.0.1:6379`, for this computer only. Tests use their own throwaway services instead.
 
 ### Personal stack rebuild
 
