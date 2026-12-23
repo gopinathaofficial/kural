@@ -31,10 +31,12 @@ const mediaTools = {
 };
 
 const Films = lazy(async () => ({ default: (await import("./pages/films")).Page }));
+const FreeTerminal = lazy(async () => ({ default: (await import("./pages/films/FreeTerminal")).FreeTerminal }));
 const Film = lazy(async () => ({ default: (await import("./pages/films/Film")).Film }));
 
 export const router = createBrowserRouter([
   { path: paths.films, element: <Suspense fallback={null}><Films /></Suspense> },
+  { path: "/terminal/:who", element: <Suspense fallback={null}><FreeTerminal /></Suspense> },
   { path: "/films/:filmId", element: <Suspense fallback={null}><Film /></Suspense> },
   {
     element: <Layout />,

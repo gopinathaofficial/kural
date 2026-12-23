@@ -24,6 +24,21 @@ tests/e2e/                      tests against a running stack (`make e2e`)
 data/                           local data (gitignored)
 ```
 
+## Films made by Claude and Cursor
+
+Create (`/films`) hands a topic to Claude Code, which plans and judges, and Cursor, which builds the pieces.
+You approve twice: the storyboard and the finished film.
+
+```bash
+scripts/runner.sh start     # also: stop, restart, status, logs
+```
+
+- **The runner** (`apps/api/src/kural/runner`) runs in Ubuntu, not Docker, because both tools are signed in there. It dials in to the API with `KURAL_RUNNER_TOKEN` and accepts no connections.
+- **Each film** has a folder in `reels/`. The runner keeps its own record in `~/.local/share/kural-runner`, so a film carries on after a restart. The API stores a copy of the state, every step, pictures and videos.
+- **The box** (`runner/box.py`): agents work inside bubblewrap. They can change only their own folder, and can't see your files, Windows drives, Docker, keys or local services. Cursor can reach only Cursor's servers.
+- **Terminals:** "Take over" opens the same conversation, still boxed. The free Claude and Cursor terminals are not boxed: they are the tools themselves in this folder.
+- **Settings:** `KURAL_CLAUDE_MODEL` and `KURAL_CURSOR_MODEL` in `.env` choose the models.
+
 ## Services
 
 | Service        | Port (host)      | Notes                                                    |

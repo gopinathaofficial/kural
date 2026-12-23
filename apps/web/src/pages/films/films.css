@@ -27,6 +27,9 @@
 .cut-bar nav a { display: grid; place-items: center; min-height: 40px; padding: 0 13px; border-radius: 8px; color: var(--dim); text-decoration: none; font-weight: 550; }
 .cut-bar nav a[aria-current] { background: var(--up); color: var(--ink); }
 .cut-tools { margin-left: auto; display: flex; gap: 16px; align-items: center; }
+.cut-ends { margin-left: auto; display: flex; gap: 4px; }
+.cut-tools + .cut-ends { margin-left: 0; }
+.cut-ends a { padding: 8px 10px; border-radius: 8px; background: var(--up); text-decoration: none; font-size: 14px; }
 .cut-off { padding: 12px 20px; background: #f3c98b; color: #2b1a02; }
 .cut-off code { font: 13px "JetBrains Mono", monospace; }
 .cut-problem { color: #ffb3a7; }
@@ -67,7 +70,14 @@
 .cut-words h1 { font-size: 26px; }
 .cut-words p { color: var(--dim); }
 .cut-said { white-space: pre-wrap; max-height: 220px; overflow-y: auto; }
-.cut-deck { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 1px; height: calc(100dvh - 180px); min-height: 460px; }
+.cut-deck { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 1px; min-height: 0; }
+/* On a wide screen the page fits the window and only the logs scroll. */
+@media (min-width: 1101px) and (min-height: 600px) {
+  .cut:has(.cut-bench), .cut:has(.cut-free) { height: 100dvh; }
+  .cut:has(.cut-bench) main, .cut-bench { min-height: 0; }
+  .cut-stage { overflow-y: auto; }
+}
+.cut-free { flex: 1; display: flex; flex-direction: column; min-height: 420px; padding: 12px 20px; }
 .cut-pane { display: flex; flex-direction: column; min-height: 0; background: var(--pan); padding: 10px 0 0 16px; }
 .cut-pane header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 0 12px 8px 0; }
 .cut-pane header > button, .cut-pair-buttons { margin-left: auto; }

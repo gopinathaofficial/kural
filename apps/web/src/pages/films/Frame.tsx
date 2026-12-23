@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { RunnerOut } from "../../api/generated";
 import { request } from "../../api/http";
-import { paths } from "../../nav";
+import { paths, terminalPath } from "../../nav";
 import "./films.css";
 
 const areas = [["Home", paths.home], ["Create", paths.films], ["Library", paths.library], ["Publish", paths.calendar], ["Brain", paths.knowledge]] as const;
@@ -22,6 +22,7 @@ export function Frame({ children, tools }: { children: ReactNode; tools?: ReactN
       <nav aria-label="Main">{areas.map(([name, to]) =>
         <Link key={name} to={to} aria-current={name === "Create" ? "page" : undefined}>{name}</Link>)}</nav>
       {tools}
+      <span className="cut-ends"><Link to={terminalPath("claude")}>Claude terminal</Link><Link to={terminalPath("cursor")}>Cursor terminal</Link></span>
     </header>
     {runner.data?.online === false && <p role="alert" className="cut-off">
       The runner is off, so Claude and Cursor can't work. In your Ubuntu terminal, run <code>~/kural/scripts/runner.sh start</code></p>}

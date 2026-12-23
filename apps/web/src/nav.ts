@@ -21,6 +21,7 @@ export const commands = [
 ] as const;
 export const projectPath = (id: string) => `${paths.projects}/${encodeURIComponent(id)}`;
 export const filmPath = (id: string) => `${paths.films}/${encodeURIComponent(id)}`;
+export const terminalPath = (who: "claude" | "cursor") => `/terminal/${who}`;
 export const draftPath = (id: string) => `${projectPath(id)}/drafts`;
 export const reportPath = (run: string, project?: string | null) => project
   ? `${projectPath(project)}/research/${encodeURIComponent(run)}`
