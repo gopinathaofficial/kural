@@ -1,5 +1,6 @@
 const icons = {
   studio: "M3 10v4m4-9v14m5-16v18m5-14v10m4-7v4",
+  films: "M3 4h18v16H3zM10 8.5v7l6-3.5z",
   home: "M3 10 12 3l9 7v11h-6v-7H9v7H3z",
   ideas: "M9 18c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9zM10 21h4",
   projects: "M2 5h8l2 3h10v12H2zM2 11h20",

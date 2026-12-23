@@ -1,0 +1,10 @@
+The workers have stopped. This is review round {{ round }} of {{ last }}.
+{% for piece in pieces %}
+- {{ piece.id }} ("{{ piece.title }}", {{ piece.file }}): {{ piece.said or "no message" }}
+{%- if piece.error %} IT FAILED: {{ piece.error }}{% endif %}
+{%- endfor %}
+
+For each piece, make your own stills in its folder and open them at full size. Judge what you see, not what the worker says: composition, light, detail, legibility, movement, and whether it matches the approved storyboard. A piece is good when you'd be happy to see it in the finished film.
+
+Write `review.json`: {"pieces": {"<id>": {"ok": true, "notes": ""}}}
+For anything not good enough set "ok": false and put in "notes" a short numbered list, each point saying what's wrong and what right looks like. Fix a tiny slip yourself instead of sending it back. Finish with one or two plain sentences for the creator.

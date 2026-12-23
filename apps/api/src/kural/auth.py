@@ -31,6 +31,7 @@ COOKIE = "kural_session"
 MAX_AGE = 30 * 86400
 OPEN = {"/api/health", "/api/health/live", "/api/health/ready", "/api/auth/status",
         "/api/auth/login", "/api/auth/setup"}
+RUNNER = "/api/runner/link"  # the only door the runner's token opens
 SAFE = {"GET", "HEAD", "OPTIONS"}
 TRIES, WAIT_S = 5, 60.0
 
@@ -147,13 +148,17 @@ class AuthMiddleware:
             return
         settings = get_settings()
         state = scope.setdefault("state", {})
-        if not settings.auth_enabled:
+        if not settings.auth_enabled and scope["path"] != RUNNER:
             state["actor"] = "owner"
             set_actor("owner")
             await self.app(scope, receive, send)
             return
         denied = await self._deny(scope)
         if denied:
+            if scope["type"] == "websocket":
+                await receive()
+                await send({"type": "websocket.close", "code": 4401, "reason": denied[1]})
+                return
             await JSONResponse({"detail": denied[1]}, denied[0])(scope, receive, send)
             return
         set_actor(str(state["actor"]))
@@ -172,6 +177,12 @@ class AuthMiddleware:
         if change and origin and origin not in settings.allowed_origins:
             return 403, "Requests from other sites are refused."
         scheme, _, given = request.headers.get("authorization", "").partition(" ")
+        if path == RUNNER:
+            token = settings.runner_token.get_secret_value()
+            if len(token) < 24 or not hmac.compare_digest(given.encode(), token.encode()):
+                return 401, "Unknown runner."
+            state["actor"] = "runner"
+            return None
         expected = settings.agent_token.get_secret_value()
         if scheme.lower() == "bearer":
             if len(expected) < 24 or not hmac.compare_digest(given.encode(), expected.encode()):

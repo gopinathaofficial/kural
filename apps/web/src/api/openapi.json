@@ -132,6 +132,32 @@
         "title": "AccountQuota",
         "type": "object"
       },
+      "ActIn": {
+        "properties": {
+          "action": {
+            "enum": [
+              "approve",
+              "change",
+              "pause",
+              "resume",
+              "stop"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "ActIn",
+        "type": "object"
+      },
       "AnalyticsCoverage": {
         "additionalProperties": true,
         "properties": {
@@ -1998,6 +2024,101 @@
           "files"
         ],
         "title": "ExportOut",
+        "type": "object"
+      },
+      "FilmIn": {
+        "properties": {
+          "notes": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Notes",
+            "type": "string"
+          },
+          "seconds": {
+            "default": 45,
+            "maximum": 90.0,
+            "minimum": 15.0,
+            "title": "Seconds",
+            "type": "integer"
+          },
+          "style": {
+            "default": "auto",
+            "enum": [
+              "auto",
+              "3d",
+              "paper",
+              "2d"
+            ],
+            "title": "Style",
+            "type": "string"
+          },
+          "topic": {
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic"
+        ],
+        "title": "FilmIn",
+        "type": "object"
+      },
+      "FilmOut": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "state": {
+            "additionalProperties": true,
+            "title": "State",
+            "type": "object"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace Id"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "topic",
+          "stage",
+          "status",
+          "state",
+          "trace_id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "FilmOut",
         "type": "object"
       },
       "FormatsOut": {
@@ -4837,6 +4958,25 @@
           }
         },
         "title": "RevisionBody",
+        "type": "object"
+      },
+      "RunnerOut": {
+        "properties": {
+          "info": {
+            "additionalProperties": true,
+            "title": "Info",
+            "type": "object"
+          },
+          "online": {
+            "title": "Online",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "online",
+          "info"
+        ],
+        "title": "RunnerOut",
         "type": "object"
       },
       "SampleQa": {
@@ -8621,6 +8761,258 @@
         ]
       }
     },
+    "/api/films": {
+      "get": {
+        "operationId": "films_api_films_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FilmOut"
+                  },
+                  "title": "Response Films Api Films Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Films",
+        "tags": [
+          "films"
+        ]
+      },
+      "post": {
+        "operationId": "start_api_films_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FilmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilmOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start",
+        "tags": [
+          "films"
+        ]
+      }
+    },
+    "/api/films/{film_id}": {
+      "get": {
+        "operationId": "film_api_films__film_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "film_id",
+            "required": true,
+            "schema": {
+              "title": "Film Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilmOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Film",
+        "tags": [
+          "films"
+        ]
+      }
+    },
+    "/api/films/{film_id}/act": {
+      "post": {
+        "operationId": "act_api_films__film_id__act_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "film_id",
+            "required": true,
+            "schema": {
+              "title": "Film Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilmOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Act",
+        "tags": [
+          "films"
+        ]
+      }
+    },
+    "/api/films/{film_id}/events": {
+      "get": {
+        "operationId": "events_api_films__film_id__events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "film_id",
+            "required": true,
+            "schema": {
+              "title": "Film Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "title": "After",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Events",
+        "tags": [
+          "films"
+        ]
+      }
+    },
+    "/api/films/{film_id}/files/{path}": {
+      "get": {
+        "operationId": "file_api_films__film_id__files__path__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "film_id",
+            "required": true,
+            "schema": {
+              "title": "Film Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "title": "Path",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "File",
+        "tags": [
+          "films"
+        ]
+      }
+    },
     "/api/formats": {
       "get": {
         "operationId": "list_formats_api_formats_get",
@@ -11415,6 +11807,27 @@
         "summary": "Research Runs",
         "tags": [
           "runs"
+        ]
+      }
+    },
+    "/api/runner": {
+      "get": {
+        "operationId": "runner_api_runner_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunnerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Runner",
+        "tags": [
+          "films"
         ]
       }
     },

@@ -1,4 +1,4 @@
-import { lazy } from "react";
+import { lazy, Suspense } from "react";
 import { createBrowserRouter } from "react-router";
 import { Layout } from "./components/Layout";
 import { NotFound } from "./components/Studio";
@@ -30,7 +30,12 @@ const mediaTools = {
   Brand: lazy(async () => ({ default: (await import("./pages/brand")).Page })),
 };
 
+const Films = lazy(async () => ({ default: (await import("./pages/films")).Page }));
+const Film = lazy(async () => ({ default: (await import("./pages/films/Film")).Film }));
+
 export const router = createBrowserRouter([
+  { path: paths.films, element: <Suspense fallback={null}><Films /></Suspense> },
+  { path: "/films/:filmId", element: <Suspense fallback={null}><Film /></Suspense> },
   {
     element: <Layout />,
     children: [

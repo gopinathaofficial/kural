@@ -1,0 +1,13 @@
+{% if notes -%}
+The creator watched the film and wants changes:
+
+{{ notes }}
+
+Make them in `film`, then build and check it again.
+{%- else -%}
+The pieces are ready. Bring them into `film/src`, then finish the film: camera, movement between shots, captions, sound effects timed to the picture, music.
+Look at stills through the whole film, about 12 at a time and including the moments between shots, and fix what's weak before you render.
+{%- endif %}
+
+Then run `reel build {{ folder }}/film`. It must end as `film/film.mp4`, 1080 by 1920, with sound, and pass its checks. Open the contact sheet and several full-size frames, list the worst problems, fix them and build again. Give long commands a long timeout. Only one render at a time.
+Finish with a few plain sentences for the creator: what the film shows, anything on screen that is illustrative, and anything you're not happy with.

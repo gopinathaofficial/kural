@@ -1,0 +1,11 @@
+{% if notes -%}
+The director looked at your work and wants these changes:
+
+{{ notes }}
+
+Make them, check the frames again, then stop.
+{%- else -%}
+Read BRIEF.md in this folder and build exactly what it asks for: "{{ title }}", in {{ file }}. Draw key frames first, look at them, fix what's weak, then animate.
+{%- endif %}
+
+Rules: work only in this folder. Don't install anything, use the network, use Git, or change the shared helpers unless the brief says so. Make stills with `~/.claude/skills/reel-studio/scripts/reel look {{ folder }} 1.2 3.4` and open look/sheet.jpg yourself. Don't render the full film. Finish by saying in two sentences what you built and what you're unsure about.

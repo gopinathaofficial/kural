@@ -23,6 +23,11 @@ export type AccountQuota = {
   "limit": number;
 };
 
+export type ActIn = {
+  "action": "approve" | "change" | "pause" | "resume" | "stop";
+  "note"?: string;
+};
+
 export type AnalyticsCoverage = {
   "live_posts": number;
   "with_metrics": number;
@@ -307,6 +312,24 @@ export type ExportOut = {
   "version": number;
   "files": Array<AssetFile>;
   "manifest"?: Record<string, unknown> | null;
+};
+
+export type FilmIn = {
+  "topic": string;
+  "style"?: "auto" | "3d" | "paper" | "2d";
+  "seconds"?: number;
+  "notes"?: string;
+};
+
+export type FilmOut = {
+  "id": string;
+  "topic": string;
+  "stage": string;
+  "status": string;
+  "state": Record<string, unknown>;
+  "trace_id": string | null;
+  "created_at": string;
+  "updated_at": string;
 };
 
 export type FormatsOut = {
@@ -757,6 +780,11 @@ export type RevisionBody = {
   "expected_version"?: number | null;
 };
 
+export type RunnerOut = {
+  "online": boolean;
+  "info": Record<string, unknown>;
+};
+
 export type SampleQa = {
   "ok"?: boolean | null;
   "reasons"?: Array<string> | null;
@@ -984,6 +1012,7 @@ export type Schemas = {
   AccessOut: AccessOut;
   AccountOut: AccountOut;
   AccountQuota: AccountQuota;
+  ActIn: ActIn;
   AnalyticsCoverage: AnalyticsCoverage;
   AnalyticsSyncOut: AnalyticsSyncOut;
   ApproveBody: ApproveBody;
@@ -1019,6 +1048,8 @@ export type Schemas = {
   EmotionParams: EmotionParams;
   EvaluateIn: EvaluateIn;
   ExportOut: ExportOut;
+  FilmIn: FilmIn;
+  FilmOut: FilmOut;
   FormatsOut: FormatsOut;
   GpuDetail: GpuDetail;
   HTTPValidationError: HTTPValidationError;
@@ -1079,6 +1110,7 @@ export type Schemas = {
   ResearchSummary: ResearchSummary;
   ResumeBody: ResumeBody;
   RevisionBody: RevisionBody;
+  RunnerOut: RunnerOut;
   SampleQa: SampleQa;
   ScanBody: ScanBody;
   ScheduleBody: ScheduleBody;

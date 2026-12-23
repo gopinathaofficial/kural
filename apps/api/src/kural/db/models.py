@@ -628,3 +628,35 @@ class Owner(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     password_hash: Mapped[str] = mapped_column(Text)
     session_secret: Mapped[str] = mapped_column(String(64))
+
+
+class Film(Base):
+    """A copy of what the runner knows about one film. The runner's own folder is the original."""
+
+    __tablename__ = "films"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True)
+    topic: Mapped[str] = mapped_column(Text)
+    stage: Mapped[str] = mapped_column(String(24))
+    status: Mapped[str] = mapped_column(String(24))
+    state: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    trace_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class FilmEvent(Base):
+    """One thing Claude, Cursor, Kural or the creator did."""
+
+    __tablename__ = "film_events"
+
+    film_id: Mapped[str] = mapped_column(
+        String(26), ForeignKey("films.id", ondelete="CASCADE"), primary_key=True
+    )
+    seq: Mapped[int] = mapped_column(Integer, primary_key=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    who: Mapped[str] = mapped_column(String(16))
+    piece: Mapped[str | None] = mapped_column(String(48), nullable=True)
+    kind: Mapped[str] = mapped_column(String(16))
+    text: Mapped[str] = mapped_column(Text, default="")
+    detail: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)

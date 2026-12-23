@@ -1,0 +1,9 @@
+The creator approved the storyboard. Now prepare the work.
+
+1. Run `reel new {{ storyboard_style }} film` in this folder, then write the approved words into `film/script.txt` and record the voice with `reel voice film`. Fix any line marked CHECK. (`reel` is ~/.claude/skills/reel-studio/scripts/reel.) Always give the project folder as an absolute path if a command complains.
+2. Set the art direction: palette, type, light and shared helpers in `film/src`, enough for one key frame to look right. Look at it.
+3. Split the drawing work into 2 to 4 pieces that don't depend on each other: a main object, a scene, a character, a screen. For each one make a folder `pieces/<short-name>/` that is a working copy of `film` (with its fonts, voice timings and shared code), holding a stub `src/<piece>.js` that already runs, and a page that shows only that piece.
+4. In each folder write `BRIEF.md`: the one file to write, the exact function to export, the helpers to use, sizes in pixels, how it moves and when, a reference frame as a picture in the folder, and what finished looks like. The worker has never seen this film or this conversation, can only see its own folder and the reel-studio skill, and is told to stop after a first look and the animation.
+5. Write `pieces.json`: {"pieces": [{"id": "short-name", "title": "Plain name the creator understands", "file": "src/short-name.js"}]}
+
+Don't build the pieces yourself. Finish with one or two plain sentences.

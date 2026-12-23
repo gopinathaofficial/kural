@@ -4,10 +4,10 @@ export const paths = {
   research: "/research", create: "/create", editor: "/editor", autoedit: "/autoedit",
   posts: "/posts", voice: "/voice", queue: "/queue", brand: "/brand",
   knowledge: "/kb", connections: "/connections", newRun: "/runs/new",
-  history: "/history",
+  history: "/history", films: "/films",
 };
 export const primary = [
-  ["home", "Home"], ["ideas", "Ideas"], ["projects", "Projects"], ["library", "Library"],
+  ["home", "Home"], ["films", "Create"], ["ideas", "Ideas"], ["projects", "Projects"], ["library", "Library"],
   ["calendar", "Calendar"], ["inbox", "Inbox"], ["insights", "Insights"],
 ] as const;
 export const library = [
@@ -20,6 +20,7 @@ export const commands = [
   ["history", "History"], ["posts", "Posts"], ["queue", "Queue"], ["newRun", "New run"],
 ] as const;
 export const projectPath = (id: string) => `${paths.projects}/${encodeURIComponent(id)}`;
+export const filmPath = (id: string) => `${paths.films}/${encodeURIComponent(id)}`;
 export const draftPath = (id: string) => `${projectPath(id)}/drafts`;
 export const reportPath = (run: string, project?: string | null) => project
   ? `${projectPath(project)}/research/${encodeURIComponent(run)}`

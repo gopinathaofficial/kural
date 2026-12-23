@@ -13,6 +13,7 @@ from kural.api import (
     routes_connectors,
     routes_copilot,
     routes_edits,
+    routes_films,
     routes_health,
     routes_ideas,
     routes_inbox,
@@ -67,6 +68,7 @@ def create_app() -> FastAPI:
     app.add_middleware(TraceMiddleware)
     app.include_router(auth_router, prefix=API_PREFIX)
     app.include_router(routes_traces.router, prefix=API_PREFIX)
+    app.include_router(routes_films.router, prefix=API_PREFIX)
     app.include_router(routes_health.router, prefix=API_PREFIX)
     app.include_router(routes_runs.router, prefix=API_PREFIX)
     app.include_router(sse.router, prefix=API_PREFIX)
