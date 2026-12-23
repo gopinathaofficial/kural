@@ -27,11 +27,16 @@ from kural.api import (
     routes_scripts,
     routes_settings,
     routes_studio,
+    routes_traces,
     routes_visuals,
     routes_voice,
     sse,
 )
+from kural.auth import AuthMiddleware
+from kural.auth import router as auth_router
 from kural.log import configure_logging
+from kural.telemetry import configure_tracing
+from kural.telemetry.middleware import TraceMiddleware
 
 API_PREFIX = "/api"
 
@@ -39,6 +44,7 @@ API_PREFIX = "/api"
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     configure_logging()
+    configure_tracing("api")
     try:
         from kural.seed import seed
 
@@ -56,6 +62,11 @@ def create_app() -> FastAPI:
         openapi_url=f"{API_PREFIX}/openapi.json",
         lifespan=lifespan,
     )
+    # The last one added runs first, so refused requests are traced too.
+    app.add_middleware(AuthMiddleware)
+    app.add_middleware(TraceMiddleware)
+    app.include_router(auth_router, prefix=API_PREFIX)
+    app.include_router(routes_traces.router, prefix=API_PREFIX)
     app.include_router(routes_health.router, prefix=API_PREFIX)
     app.include_router(routes_runs.router, prefix=API_PREFIX)
     app.include_router(sse.router, prefix=API_PREFIX)

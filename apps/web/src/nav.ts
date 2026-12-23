@@ -4,6 +4,7 @@ export const paths = {
   research: "/research", create: "/create", editor: "/editor", autoedit: "/autoedit",
   posts: "/posts", voice: "/voice", queue: "/queue", brand: "/brand",
   knowledge: "/kb", connections: "/connections", newRun: "/runs/new",
+  history: "/history",
 };
 export const primary = [
   ["home", "Home"], ["ideas", "Ideas"], ["projects", "Projects"], ["library", "Library"],
@@ -16,7 +17,7 @@ export const library = [
 export const commands = [
   ...primary, ...library.slice(1), ["settings", "Settings"], ["connections", "Connections"],
   ["research", "Research history"], ["create", "New project"], ["editor", "Editor"],
-  ["posts", "Posts"], ["queue", "Queue"], ["newRun", "New run"],
+  ["history", "History"], ["posts", "Posts"], ["queue", "Queue"], ["newRun", "New run"],
 ] as const;
 export const projectPath = (id: string) => `${paths.projects}/${encodeURIComponent(id)}`;
 export const draftPath = (id: string) => `${projectPath(id)}/drafts`;

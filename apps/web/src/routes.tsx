@@ -7,6 +7,7 @@ import { Dashboard } from "./pages/Dashboard";
 import { NewRun } from "./pages/NewRun";
 import { RunDetail } from "./pages/RunDetail";
 import { Settings } from "./pages/Settings";
+import { History } from "./pages/History";
 import { Page as IdeasPage } from "./pages/ideas";
 import { Page as ResearchPage } from "./pages/research";
 import { Page as CalendarPage } from "./pages/calendar";
@@ -62,6 +63,7 @@ export const router = createBrowserRouter([
       { path: paths.brand, element: <mediaTools.Brand /> },
       { path: paths.knowledge, element: <KbPage /> },
       { path: paths.connections, element: <ConnectionsPage /> },
+      { path: "/history/:traceId?", element: <History /> },
       { path: paths.settings, element: <Settings /> },
       { path: paths.newRun, element: <NewRun /> },
       { path: "/runs/:runId", element: <RunDetail /> },

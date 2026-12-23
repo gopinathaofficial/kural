@@ -21,6 +21,7 @@ from kural.publish.linkedin import LinkedInPublisher
 from kural.publish.tokens import load_token
 from kural.publish.x import XPublisher
 from kural.publish.youtube import YouTubePublisher
+from kural.telemetry import traced
 
 MAX_ATTEMPTS = 3
 
@@ -450,6 +451,7 @@ async def _with_retry(
     return last
 
 
+@traced("publish", "send to platform", lambda sent: str(sent))
 async def _publish_with_retry(publisher: Any, req: PublishRequest) -> PostResult:
     last: PostResult | None = None
     for attempt in range(MAX_ATTEMPTS):

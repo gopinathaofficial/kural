@@ -12,8 +12,7 @@ from ulid import ULID
 
 from kural.config import get_settings
 from kural.db.models import KbChunk, KbDocument
-from kural.gpu.client import GpuClient
-from kural.kb.embed import keyword_embed
+from kural.kb.embed import embed_with_name
 from kural.tools.fetch import fetch_url
 from kural.tools.rank import chunk_text
 
@@ -58,16 +57,6 @@ def _docx(path: Path) -> str:
 
 def chunk_document(text: str) -> list[str]:
     return chunk_text(text, size=CHUNK_TOKENS, overlap=CHUNK_OVERLAP)
-
-
-async def embed_chunks(texts: list[str]) -> list[list[float]]:
-    settings = get_settings()
-    if settings.fake_gpu or not texts:
-        return [keyword_embed(text) for text in texts]
-    try:
-        return await GpuClient().embed(texts)
-    except Exception:
-        return [keyword_embed(text) for text in texts]
 
 
 async def ingest_file(
@@ -262,7 +251,7 @@ async def _store(
     session.add(row)
     session.flush()
     chunks = chunk_document(text) or ([text] if text.strip() else [])
-    vectors = await embed_chunks(chunks)
+    vectors, embedder = await embed_with_name(chunks)
     for index, chunk in enumerate(chunks):
         session.add(
             KbChunk(
@@ -270,7 +259,8 @@ async def _store(
                 doc_id=doc_id,
                 ord=index,
                 text=chunk,
-                embedding=vectors[index] if index < len(vectors) else keyword_embed(chunk),
+                embedding=vectors[index],
+                embedder=embedder,
             )
         )
     session.flush()

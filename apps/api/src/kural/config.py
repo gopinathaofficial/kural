@@ -28,6 +28,23 @@ class Settings(BaseSettings):
     renderer_url: str = "http://renderer:3100"
     data_dir: Path = Path("/data")
 
+    # Access and tracing
+    auth_enabled: bool = Field(
+        default=True, validation_alias=AliasChoices("KURAL_AUTH", "auth_enabled")
+    )
+    tracing: bool = Field(default=True, validation_alias=AliasChoices("KURAL_TRACING", "tracing"))
+    agent_token: SecretStr = Field(
+        default=SecretStr(""), validation_alias=AliasChoices("KURAL_AGENT_TOKEN", "agent_token")
+    )
+    allowed_hosts: list[str] = Field(
+        default_factory=lambda: ["localhost", "127.0.0.1", "[::1]", "api"]
+    )
+    allowed_origins: list[str] = Field(
+        default_factory=lambda: [
+            f"http://{host}:{port}" for host in ("localhost", "127.0.0.1") for port in (5173, 8000)
+        ]
+    )
+
     # Behaviour
     auto_approve: bool = False
     publish_dry_run: bool = True

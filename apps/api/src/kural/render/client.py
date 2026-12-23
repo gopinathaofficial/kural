@@ -10,6 +10,7 @@ from typing import Any, Protocol
 import httpx
 
 from kural.config import Settings, get_settings
+from kural.telemetry import traced
 
 
 @dataclass
@@ -31,6 +32,7 @@ class HttpRenderer:
         self.settings = settings or get_settings()
         self.timeout_s = timeout_s
 
+    @traced("render", "render video", lambda done: {"status": done.status, "file": done.mp4_path})
     def render(self, job_id: str, doc: dict[str, Any]) -> RenderResult:
         base = self.settings.renderer_url.rstrip("/")
         with httpx.Client(timeout=30.0) as client:

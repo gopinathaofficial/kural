@@ -1,4 +1,4 @@
-"""Shared fixtures. DB tests skip when compose Postgres is unreachable."""
+"""Shared fixtures. DB tests run only on scripts/test-db.sh."""
 
 from __future__ import annotations
 
@@ -7,36 +7,36 @@ from collections.abc import Iterator
 
 import pytest
 from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session, sessionmaker
 
-CANDIDATE_URLS = [
-    os.environ.get("KURAL_TEST_DATABASE_URL"),
-    os.environ.get("DATABASE_URL"),
-    "postgresql+psycopg://kural:kural@127.0.0.1:5432/kural",
-    "postgresql+psycopg://kural:kural@postgres:5432/kural",
-]
+# Set before anything imports settings. Tests must never reach the personal library.
+os.environ["KURAL_AUTH"] = "0"
+os.environ["KURAL_TRACING"] = "0"
+os.environ["KURAL_FAKE_GPU"] = "1"
+os.environ["DATABASE_URL"] = "postgresql+psycopg://none:none@127.0.0.1:9/none"
+os.environ["REDIS_URL"] = "redis://127.0.0.1:9/0"
 
 
 def postgres_url() -> str | None:
-    for url in CANDIDATE_URLS:
-        if not url or not url.startswith("postgresql"):
-            continue
-        try:
-            engine = create_engine(url, pool_pre_ping=True)
-            with engine.connect() as conn:
-                conn.execute(text("SELECT 1"))
-            engine.dispose()
-            return url
-        except Exception:
-            continue
-    return None
+    """Only the throwaway database from scripts/test-db.sh counts."""
+    url = os.environ.get("KURAL_TEST_DATABASE_URL")
+    if not url:
+        return None
+    if not (make_url(url).database or "").endswith("_test"):
+        pytest.exit("KURAL_TEST_DATABASE_URL must name a database that ends in _test", 2)
+    engine = create_engine(url, pool_pre_ping=True)
+    with engine.connect() as conn:
+        conn.execute(text("SELECT 1"))
+    engine.dispose()
+    return url
 
 
 @pytest.fixture(scope="session")
 def db_url() -> str:
     url = postgres_url()
     if url is None:
-        pytest.skip("compose Postgres is unreachable")
+        pytest.skip("start it with scripts/test-db.sh up")
     return url
 
 
@@ -44,7 +44,7 @@ def db_url() -> str:
 def db_session(db_url: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[Session]:
     monkeypatch.setenv("DATABASE_URL", db_url)
     monkeypatch.setenv(
-        "REDIS_URL", os.environ.get("KURAL_TEST_REDIS_URL", "redis://127.0.0.1:6379/0")
+        "REDIS_URL", os.environ.get("KURAL_TEST_REDIS_URL", "redis://127.0.0.1:9/0")
     )
     monkeypatch.setenv("KURAL_FAKE_LLM", "1")
     from kural.config import get_settings

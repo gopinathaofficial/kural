@@ -24,7 +24,7 @@ services:
   api:
     <<: *python-app
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - kural-data:/data
     depends_on:
@@ -161,7 +161,7 @@ services:
       dockerfile: apps/web/Dockerfile
     image: kural-web:dev
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     depends_on:
       api: { condition: service_healthy }
     restart: unless-stopped
@@ -178,7 +178,7 @@ services:
       POSTGRES_PASSWORD: kural
       POSTGRES_DB: kural
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     restart: unless-stopped
@@ -191,7 +191,7 @@ services:
   redis:
     image: redis:7
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -208,7 +208,7 @@ services:
       SEARXNG_SECRET: ${SEARXNG_SECRET:-change-me-kural-searxng}
       SEARXNG_BASE_URL: http://searxng:8080/
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)\""]

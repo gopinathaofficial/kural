@@ -1,5 +1,11 @@
 /* Generated from the Kural FastAPI OpenAPI document. Do not edit. */
 
+export type AccessOut = {
+  "enabled": boolean;
+  "configured": boolean;
+  "signed_in": boolean;
+};
+
 export type AccountOut = {
   "id": string | null;
   "account_id": string | null;
@@ -28,6 +34,11 @@ export type AnalyticsSyncOut = {
   "coverage": AnalyticsCoverage;
   "definition": string;
   "synced"?: number | null;
+};
+
+export type ApproveBody = {
+  "version"?: number | null;
+  "render"?: boolean;
 };
 
 export type AssetFile = {
@@ -67,6 +78,17 @@ export type AttachMediaOut = {
   "project_id": string;
   "media_id": string;
   "media_ids": Array<string>;
+};
+
+export type AuditOut = {
+  "id": string;
+  "at": string;
+  "trace_id": string | null;
+  "actor": string;
+  "action": string;
+  "target": string;
+  "outcome": string;
+  "detail": Record<string, unknown>;
 };
 
 export type AutofillBody = {
@@ -545,6 +567,10 @@ export type MoveBody = {
   "at": string;
 };
 
+export type NewPasswordIn = {
+  "password": string;
+};
+
 export type OpenBody = {
   "url": string;
 };
@@ -552,6 +578,10 @@ export type OpenBody = {
 export type PackBody = {
   "formats": Array<string>;
   "run_id"?: string | null;
+};
+
+export type PasswordIn = {
+  "password": string;
 };
 
 export type PersonaBody = {
@@ -698,6 +728,10 @@ export type ReportOut = {
   "summary"?: string | null;
 };
 
+export type RerollBody = {
+  "variant"?: number;
+};
+
 export type ResearchPage = {
   "items": Array<ResearchSummary>;
   "total": number;
@@ -760,6 +794,21 @@ export type SourceIn = {
   "value": string;
 };
 
+export type StepOut = {
+  "span_id": string;
+  "parent_id": string | null;
+  "service": string;
+  "kind": string;
+  "name": string;
+  "actor": string;
+  "run_id": string | null;
+  "status": string;
+  "error": string | null;
+  "started_at": string;
+  "ms": number;
+  "attrs": Record<string, unknown>;
+};
+
 export type TaskBody = {
   "goal": string;
   "start_url"?: string | null;
@@ -768,6 +817,23 @@ export type TaskBody = {
 export type TemplateIn = {
   "name": string;
   "spec"?: Record<string, unknown>;
+};
+
+export type TraceDetailOut = {
+  "trace_id": string;
+  "summary": string;
+  "steps": Array<StepOut>;
+};
+
+export type TraceOut = {
+  "trace_id": string;
+  "name": string;
+  "actor": string;
+  "started_at": string;
+  "steps": number;
+  "errors": number;
+  "ms": number;
+  "run_id"?: string | null;
 };
 
 export type TranscriptOut = {
@@ -915,15 +981,18 @@ export type kural__api__routes_studio__ExclusionBody = {
 };
 
 export type Schemas = {
+  AccessOut: AccessOut;
   AccountOut: AccountOut;
   AccountQuota: AccountQuota;
   AnalyticsCoverage: AnalyticsCoverage;
   AnalyticsSyncOut: AnalyticsSyncOut;
+  ApproveBody: ApproveBody;
   AssetFile: AssetFile;
   AssetOut: AssetOut;
   AttachBody: AttachBody;
   AttachMediaBody: AttachMediaBody;
   AttachMediaOut: AttachMediaOut;
+  AuditOut: AuditOut;
   AutofillBody: AutofillBody;
   Body_create_document_api_kb_documents_post: Body_create_document_api_kb_documents_post;
   Body_upload_sample_api_voice_profiles__profile_id__samples_post: Body_upload_sample_api_voice_profiles__profile_id__samples_post;
@@ -982,8 +1051,10 @@ export type Schemas = {
   MediaProjectRef: MediaProjectRef;
   MediaUsageOut: MediaUsageOut;
   MoveBody: MoveBody;
+  NewPasswordIn: NewPasswordIn;
   OpenBody: OpenBody;
   PackBody: PackBody;
+  PasswordIn: PasswordIn;
   PersonaBody: PersonaBody;
   PickBody: PickBody;
   Pillar: Pillar;
@@ -1003,6 +1074,7 @@ export type Schemas = {
   RegenDecisionBody: RegenDecisionBody;
   RenderBody: RenderBody;
   ReportOut: ReportOut;
+  RerollBody: RerollBody;
   ResearchPage: ResearchPage;
   ResearchSummary: ResearchSummary;
   ResumeBody: ResumeBody;
@@ -1013,8 +1085,11 @@ export type Schemas = {
   ScriptOut: ScriptOut;
   SettingsPatch: SettingsPatch;
   SourceIn: SourceIn;
+  StepOut: StepOut;
   TaskBody: TaskBody;
   TemplateIn: TemplateIn;
+  TraceDetailOut: TraceDetailOut;
+  TraceOut: TraceOut;
   TranscriptOut: TranscriptOut;
   TranscriptSegment: TranscriptSegment;
   UnscheduleOut: UnscheduleOut;

@@ -1,4 +1,4 @@
-"""MCP stdio server exposing the same 13 copilot tools."""
+"""MCP stdio server exposing the same studio tools as the copilot."""
 
 # mypy: disable-error-code=untyped-decorator
 
@@ -105,6 +105,16 @@ def build_server() -> Any:
     @mcp.tool()
     def draft_reply(comment_id: str) -> Any:
         return _call("draft_reply", {"comment_id": comment_id})
+
+    @mcp.tool()
+    def search_traces(q: str = "", failed_only: bool = False) -> Any:
+        """Find past requests by topic, tool, error or run id. Newest first."""
+        return _call("search_traces", {"q": q, "failed_only": failed_only})
+
+    @mcp.tool()
+    def get_trace(trace_id: str) -> Any:
+        """Explain one request step by step, including why it failed."""
+        return _call("get_trace", {"trace_id": trace_id})
 
     return mcp
 

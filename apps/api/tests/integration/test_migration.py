@@ -30,9 +30,16 @@ EXPECTED_TABLES = {
 }
 
 
-def test_upgrade_head_creates_vector_and_studio_tables(db_url: str) -> None:
+def test_upgrade_head_creates_vector_and_studio_tables(
+    db_url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from alembic import command
     from alembic.config import Config
+
+    from kural.config import get_settings
+
+    monkeypatch.setenv("DATABASE_URL", db_url)
+    get_settings.cache_clear()
 
     cfg = Config("alembic.ini")
     command.upgrade(cfg, "head")

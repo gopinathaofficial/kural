@@ -22,6 +22,8 @@ from kural.jobs.service import claim_job, update_job
 from kural.log import configure_logging
 from kural.queue import notify_work
 from kural.render.client import HttpRenderer
+from kural.telemetry import configure_tracing
+from kural.telemetry.jobs import traced_job
 
 log = logging.getLogger("kural.worker")
 
@@ -180,6 +182,7 @@ async def recover_runs(ctx: dict[str, Any]) -> None:
 
 async def startup(ctx: dict[str, Any]) -> None:
     configure_logging()
+    configure_tracing("worker")
     try:
         with checkpointer_for() as saver:
             saver.setup()
@@ -405,26 +408,37 @@ async def render_asset(ctx: dict[str, Any], asset_id: str, job_id: str) -> str:
 # --- end ws:E ---
 
 
+async def expire_traces(ctx: dict[str, Any]) -> int:
+    from kural.telemetry.query import expire
+
+    del ctx
+    with session_scope() as session:
+        return expire(session)
+
+
 class WorkerSettings:
     functions: ClassVar[list[Any]] = [
-        ping,
-        run_pipeline,
-        resume_pipeline,
-        render_script,
-        media_ingest,
-        footage_render,
-        release_watch,
-        generate_pack,
-        regenerate_asset,
-        render_asset,
-        publish_scheduled,
-        weekly_insights_cron,
+        traced_job(fn) for fn in (
+            ping,
+            run_pipeline,
+            resume_pipeline,
+            render_script,
+            media_ingest,
+            footage_render,
+            release_watch,
+            generate_pack,
+            regenerate_asset,
+            render_asset,
+            publish_scheduled,
+            weekly_insights_cron,
+        )
     ]
     cron_jobs: ClassVar[list[Any]] = [
         cron(recover_runs, second={0, 30}),
         cron(publish_scheduled, second={0}),
         cron(release_watch, minute={0, 30}),
         cron(weekly_insights_cron, weekday=0, hour=3, minute=30),
+        cron(expire_traces, hour=4, minute=15),
     ]
     on_startup = startup
     redis_settings = RedisSettings.from_dsn(get_settings().redis_url)

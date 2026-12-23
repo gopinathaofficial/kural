@@ -26,6 +26,8 @@ TOOL_NAMES = [
     "kb_search",
     "get_analytics_overview",
     "draft_reply",
+    "search_traces",
+    "get_trace",
 ]
 
 
@@ -171,18 +173,14 @@ def search_media(
     return [{"id": row.id, "filename": row.filename, "kind": row.kind} for row in rows]
 
 
-def kb_search(session: Session | None, q: str) -> list[dict[str, Any]]:
+async def kb_search(session: Session | None, q: str) -> list[dict[str, Any]]:
     if session is None:
         return []
-    from kural.db.models import KbChunk
+    from kural.kb.search import kb_search as search
 
-    hits = []
-    for chunk in session.scalars(select(KbChunk).limit(40)):
-        if q.lower() in chunk.text.lower():
-            hits.append({"id": chunk.id, "text": chunk.text[:240]})
-        if len(hits) >= 5:
-            break
-    return hits
+    hits = await search(q, 5, session=session)
+    return [{"id": hit["id"], "title": hit["title"], "source": hit["source"],
+             "text": hit["text"][:600]} for hit in hits]
 
 
 def get_analytics_overview(session: Session | None, range: str = "28d") -> dict[str, Any]:
@@ -274,9 +272,18 @@ async def dispatch(
     if name == "search_media":
         return search_media(session, str(args.get("q") or ""), memory)
     if name == "kb_search":
-        return kb_search(session, str(args.get("q") or ""))
+        return await kb_search(session, str(args.get("q") or ""))
     if name == "get_analytics_overview":
         return get_analytics_overview(session, str(args.get("range") or "28d"))
     if name == "draft_reply":
         return draft_reply_tool(session, str(args.get("comment_id") or ""), memory)
+    if name in {"search_traces", "get_trace"}:
+        from kural.telemetry import query
+
+        if session is None:
+            return []
+        if name == "get_trace":
+            return query.summarize(query.get_trace(session, str(args.get("trace_id") or "")))
+        return query.search_traces(session, str(args.get("q") or ""),
+                                   status="error" if args.get("failed_only") else "", limit=10)
     raise RuntimeError(f"unknown tool {name}")

@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from kural.config import Settings, get_settings
 from kural.llm.budget import charge_search
+from kural.telemetry import traced
 
 _TRACKING_PREFIXES = ("utm_",)
 _TRACKING_KEYS = {"fbclid", "gclid", "mc_cid", "mc_eid", "igshid"}
@@ -99,6 +100,7 @@ class SearxngSearch:
         self._client = client
         self.timeout_s = timeout_s
 
+    @traced("tool", "web search", lambda hits: [hit.model_dump() for hit in hits])
     def search(self, query: str, *, limit: int = 8) -> list[SearchResult]:
         charge_search()
         params = {"q": query, "format": "json", "language": "en"}

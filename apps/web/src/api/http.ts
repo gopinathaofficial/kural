@@ -43,6 +43,7 @@ export async function request(path: string, init?: RequestInit): Promise<unknown
       ...init?.headers,
     },
   });
+  if (response.status === 401 && !path.startsWith("/auth/")) window.dispatchEvent(new Event("kural:signed-out"));
   if (!response.ok) {
     throw new ApiError(response.status, await readError(response));
   }

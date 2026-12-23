@@ -44,7 +44,7 @@ export function Layout() {
   const path = `/${location.pathname.split("/")[1]}`;
   const inLibrary = library.some(([key]) => paths[key] === path);
   const active = inLibrary ? paths.library : ["/runs", "/research", "/create", "/posts", "/editor"].includes(path)
-    ? paths.projects : path === paths.queue ? paths.calendar : path === paths.connections ? paths.settings : path;
+    ? paths.projects : path === paths.queue ? paths.calendar : [paths.connections, paths.history].includes(path) ? paths.settings : path;
   useActivityUpdates();
   useEffect(() => {
     const shortcuts = (event: KeyboardEvent) => {
@@ -98,11 +98,12 @@ export function Layout() {
     <main id="studio-main" tabIndex={-1} className={editing ? "editor-main" : "studio-main"} data-path={location.pathname}>
       {inLibrary && <div className="section-links mb-6">{library.map(([key, label]) =>
         <NavLink key={key} to={paths[key]}>{label}</NavLink>)}</div>}
-      {[paths.settings, paths.connections].includes(path) && <div className="section-links mb-6">
+      {[paths.settings, paths.connections, paths.history].includes(path) && <div className="section-links mb-6">
         <NavLink to={`${paths.settings}?section=general`}>General</NavLink>
         <NavLink to={paths.brand}>Brand</NavLink>
         <NavLink to={paths.connections}>Connections</NavLink>
         <NavLink to={`${paths.settings}?section=models`}>Local models</NavLink>
+        <NavLink to={paths.history}>History</NavLink>
         <NavLink to={`${paths.settings}?section=data`}>Data and backups</NavLink>
       </div>}
       {active === paths.calendar && <div className="section-links mb-6">

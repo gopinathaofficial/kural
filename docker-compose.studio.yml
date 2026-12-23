@@ -27,6 +27,8 @@ x-app: &app
     RELEASE_WATCH_ENABLED: "false"
     HF_HUB_OFFLINE: "1"
     KURAL_STUDIO_SCRATCH: "1"
+    # Synthetic data on an internal network: the journeys do not test sign-in.
+    KURAL_AUTH: "0"
     AUTO_APPROVE: "true"
   volumes:
     - kural-data:/data

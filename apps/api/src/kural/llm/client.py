@@ -16,6 +16,7 @@ from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponen
 
 from kural.config import get_settings
 from kural.llm.budget import BudgetExceeded, current_budget
+from kural.telemetry import annotate, span
 
 Role = Literal["reasoner", "chat"]
 T = TypeVar("T", bound=BaseModel)
@@ -175,7 +176,13 @@ def _invoke(llm: Any, messages: list[BaseMessage]) -> Any:
     if budget is not None:
         budget.before_llm()
     started = time.perf_counter()
-    result = _invoke_once(llm, messages)
+    asked = [{"role": item.type, "text": item.content} for item in messages]
+    run_id = budget.run_id if budget is not None else None
+    with span("llm", current_node(), run_id=run_id, prompt=asked) as current:
+        result = _invoke_once(llm, messages)
+        used = _usage(result)
+        annotate(current, model=_model_name(llm, result), reply=_message_text(result),
+                 prompt_tokens=used[0], completion_tokens=used[1])
     latency_ms = int((time.perf_counter() - started) * 1000)
     if budget is not None:
         prompt_tokens, completion_tokens = _usage(result)

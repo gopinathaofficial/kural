@@ -88,6 +88,14 @@ curl http://127.0.0.1:8000/api/health
 
 After a rebuild, `GET /api/health` should report `gpu` and `browser`. Profile delete is `DELETE /api/voice/profiles/{id}`. Sample delete is `DELETE /api/voice/samples/{id}` and removes leftover `.src.wav`, processed WAV and preview files.
 
+### Signing in, and the history
+
+The first time you open the app you choose a password. All ports listen on this computer only. If you forget the password, run `docker compose exec api python -m kural.auth reset`. Set `KURAL_AUTH=0` only for throwaway stacks.
+
+Every request gets a trace ID that follows it through jobs, model calls, tools and rendering. See it under Settings → History, at `/api/traces`, or through the `search_traces` and `get_trace` MCP tools. Traces expire after 90 days. Changes are also written to `audit_events`, which the database refuses to edit or delete. Secrets are removed before saving (`kural/telemetry/redact.py`).
+
+An agent can read Kural with `Authorization: Bearer $KURAL_AGENT_TOKEN`. It cannot change, approve or publish anything.
+
 ### DeepSeek
 
 Put a key from [platform.deepseek.com](https://platform.deepseek.com) in `.env`:
@@ -196,6 +204,8 @@ cd apps/renderer && npm install
 | `make migrate` | `alembic upgrade head` inside the `api` container                     |
 | `make fmt`     | ruff fix + format, eslint `--fix`                                     |
 | `make lint`    | ruff, mypy (strict), eslint, tsc                                      |
+
+Database tests run only against the throwaway database: `eval "$(scripts/test-db.sh up)"`, then `scripts/test-db.sh down`. They are skipped otherwise, and never touch the personal library.
 
 Unit tests never touch the network. External HTTP is mocked with `respx`. Tests that need the network are marked `@pytest.mark.network` and are deselected by default.
 

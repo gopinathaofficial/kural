@@ -1,5 +1,5 @@
 import React from "react";
-import { interpolate, spring, useVideoConfig } from "remotion";
+import { spring, useVideoConfig } from "remotion";
 import { F } from "../fonts";
 
 export const W = 840;

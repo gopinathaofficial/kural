@@ -10,14 +10,6 @@ import type { BackdropT, CameraMoveT } from "./types";
 
 export const assetSrc = (src: string): string => (/^(https?:|data:|blob:)/.test(src) ? src : staticFile(src));
 
-const GRADIENTS: Record<string, string> = {
-  none: "linear-gradient(180deg,#0a1020,#050810)",
-  film: "linear-gradient(180deg,#101a33,#05070f)",
-  sepia: "linear-gradient(180deg,#2a1d10,#0c0805)",
-  cool: "linear-gradient(180deg,#0b1f3a,#04080f)",
-  dusk: "linear-gradient(180deg,#2b1646 0%,#7a2e5c 55%,#0a0612 100%)",
-};
-
 const VERT = `
 varying vec2 vUv;
 uniform sampler2D uDepth;

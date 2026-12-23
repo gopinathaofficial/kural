@@ -13,6 +13,7 @@ from typing import Any
 import httpx
 
 from kural.config import get_settings
+from kural.telemetry import span
 
 WORDS_PER_SECOND = 2.6
 
@@ -68,22 +69,22 @@ class GpuClient:
         return payload if isinstance(payload, dict) else {}
 
     async def _post(self, path: str, body: dict[str, Any], timeout_s: float | None = None) -> dict[str, Any]:  # noqa: E501
-        await self._track(path, "running", 0.1)
-        async with httpx.AsyncClient(timeout=timeout_s or self.timeout_s) as client:
-            resp = await client.post(f"{self.base_url}{path}", json=body)
-            resp.raise_for_status()
-            payload = resp.json()
+        job_id = self._start(path)
+        try:
+            with span("tool", f"gpu {path.strip('/')}", input=body):
+                async with httpx.AsyncClient(timeout=timeout_s or self.timeout_s) as client:
+                    resp = await client.post(f"{self.base_url}{path}", json=body)
+                    resp.raise_for_status()
+                    payload = resp.json()
+        except Exception as exc:
+            self._finish(job_id, "error", error=str(exc) or type(exc).__name__)
+            raise
         result = payload if isinstance(payload, dict) else {}
-        await self._track(path, "done", 1.0, result)
+        self._finish(job_id, "done", {k: v for k, v in result.items() if k != "vectors"})
         return result
 
-    async def _track(
-        self,
-        endpoint: str,
-        status: str,
-        progress: float,
-        result: dict[str, Any] | None = None,
-    ) -> None:
+    def _start(self, endpoint: str) -> str | None:
+        """One job per call, so the activity list shows it once and it always ends."""
         try:
             from kural.db.session import session_scope
             from kural.jobs.service import create_job, update_job
@@ -91,13 +92,27 @@ class GpuClient:
             kind = f"gpu.{endpoint.strip('/').replace('/', '.')}"
             with session_scope() as session:
                 job = create_job(session, kind, {"endpoint": endpoint})
-                update_job(
-                    session,
-                    job.id,
-                    status=status,
-                    progress=progress,
-                    result=result,
-                )
+                update_job(session, job.id, status="running", progress=0.1)
+                return job.id
+        except Exception:
+            return None
+
+    def _finish(
+        self,
+        job_id: str | None,
+        status: str,
+        result: dict[str, Any] | None = None,
+        error: str | None = None,
+    ) -> None:
+        if job_id is None:
+            return
+        try:
+            from kural.db.session import session_scope
+            from kural.jobs.service import update_job
+
+            with session_scope() as session:
+                update_job(session, job_id, status=status, progress=1.0, result=result,
+                           error=error)
         except Exception:
             return
 

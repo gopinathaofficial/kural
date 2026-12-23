@@ -16,6 +16,7 @@ from pydantic import BaseModel
 
 from kural.config import get_settings
 from kural.llm.budget import charge_fetch
+from kural.telemetry import traced
 from kural.tools.search import normalize_url
 
 USER_AGENT = "KuralBot/0.1 (+local research; respects robots.txt)"
@@ -166,6 +167,7 @@ class HttpFetcher:
         path.write_text(json.dumps(payload), encoding="utf-8")
 
 
+@traced("tool", "read page", lambda page: {"title": page.title, "text": page.text})
 def fetch_url(url: str, *, data_dir: Path | None = None) -> FetchResult:
     return HttpFetcher(data_dir=data_dir).fetch(url)
 
