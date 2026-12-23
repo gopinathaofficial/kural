@@ -18,7 +18,13 @@ KEEP_DAYS = 90
 
 
 def search_traces(
-    session: Session, q: str = "", *, status: str = "", run_id: str = "", limit: int = 30
+    session: Session,
+    q: str = "",
+    *,
+    status: str = "",
+    run_id: str = "",
+    views: bool = True,
+    limit: int = 30,
 ) -> list[dict[str, Any]]:
     match = select(TraceSpan.trace_id).distinct()
     if q:
@@ -32,7 +38,7 @@ def search_traces(
     if run_id:
         match = match.where(TraceSpan.run_id == run_id)
     started = func.min(TraceSpan.started_at)
-    groups = session.execute(
+    groups_of = (
         select(
             TraceSpan.trace_id, started, func.count(),
             func.count().filter(TraceSpan.status == "error"), func.max(TraceSpan.run_id),
@@ -41,7 +47,13 @@ def search_traces(
         )
         .where(TraceSpan.trace_id.in_(match))
         .group_by(TraceSpan.trace_id).order_by(started.desc()).limit(min(limit, 200))
-    ).all()
+    )
+    if not views:  # leave out pages that were only looked at, unless something failed
+        groups_of = groups_of.having(or_(
+            func.count() > 1, func.max(TraceSpan.name).not_like("GET %"),
+            func.count().filter(TraceSpan.status == "error") > 0,
+        ))
+    groups = session.execute(groups_of).all()
     roots = {
         row.trace_id: row
         for row in session.scalars(

@@ -43,7 +43,7 @@ function Detail({ id }: { id: string }) {
     return level;
   };
   return <section className="work-page studio-stack">
-    <PageHeader title={steps[0]?.name ?? "Request"} meta={`${steps.length} steps`}
+    <PageHeader title={steps[0]?.name ?? "Request"} meta={steps.length === 1 ? "1 step" : `${steps.length} steps`}
       action={<Link className="quiet" to={paths.history}>All history</Link>} />
     <AsyncPanel query={trace} name="history">
       {steps.map(step => <details key={step.span_id} className="trace-step" style={{ marginInlineStart: depth(step) * 16 }}>
@@ -59,10 +59,11 @@ export function History() {
   const { traceId } = useParams();
   const [text, setText] = useState("");
   const [failed, setFailed] = useState(false);
+  const [views, setViews] = useState(false);
   const q = useDeferredValue(text);
   const list = useQuery({
-    queryKey: ["traces", q, failed], enabled: !traceId, refetchInterval: 5000,
-    queryFn: async () => await request(`/traces?limit=50&q=${encodeURIComponent(q)}${failed ? "&status=error" : ""}`) as Trace[],
+    queryKey: ["traces", q, failed, views], enabled: !traceId, refetchInterval: 5000,
+    queryFn: async () => await request(`/traces?limit=50&views=${views}&q=${encodeURIComponent(q)}${failed ? "&status=error" : ""}`) as Trace[],
   });
   if (traceId) return <Detail key={traceId} id={traceId} />;
   return <section className="work-page studio-stack">
@@ -71,11 +72,12 @@ export function History() {
       <input id="trace-search" className="control" type="search" aria-label="Search history" placeholder="Search a topic, tool or error"
         value={text} onChange={event => setText(event.target.value)} />
       <label className="action-row"><input id="trace-failed" type="checkbox" checked={failed} onChange={event => setFailed(event.target.checked)} />Only failures</label>
+      <label className="action-row"><input id="trace-views" type="checkbox" checked={views} onChange={event => setViews(event.target.checked)} />Page views too</label>
     </div>
     <AsyncPanel query={list} name="history">
       {list.data?.map(item => <div className="home-row" key={item.trace_id}>
         <Link className="row-title" to={`${paths.history}/${item.trace_id}`}>{item.name}</Link>
-        <span className="meta">{item.actor} · {formatWhen(item.started_at)} · {item.steps} steps · {took(item.ms)}</span>
+        <span className="meta">{item.actor} · {formatWhen(item.started_at)} · {item.steps === 1 ? "1 step" : `${item.steps} steps`} · {took(item.ms)}</span>
         {item.errors > 0 && <span className="failure">{item.errors} failed</span>}
       </div>)}
       {list.data?.length === 0 && <p className="meta">Nothing matches yet.</p>}

@@ -68,10 +68,16 @@ class AuditOut(BaseModel):
 
 @router.get("/traces", response_model=list[TraceOut])
 def list_traces(
-    q: str = "", status: str = "", run_id: str = "", limit: int = Query(30, ge=1, le=200)
+    q: str = "",
+    status: str = "",
+    run_id: str = "",
+    views: bool = False,
+    limit: int = Query(30, ge=1, le=200),
 ) -> list[dict[str, Any]]:
     with session_scope() as session:
-        return query.search_traces(session, q, status=status, run_id=run_id, limit=limit)
+        return query.search_traces(
+            session, q, status=status, run_id=run_id, views=views, limit=limit
+        )
 
 
 @router.get("/traces/text", response_class=PlainTextResponse)

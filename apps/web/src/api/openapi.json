@@ -12536,6 +12536,16 @@
           },
           {
             "in": "query",
+            "name": "views",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Views",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
             "name": "limit",
             "required": false,
             "schema": {

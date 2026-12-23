@@ -134,3 +134,15 @@ def test_old_traces_expire(tracing):
     later = datetime.now(UTC) + timedelta(days=query.KEEP_DAYS + 1)
     assert query.expire(session, later) == 1
     assert not list(folder.rglob("*.txt"))
+
+
+def test_plain_page_views_are_hidden_unless_they_fail(tracing):
+    session, _ = tracing
+    client = TestClient(create_app())
+    client.get("/api/jobs")
+    client.post("/api/jobs/ping")
+    trace.flush()
+    names = {row["name"] for row in client.get("/api/traces").json()}
+    assert "POST /api/jobs/ping" in names and "GET /api/jobs" not in names
+    every = {row["name"] for row in client.get("/api/traces", params={"views": True}).json()}
+    assert "GET /api/jobs" in every
