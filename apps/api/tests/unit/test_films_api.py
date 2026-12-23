@@ -19,7 +19,7 @@ HOST = {"Host": "localhost:8000"}  # the test client would say "testserver" for 
 @pytest.fixture
 def app_client(db_session: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
     monkeypatch.setenv("KURAL_RUNNER_TOKEN", TOKEN)
-    monkeypatch.setenv("FILMS_DIR", str(tmp_path))
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
     monkeypatch.setenv("KURAL_AUTH", "1")
     from kural.config import get_settings
     from kural.main import create_app
@@ -83,16 +83,16 @@ def test_film_from_start_to_files(app_client: TestClient, tmp_path: Path,
     assert (step.kind, turn.kind, step.parent_id) == ("tool", "agent", turn.span_id)
     assert "sk-a" not in str(step.attrs)
 
-    (tmp_path / "sky").mkdir()
-    (tmp_path / "sky/a.svg").write_text("<svg/>")
-    (tmp_path / "sky/notes.md").write_text("x")
-    (tmp_path / "secret.jpg").write_text("x")
-    (tmp_path / "sky/link.jpg").symlink_to(tmp_path / "secret.jpg")
-    files = f"/api/films/{film['id']}/files"
-    shown = app_client.get(f"{files}/a.svg")
-    assert shown.status_code == 200 and "sandbox" in shown.headers["content-security-policy"]
-    for bad in ("notes.md", "%2e%2e/secret.jpg", "link.jpg", "none.jpg"):
+    files, give = f"/api/films/{film['id']}/files", f"/api/runner/files/{film['id']}"
+    assert app_client.put(f"{give}/a/b.svg", content=b"<svg/>").status_code == 401
+    key = {"Authorization": f"Bearer {TOKEN}"}
+    assert app_client.put(f"{give}/a/b.svg", content=b"<svg/>", headers=key).status_code == 204
+    shown = app_client.get(f"{files}/a/b.svg")
+    assert shown.text == "<svg/>" and "sandbox" in shown.headers["content-security-policy"]
+    for bad in ("notes.md", "%2e%2e/%2e%2e/x.jpg", "%2fetc/x.jpg"):
+        assert app_client.put(f"{give}/{bad}", content=b"x", headers=key).status_code == 404, bad
         assert app_client.get(f"{files}/{bad}").status_code == 404, bad
+    assert app_client.get(f"{files}/none.jpg").status_code == 404
 
 
 def test_only_the_right_people_get_in(app_client: TestClient) -> None:

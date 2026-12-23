@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import select
@@ -25,6 +25,7 @@ from kural.telemetry.trace import trace_id
 
 router = APIRouter(tags=["films"])
 SHOWN = {".jpg", ".jpeg", ".png", ".webp", ".svg", ".mp4", ".srt"}
+MAX_FILE = 1024**3
 Text = Annotated[str, StringConstraints(strip_whitespace=True, max_length=4000)]
 
 
@@ -149,14 +150,40 @@ async def events(film_id: str, after: int = 0) -> StreamingResponse:
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
+def _place(film_id: str, path: str) -> Path:
+    _get(film_id)
+    home = (Path(get_settings().data_dir) / "films" / film_id).resolve()
+    target = (home / path).resolve()
+    if not target.is_relative_to(home) or target.suffix.lower() not in SHOWN:
+        raise HTTPException(404, "That file isn't there.")
+    return target
+
+
+@router.put("/runner/files/{film_id}/{path:path}", status_code=204)
+async def hand_in(film_id: str, path: str, request: Request) -> None:
+    """The runner gives us each picture and video, because Docker can't see its folders."""
+    if request.scope["state"].get("actor") != "runner":
+        raise HTTPException(403, "Only the runner hands in files.")
+    target = await asyncio.to_thread(_place, film_id, path)
+    part = target.with_name(f".{uuid4().hex}.part")
+    size = 0
+    try:
+        await asyncio.to_thread(target.parent.mkdir, parents=True, exist_ok=True)
+        with part.open("wb") as out:
+            async for chunk in request.stream():
+                size += len(chunk)
+                if size > MAX_FILE:
+                    raise HTTPException(413, "That file is too big.")
+                await asyncio.to_thread(out.write, chunk)
+        part.replace(target)
+    finally:
+        part.unlink(missing_ok=True)
+
+
 @router.get("/films/{film_id}/files/{path:path}", response_class=FileResponse)
 def file(film_id: str, path: str) -> FileResponse:
-    folder = str(_get(film_id)["state"].get("folder") or "")
-    base = Path(get_settings().films_dir).resolve()
-    home = (base / folder).resolve()
-    target = (home / path).resolve()
-    if (not folder or home.parent != base or not target.is_relative_to(home)
-            or target.suffix.lower() not in SHOWN or not target.is_file()):
+    target = _place(film_id, path)
+    if not target.is_file():
         raise HTTPException(404, "That file isn't there.")
     # Agents drew these files, so a drawing must never be able to run as a page of ours.
     return FileResponse(target, headers={

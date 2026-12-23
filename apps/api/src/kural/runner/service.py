@@ -5,10 +5,12 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+from collections.abc import AsyncIterator
 from contextlib import suppress
 from pathlib import Path
 from typing import Any
 
+import httpx
 import websockets
 
 from kural.runner import box
@@ -51,6 +53,7 @@ class Runner:
         self.terminals: dict[str, Terminal] = {}
         self.out: asyncio.Queue[Json] = asyncio.Queue()
         self.dirty = asyncio.Event()
+        self.given: set[tuple[str, str, int]] = set()
 
     def changed(self, _job: FilmJob) -> None:
         self.dirty.set()
@@ -175,6 +178,38 @@ class Runner:
                 reply = {"error": f"The runner had a problem: {exc}"[:300]}
             self.say({"type": "reply", "ask": message["ask"], **reply})
 
+    async def _hand_in(self, job: FilmJob, since: int) -> None:
+        """Give Kural the pictures and videos before we mention them."""
+        state, wanted = job.state, []
+        if board := state["storyboard"]:
+            wanted += [(f"sketches/{s['id']}.svg", state["sketched"]) for s in board["shots"]]
+        if state["video"]:
+            wanted.append((state["video"]["file"], state["video"]["v"]))
+        wanted += [(e["detail"]["file"], e["detail"]["v"]) for e in job.events[since:]
+                   if e["kind"] == "picture"]
+        base = self.url.replace("ws", "http", 1).removesuffix("/link")
+        async with httpx.AsyncClient(
+            headers={"Authorization": f"Bearer {self.token}"}, timeout=120, trust_env=False
+        ) as client:
+            for name, version in wanted:
+                key = (state["id"], name, version)
+                path = (job.folder / name).resolve()
+                # An agent could leave a link to somewhere else here. Only real files go.
+                if key in self.given or not path.is_relative_to(job.folder) or not path.is_file():
+                    continue
+
+                async def read(source: Path = path) -> AsyncIterator[bytes]:
+                    with source.open("rb") as file:
+                        while chunk := await asyncio.to_thread(file.read, 1024 * 1024):
+                            yield chunk
+
+                try:
+                    reply = await client.put(f"{base}/files/{state['id']}/{name}", content=read())
+                    reply.raise_for_status()
+                    self.given.add(key)
+                except (httpx.HTTPError, OSError):
+                    log.warning("Could not hand in %s", name)
+
     async def _report(self) -> None:
         """Send whatever Kural hasn't got. After a break this is the whole gap."""
         while True:
@@ -183,6 +218,7 @@ class Runner:
             for film_id, job in list(self.films.items()):
                 if (since := self.sent.get(film_id, -1)) < 0:
                     continue  # Kural has no such film, for example after it was cleared there
+                await self._hand_in(job, since)
                 if self.told.get(film_id) != (state := json.loads(json.dumps(job.public()))):
                     self.told[film_id] = state
                     self.say({"type": "film", "film": film_id, "state": state})

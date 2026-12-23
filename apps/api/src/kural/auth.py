@@ -31,7 +31,8 @@ COOKIE = "kural_session"
 MAX_AGE = 30 * 86400
 OPEN = {"/api/health", "/api/health/live", "/api/health/ready", "/api/auth/status",
         "/api/auth/login", "/api/auth/setup"}
-RUNNER = "/api/runner/link"  # the only door the runner's token opens
+RUNNER = "/api/runner/link"  # the runner's token opens this, and handing in files. Nothing else.
+RUNNER_FILES = "/api/runner/files/"
 SAFE = {"GET", "HEAD", "OPTIONS"}
 TRIES, WAIT_S = 5, 60.0
 
@@ -148,7 +149,7 @@ class AuthMiddleware:
             return
         settings = get_settings()
         state = scope.setdefault("state", {})
-        if not settings.auth_enabled and scope["path"] != RUNNER:
+        if not settings.auth_enabled and not str(scope["path"]).startswith("/api/runner/"):
             state["actor"] = "owner"
             set_actor("owner")
             await self.app(scope, receive, send)
@@ -177,7 +178,7 @@ class AuthMiddleware:
         if change and origin and origin not in settings.allowed_origins:
             return 403, "Requests from other sites are refused."
         scheme, _, given = request.headers.get("authorization", "").partition(" ")
-        if path == RUNNER:
+        if path == RUNNER or path.startswith(RUNNER_FILES):
             token = settings.runner_token.get_secret_value()
             if len(token) < 24 or not hmac.compare_digest(given.encode(), token.encode()):
                 return 401, "Unknown runner."

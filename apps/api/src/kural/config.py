@@ -39,7 +39,6 @@ class Settings(BaseSettings):
     runner_token: SecretStr = Field(
         default=SecretStr(""), validation_alias=AliasChoices("KURAL_RUNNER_TOKEN", "runner_token")
     )
-    films_dir: Path = Path("/films")
     allowed_hosts: list[str] = Field(
         default_factory=lambda: ["localhost", "127.0.0.1", "[::1]", "api"]
     )
